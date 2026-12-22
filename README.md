@@ -57,6 +57,16 @@ Les écrans suivent le prototype Figma « Xew — Prototype », avec ses mesures
 
 Les aides vocales sont dans `web/public/voice/`, une par langue (`wo-`, `fr-`).
 
+## Agent vocal
+
+La personne parle directement avec Gemini Live depuis son téléphone. Le serveur garde la main :
+
+- il donne un jeton d'une seule connexion, avec la consigne enfermée dedans (`backend/src/main/resources/assistant/`) ;
+- chaque action demandée par l'IA repasse par lui : il vérifie les dates, calcule ce qui manque et le prix, et garde l'accord du client ;
+- une conversation coupée reprend à partir de la fiche.
+
+Il faut `GEMINI_API_KEY`. Sans elle, l'agent est fermé et le dit. Les paroles ne sont pas enregistrées par Xew. Avec la formule gratuite de Google, elles peuvent être réutilisées par Google : ne pas l'ouvrir à de vrais clients.
+
 ## Sécurité
 
 - Un client se connecte avec son numéro et un code de 4 chiffres : 5 essais par code, 5 codes par jour et par numéro.

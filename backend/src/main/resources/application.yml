@@ -32,3 +32,7 @@ xew:
     sender: ${XEW_LOGIN_SENDER:none}
     # Plafond pour tout Xew, contre l'envoi massif de messages payants.
     max-codes-per-hour: ${XEW_LOGIN_MAX_CODES_PER_HOUR:200}
+  assistant:
+    # Vide : l'agent vocal est fermé.
+    gemini-key: ${GEMINI_API_KEY:}
+    model: ${XEW_ASSISTANT_MODEL:gemini-4-live}

@@ -29,6 +29,53 @@
         "required" : [ "phone" ],
         "type" : "object"
       },
+      "ConnectionResponse" : {
+        "properties" : {
+          "model" : {
+            "type" : "string"
+          },
+          "state" : {
+            "$ref" : "#/components/schemas/ConversationState"
+          },
+          "token" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "model", "state", "token" ],
+        "type" : "object"
+      },
+      "ConversationRequest" : {
+        "properties" : {
+          "eventId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ConversationState" : {
+        "properties" : {
+          "accepted" : {
+            "type" : "boolean"
+          },
+          "ended" : {
+            "type" : "boolean"
+          },
+          "event" : {
+            "$ref" : "#/components/schemas/EventSheet"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "quotedPriceXof" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "accepted", "ended", "id" ],
+        "type" : "object"
+      },
       "EventDetails" : {
         "properties" : {
           "customerRole" : {
@@ -137,6 +184,29 @@
           }
         },
         "required" : [ "createdAt", "details", "id", "missing", "slug", "status" ],
+        "type" : "object"
+      },
+      "EventSheet" : {
+        "properties" : {
+          "details" : {
+            "$ref" : "#/components/schemas/EventDetails"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "missing" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "priceXof" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "details", "id", "missing", "priceXof" ],
         "type" : "object"
       },
       "GuestReplyRequest" : {
@@ -346,6 +416,34 @@
         "required" : [ "moments", "names", "photos", "slug", "type" ],
         "type" : "object"
       },
+      "ToolRequest" : {
+        "properties" : {
+          "args" : {
+            "additionalProperties" : { },
+            "type" : "object"
+          },
+          "name" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
+      "ToolResponse" : {
+        "properties" : {
+          "response" : {
+            "additionalProperties" : { },
+            "type" : "object"
+          },
+          "state" : {
+            "$ref" : "#/components/schemas/ConversationState"
+          }
+        },
+        "required" : [ "response", "state" ],
+        "type" : "object"
+      },
       "UserResponse" : {
         "properties" : {
           "displayName" : {
@@ -447,6 +545,98 @@
           }
         },
         "tags" : [ "auth-controller" ]
+      }
+    },
+    "/api/v1/conversations" : {
+      "post" : {
+        "operationId" : "start",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConversationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConnectionResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "conversation-controller" ]
+      }
+    },
+    "/api/v1/conversations/{id}/connections" : {
+      "post" : {
+        "operationId" : "reconnect",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConnectionResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "conversation-controller" ]
+      }
+    },
+    "/api/v1/conversations/{id}/tools" : {
+      "post" : {
+        "operationId" : "execute",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ToolRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ToolResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "conversation-controller" ]
       }
     },
     "/api/v1/events" : {

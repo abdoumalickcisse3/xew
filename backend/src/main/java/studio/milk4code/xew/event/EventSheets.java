@@ -1,0 +1,30 @@
+package studio.milk4code.xew.event;
+
+import java.util.UUID;
+import org.springframework.stereotype.Component;
+import studio.milk4code.xew.event.dto.EventResponse;
+import studio.milk4code.xew.event.service.EventService;
+import studio.milk4code.xew.identity.CurrentUser;
+
+/** La porte d'entrée des autres domaines vers les fêtes. Les mêmes contrôles s'appliquent que par l'API. */
+@Component
+public class EventSheets {
+    private final EventService events;
+
+    EventSheets(EventService events) {
+        this.events = events;
+    }
+
+    public EventSheet get(CurrentUser user, UUID id) {
+        return sheet(events.get(user, id));
+    }
+
+    /** Crée la fête à la première information, puis la met à jour. */
+    public EventSheet save(CurrentUser user, UUID idOrNull, EventDetails details) {
+        return sheet(idOrNull == null ? events.create(user, details) : events.update(user, idOrNull, details));
+    }
+
+    private static EventSheet sheet(EventResponse e) {
+        return new EventSheet(e.id(), e.details(), e.missing(), e.priceXof());
+    }
+}

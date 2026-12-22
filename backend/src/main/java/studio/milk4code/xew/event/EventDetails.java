@@ -1,4 +1,4 @@
-package studio.milk4code.xew.event.domain;
+package studio.milk4code.xew.event;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.Valid;

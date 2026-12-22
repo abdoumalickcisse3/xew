@@ -1,14 +1,14 @@
 package studio.milk4code.xew.event.service;
 
-import static studio.milk4code.xew.event.domain.EventDetails.Deliverable.SITE;
-import static studio.milk4code.xew.event.domain.EventDetails.Deliverable.VIDEO;
+import static studio.milk4code.xew.event.EventDetails.Deliverable.SITE;
+import static studio.milk4code.xew.event.EventDetails.Deliverable.VIDEO;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import studio.milk4code.xew.event.domain.EventDetails;
-import studio.milk4code.xew.event.domain.EventDetails.Moment;
-import studio.milk4code.xew.event.domain.EventDetails.Type;
+import studio.milk4code.xew.event.EventDetails;
+import studio.milk4code.xew.event.EventDetails.Moment;
+import studio.milk4code.xew.event.EventDetails.Type;
 
 /** Ce que le code décide à la place de l'IA : ce qui manque, ce qui est faux, combien ça coûte. */
 final class EventRules {

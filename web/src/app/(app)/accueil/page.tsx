@@ -1,23 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CountdownPill, EventLink, EventThumb } from '@/components/EventCard';
-import { Icon, type IconName } from '@/components/Icon';
+import { Icon } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
 import { TabBar } from '@/components/TabBar';
 import { VoiceButton } from '@/components/VoiceButton';
-import type { Clip } from '@/components/voice';
 import { getEvents, getProfile } from '@/lib/api';
 import { todayInDakar } from '@/lib/dates';
 import { sortByDate, toCard } from '@/lib/events';
+import { EVENT_TYPES } from '../creer/choices';
 
 export const metadata: Metadata = { title: 'Accueil · Xew' };
-
-const TILES: { icon: IconName; name: string; clip: Clip }[] = [
-  { icon: 'ring', name: 'Mariage', clip: 'mariage' },
-  { icon: 'baby', name: 'Baptême', clip: 'bapteme' },
-  { icon: 'cake', name: 'Anniversaire', clip: 'anniversaire' },
-  { icon: 'star', name: 'Sur mesure', clip: 'sur-mesure' },
-];
 
 export default async function HomeScreen() {
   const [user, events] = await Promise.all([getProfile(), getEvents()]);
@@ -33,7 +26,7 @@ export default async function HomeScreen() {
         </header>
         <h1>Salaam{user.displayName && `, ${user.displayName.split(' ')[0]}`}</h1>
         <p>Quel est ton prochain grand jour ?</p>
-        <Link href="/bientot" className="talk">
+        <Link href="/creer" className="talk">
           <span className="talk-mic"><Icon name="mic" size={48} weight={2.2} /></span>
           <span>
             <strong>Appuie et parle</strong>
@@ -43,9 +36,9 @@ export default async function HomeScreen() {
         </Link>
         <h2>Choisis ton événement</h2>
         <div className="tiles">
-          {TILES.map((t) => (
+          {EVENT_TYPES.map((t) => (
             <div key={t.name} className="tile">
-              <Link href="/bientot"><span className="tile-icon"><Icon name={t.icon} /></span>{t.name}</Link>
+              <Link href={`/creer?type=${t.slug}`}><span className="tile-icon"><Icon name={t.icon} /></span>{t.name}</Link>
               <VoiceButton clip={t.clip} language={user.language} label={`Écouter : ${t.name}`} className="tile-voice"><Icon name="speaker" size={20} /></VoiceButton>
             </div>
           ))}

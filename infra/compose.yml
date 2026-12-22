@@ -28,6 +28,7 @@ services:
       XEW_ADMIN_TOKEN: ${XEW_ADMIN_TOKEN:?}
       XEW_SECRET: ${XEW_SECRET:?}
       XEW_LOGIN_SENDER: ${XEW_LOGIN_SENDER:-none}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
     depends_on: { postgres: { condition: service_healthy } }
     networks: [prive, sortie]

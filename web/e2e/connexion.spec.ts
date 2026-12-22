@@ -41,6 +41,14 @@ test('une personne se connecte sans clavier, puis se déconnecte', async ({ page
   await expect(page.getByRole('heading', { name: 'Salaam' })).toBeVisible();
   const session = (await context.cookies()).find((c) => c.name === 'xew_session');
   expect(session).toMatchObject({ httpOnly: true, secure: true, sameSite: 'Lax' });
+
+  // Sans clé Google, comme ici, l'agent vocal dit qu'il est fermé au lieu de rester muet.
+  await page.getByRole('link', { name: /Appuie et parle/ }).click();
+  await expect(page.getByText('Naka nga def')).toBeVisible();
+  await page.getByRole('button', { name: 'Clavier' }).click();
+  await expect(page.getByText('L\'agent vocal n\'est pas encore ouvert')).toBeVisible();
+  await page.getByRole('link', { name: 'Retour' }).click();
+
   await page.getByRole('link', { name: 'Événements', exact: true }).click();
   await expect(page.getByText('Aucun événement pour l’instant.')).toBeVisible();
   await page.getByRole('link', { name: 'Profil', exact: true }).click();
@@ -56,7 +64,7 @@ test('une personne se connecte sans clavier, puis se déconnecte', async ({ page
 });
 
 test('les écrans privés renvoient à la connexion', async ({ page }) => {
-  for (const ecran of ['/accueil', '/evenements', '/profil']) {
+  for (const ecran of ['/accueil', '/evenements', '/profil', '/creer']) {
     await page.goto(ecran);
     await expect(page).toHaveURL(/\/langue$/);
   }

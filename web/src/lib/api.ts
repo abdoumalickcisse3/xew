@@ -9,6 +9,9 @@ type Schemas = components['schemas'];
 export type Moment = Schemas['Moment'];
 export type User = Schemas['UserResponse'];
 export type Language = User['language'];
+export type ConversationState = Schemas['ConversationState'];
+export type Connection = Schemas['ConnectionResponse'];
+export type ToolResponse = Schemas['ToolResponse'];
 export type EventResponse = Schemas['EventResponse'];
 /** Ce que les invités ont le droit de voir. */
 export type PublicEvent = Schemas['PublicEventResponse'];
@@ -67,6 +70,9 @@ export const logout = (token: string) => call<void>('/auth/sessions/current', { 
 export const updateLanguage = (token: string, language: Language) => call<User>('/me', { method: 'PATCH', token, body: { language } });
 export const getProfile = () => callAsUser<User>('/me');
 export const getEvents = () => callAsUser<EventResponse[]>('/events');
+export const startConversation = (eventId?: string) => callAsUser<Connection>('/conversations', { method: 'POST', body: { eventId } });
+export const reconnectConversation = (id: string) => callAsUser<Connection>(`/conversations/${encodeURIComponent(id)}/connections`, { method: 'POST' });
+export const executeTool = (id: string, body: Schemas['ToolRequest']) => callAsUser<ToolResponse>(`/conversations/${encodeURIComponent(id)}/tools`, { method: 'POST', body });
 
 const publicPath = (slug: string) => `/public/events/${encodeURIComponent(slug)}`;
 

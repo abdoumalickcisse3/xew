@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { Language } from '@/lib/api';
 
-export type Clip = 'langue' | 'numero' | 'accueil' | 'mariage' | 'bapteme' | 'anniversaire' | 'sur-mesure';
+export type Clip = 'langue' | 'salut' | 'numero' | 'accueil' | 'mariage' | 'bapteme' | 'anniversaire' | 'sur-mesure';
 
 // Une seule voix à la fois, même quand deux boutons sont touchés l'un après l'autre.
 let current: { audio: HTMLAudioElement; stop: () => void } | undefined;
