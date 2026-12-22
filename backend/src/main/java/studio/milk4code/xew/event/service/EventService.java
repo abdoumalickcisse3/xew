@@ -1,0 +1,103 @@
+package studio.milk4code.xew.event.service;
+
+import java.security.SecureRandom;
+import java.text.Normalizer;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import studio.milk4code.xew.common.error.BusinessException;
+import studio.milk4code.xew.event.domain.Event;
+import studio.milk4code.xew.event.domain.EventDetails;
+import studio.milk4code.xew.event.dto.EventResponse;
+import studio.milk4code.xew.event.repository.EventRepository;
+
+@Service
+@Transactional
+public class EventService {
+    private static final SecureRandom RANDOM = new SecureRandom();
+    private static final String ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789";
+    private final EventRepository events;
+    private final Clock clock;
+
+    EventService(EventRepository events, Clock clock) {
+        this.events = events;
+        this.clock = clock;
+    }
+
+    @Transactional(readOnly = true)
+    public List<EventResponse> list() {
+        return events.findTop200ByOrderByCreatedAtDesc().stream().map(EventService::response).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public EventResponse get(UUID id) {
+        return response(find(id));
+    }
+
+    public EventResponse create(EventDetails details) {
+        checkDetails(details);
+        return response(events.saveAndFlush(new Event(slug(details), details)));
+    }
+
+    public EventResponse update(UUID id, EventDetails details) {
+        var event = find(id);
+        checkDetails(details);
+        // Un site en ligne ne doit jamais devenir incomplet.
+        if (event.isPublished()) checkPublishable(details);
+        event.update(details);
+        return response(event);
+    }
+
+    public EventResponse publish(UUID id) {
+        var event = find(id);
+        checkDetails(event.getDetails());
+        checkPublishable(event.getDetails());
+        event.publish();
+        return response(event);
+    }
+
+    @Transactional(readOnly = true)
+    public Event findPublished(String slug) {
+        return events.findBySlugAndStatus(slug, Event.Status.PUBLISHED).orElseThrow(() -> BusinessException.notFound("Fête introuvable"));
+    }
+
+    private Event find(UUID id) {
+        return events.findById(id).orElseThrow(() -> BusinessException.notFound("Fête introuvable"));
+    }
+
+    private void checkDetails(EventDetails details) {
+        rejectIfAny(EventRules.errors(details, LocalDate.now(clock)));
+    }
+
+    private static void checkPublishable(EventDetails details) {
+        var errors = new ArrayList<String>();
+        var missing = EventRules.missing(details);
+        if (!missing.isEmpty()) errors.add("Il manque : " + String.join(", ", missing));
+        if (!details.deliverables().contains(EventDetails.Deliverable.SITE)) errors.add("Le client n'a pas pris le site");
+        if (details.type() != EventDetails.Type.WEDDING) errors.add("Il n'y a pas encore de modèle pour ce type de fête");
+        rejectIfAny(errors);
+    }
+
+    private static void rejectIfAny(List<String> errors) {
+        if (!errors.isEmpty()) throw BusinessException.invalid(String.join(". ", errors));
+    }
+
+    private static EventResponse response(Event e) {
+        return new EventResponse(e.getId(), e.getSlug(), e.getStatus(), e.getDetails(), EventRules.missing(e.getDetails()), EventRules.priceXof(e.getDetails()), e.getCreatedAt());
+    }
+
+    /** Adresse lisible, avec une fin au hasard pour qu'on ne devine pas celle des autres fêtes. */
+    private static String slug(EventDetails details) {
+        String names = details.names().stream().map(n -> n.strip().split("\\s+")[0]).collect(Collectors.joining("-"));
+        String clean = Normalizer.normalize(names, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
+        String end = RANDOM.ints(8, 0, ALPHABET.length()).mapToObj(i -> ALPHABET.substring(i, i + 1)).collect(Collectors.joining());
+        return (clean.isEmpty() ? "fete" : clean) + "-" + end;
+    }
+}

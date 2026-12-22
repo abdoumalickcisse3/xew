@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Crée et publie une fête inventée, puis affiche l'adresse de son invitation.
+set -euo pipefail
+API=${XEW_API_URL:-http://localhost:8080} WEB=${XEW_WEB_URL:-http://localhost:3000}
+appel() { curl -sS --fail-with-body -X POST "$API/api/v1/events$1" -H "Authorization: Bearer $XEW_ADMIN_TOKEN" -H 'Content-Type: application/json' -d "${2:-}"; }
+jour() { node -p "new Date(Date.now() + $1 * 864e5).toISOString().slice(0, 10)"; }
+reponse=$(appel '' "{
+  \"type\": \"WEDDING\", \"religion\": \"${1:-MUSLIM}\", \"names\": [\"Khady Sarr\", \"Ibrahima Ba\"],
+  \"moments\": [
+    {\"name\": \"Henné\", \"main\": false, \"date\": \"$(jour 59)\", \"time\": \"19:00\", \"place\": \"Liberté 6, Dakar\"},
+    {\"name\": \"Mariage\", \"main\": true, \"date\": \"$(jour 60)\", \"time\": \"17:00\", \"place\": \"Sacré-Cœur, Dakar\", \"landmark\": \"en face de la pharmacie\"},
+    {\"name\": \"Réception\", \"main\": false, \"date\": \"$(jour 60)\", \"time\": \"20:00\", \"place\": \"Les Almadies, Dakar\"}
+  ],
+  \"deliverables\": [\"SITE\"], \"memories\": [\"BEFORE\", \"DURING\", \"AFTER\"],
+  \"location\": {\"lat\": 14.7215, \"lon\": -17.4634}
+}")
+champ() { node -p "JSON.parse(process.argv[1]).$1" "$reponse"; }
+appel "/$(champ id)/publish" >/dev/null
+echo "$WEB/i/$(champ slug)"
