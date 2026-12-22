@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "Xew",
+    "slug": "xew",
+    "scheme": "xew",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F3EFE6",
+    "ios": { "bundleIdentifier": "studio.milk4code.xew", "supportsTablet": false },
+    "android": {
+      "package": "studio.milk4code.xew",
+      "adaptiveIcon": { "backgroundColor": "#0E4D55", "foregroundImage": "./assets/icon-adaptive.png" },
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
+    },
+    "web": { "output": "single", "favicon": "./assets/icon.png" },
+    "plugins": [
+      "expo-router",
+      ["expo-splash-screen", { "backgroundColor": "#0E4D55", "image": "./assets/icon.png", "imageWidth": 120 }],
+      ["expo-secure-store", { "configureAndroidBackup": true, "faceIDPermission": false }],
+      ["expo-audio", { "microphonePermission": "Xew écoute ta voix pour préparer ton invitation." }],
+      ["react-native-audio-api", {
+        "iosBackgroundMode": false,
+        "iosMicrophonePermission": "Xew écoute ta voix pour préparer ton invitation.",
+        "androidPermissions": ["android.permission.RECORD_AUDIO", "android.permission.MODIFY_AUDIO_SETTINGS"],
+        "androidForegroundService": false,
+        "androidFSTypes": [],
+        "androidFSStopWithTask": true
+      }]
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}

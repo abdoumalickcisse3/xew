@@ -3,8 +3,9 @@
 Raconte ta fête à la voix, Xew crée l'invitation : site, affiche, PDF et vidéo.
 
 - `backend/` : Spring Boot 4.2, Java 25, PostgreSQL. Garde les fiches des fêtes, calcule ce qui manque et le tarif, reçoit les réponses des invités.
-- `web/` : Next.js 16. L'application (`src/app/(app)`) et l'invitation d'une fête (`src/app/i`), affichée à partir de sa fiche.
-- `shared/openapi.json` : le contrat entre les deux, écrit par le backend. Les types du site en sortent.
+- `mobile/` : l'application des clients, en React Native (Expo).
+- `web/` : Next.js 16. L'invitation d'une fête (`src/app/i`), affichée à partir de sa fiche. Le site vitrine, la page de paiement et le back-office y viendront.
+- `shared/openapi.json` : le contrat entre tous, écrit par le backend. Les types du site et de l'application en sortent.
 - `infra/` : tout ce qui tourne sur le serveur.
 
 L'IA remplit une fiche, elle n'écrit jamais de code. Le site sort d'un modèle dessiné à l'avance, dans `web/src/templates/`.
@@ -30,8 +31,11 @@ export XEW_SECRET=une-longue-phrase-choisie-par-toi   # 32 caractères au moins
 export XEW_LOGIN_SENDER=console                       # le code de connexion s'écrit dans le journal
 (cd backend && mvn spring-boot:run)                    # premier terminal
 (cd web && npm install && npm run dev)                 # deuxième terminal
+(cd mobile && npm install && npm run android)          # troisième terminal, ou npm run ios sur un Mac
 ./scripts/create-sample-event.sh                       # crée une fête inventée et donne son adresse
 ```
+
+L'application utilise le micro : elle a besoin d'une vraie construction (`npm run android` ou `npm run ios`), Expo Go ne suffit pas. Sur un vrai téléphone relié au même Wi-Fi, elle trouve seule l'ordinateur, à condition de lancer le backend avec `XEW_BIND_ADDRESS=0.0.0.0`. `npm run web` montre les écrans dans un navigateur, pour travailler vite ; cette version n'est pas publiée.
 
 ## Tests
 
@@ -39,23 +43,28 @@ export XEW_LOGIN_SENDER=console                       # le code de connexion s'�
 docker compose exec postgres createdb -U xew xew_test   # une seule fois
 (cd backend && mvn verify)
 (cd web && npm run types && npm test)
-(cd web && XEW_LOGS='cat journal-du-backend.log' npm run e2e)   # le backend et le site doivent tourner
+(cd mobile && npm run types && npm test)
+(cd web && npm run e2e)                                 # le backend et le site doivent tourner
+(cd mobile && npm run export && XEW_LOGS='cat journal-du-backend.log' npm run e2e)
 ```
 
 Le test de connexion lit le code dans le journal du backend : `XEW_LOGS` est la commande qui l'affiche.
+
+À chaque changement de `mobile/`, GitHub fabrique la vraie application Android, l'ouvre dans un téléphone simulé et va jusqu'au micro (`mobile/e2e/android/`). Les captures sont jointes au résultat.
 
 Quand l'API change :
 
 ```bash
 (cd backend && mvn test -Dtest=ApiContractTest -DargLine=-Dxew.contract.write=true)
 (cd web && npm run contract)
+(cd mobile && npm run contract)
 ```
 
 ## Écrans
 
-Les écrans suivent le prototype Figma « Xew — Prototype », avec ses mesures et ses couleurs, dans `web/src/app/(app)`. Ceux qui ne sont pas encore codés mènent à `/bientot`.
+Les écrans suivent le prototype Figma « Xew — Prototype », avec ses mesures et ses couleurs, dans `mobile/src/app`. Ceux qui ne sont pas encore codés mènent à `bientot`.
 
-Les aides vocales sont dans `web/public/voice/`, une par langue (`wo-`, `fr-`).
+Les aides vocales sont dans `mobile/assets/voice/`, une par langue (`wo-`, `fr-`).
 
 ## Agent vocal
 
@@ -71,7 +80,7 @@ Il faut `GEMINI_API_KEY`. Sans elle, l'agent est fermé et le dit. Les paroles n
 
 - Un client se connecte avec son numéro et un code de 4 chiffres : 5 essais par code, 5 codes par jour et par numéro.
 - Les codes et les jetons ne sont jamais dans la base, seulement leur empreinte.
-- Dans le navigateur, le jeton est dans un cookie que le JavaScript ne peut pas lire.
+- Sur le téléphone, le jeton est dans le trousseau chiffré du système.
 - Un client ne voit que ses fêtes. Celle d'un autre répond « introuvable ».
 - Les actions importantes sont gardées dans `audit_log`.
 

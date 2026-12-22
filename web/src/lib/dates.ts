@@ -28,9 +28,3 @@ export function calendarLink(title: string, date: string, time: string | null | 
   const stamp = (d: Date) => (time ? d.toISOString().replace(/[-:]|\.\d{3}/g, '') : d.toISOString().slice(0, 10).replaceAll('-', ''));
   return `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: title, dates: `${stamp(start)}/${stamp(end)}`, location: place })}`;
 }
-
-/** 2 janv. 2027 */
-export const mediumDate = (date: string) => format(date, { day: 'numeric', month: 'short', year: 'numeric' });
-/** Aujourd'hui à Dakar, sous la forme 2027-02-20. */
-export const todayInDakar = () => new Date().toISOString().slice(0, 10);
-export const daysUntil = (date: string, today: string) => Math.round((toUtc(date).getTime() - toUtc(today).getTime()) / 86_400_000);
