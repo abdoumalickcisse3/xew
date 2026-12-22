@@ -20,6 +20,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import studio.milk4code.xew.IntegrationTest;
 import studio.milk4code.xew.TestApi;
 import studio.milk4code.xew.assistant.service.LiveTokens;
+import studio.milk4code.xew.event.EventSheets;
 
 @IntegrationTest
 class ConversationFlowTest {
@@ -27,6 +28,7 @@ class ConversationFlowTest {
     static final LocalDate DAY = LocalDate.now().plusMonths(2);
 
     @Autowired TestApi api;
+    @Autowired EventSheets events;
     @MockitoBean LiveTokens tokens;
     String customer;
 
@@ -75,10 +77,12 @@ class ConversationFlowTest {
         var quoted = tool(id, "valider_fiche", "{\"moments\":%s}".formatted(moment(DAY)));
         assertThat(read(quoted, "$.response.tarif_a_dire")).isEqualTo("60 000 FCFA");
         assertThat(read(tool(id, "accepter_tarif", "{}"), "$.state.accepted")).isEqualTo("true");
+        assertThat(read(api.call(GET, "/api/v1/events", customer, ""), "$[0].acceptedXof")).isEqualTo("60000");
 
         var changed = tool(id, "remplir_fiche", "{\"souvenirs\":[\"apres\"]}");
         assertThat(read(changed, "$.response.attention")).contains("tarif a changé");
         assertThat(read(changed, "$.state.accepted")).as("l'accord portait sur l'ancien prix").isEqualTo("false");
+        assertThat(read(changed, "$.state.event.acceptedXof")).isEqualTo("null");
         assertThat(read(tool(id, "valider_fiche", "{}"), "$.response.tarif_a_dire")).isEqualTo("75 000 FCFA");
         assertThat(read(api.call(GET, "/api/v1/events", customer, ""), "$[0].priceXof")).isEqualTo("75000");
     }
@@ -96,6 +100,18 @@ class ConversationFlowTest {
             assertThat(read(refused, "$.state.event.details.moments[0].date")).isEqualTo(DAY.toString());
         }
         assertThat(read(tool(id, "supprimer_tout", "{}"), "$.response.erreur")).isEqualTo("Action inconnue");
+    }
+
+    @Test
+    void aPaidFormulaIsNotSoldTwice() {
+        String id = start("{}");
+        String event = read(tool(id, "remplir_fiche", wedding("[\"affiche\"]")), "$.state.event.id");
+        events.markPaid(java.util.UUID.fromString(event), 15_000);
+        assertThat(read(tool(id, "remplir_fiche", "{\"livrables\":[\"site\"]}"), "$.response.erreur")).contains("déjà payée");
+        var checked = tool(id, "valider_fiche", "{}");
+        assertThat(read(checked, "$.response.paiement")).contains("Déjà payé");
+        assertThat(checked).bodyText().doesNotContain("tarif_a_dire");
+        assertThat(read(tool(id, "accepter_tarif", "{}"), "$.response.resultat")).isEqualTo("ok");
     }
 
     @Test

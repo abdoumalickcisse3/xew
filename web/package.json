@@ -12,6 +12,8 @@
     "contract": "npx -y openapi-typescript@7.13.0 ../shared/openapi.json -o src/lib/api-schema.ts"
   },
   "dependencies": {
+    "@fontsource-variable/outfit": "^5.3.1",
+    "@fontsource/young-serif": "^5.3.1",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

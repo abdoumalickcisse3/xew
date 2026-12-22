@@ -20,7 +20,6 @@ import studio.milk4code.xew.assistant.dto.ConversationState;
 import studio.milk4code.xew.assistant.dto.ToolRequest;
 import studio.milk4code.xew.assistant.dto.ToolResponse;
 import studio.milk4code.xew.assistant.repository.ConversationRepository;
-import studio.milk4code.xew.audit.AuditLog;
 import studio.milk4code.xew.common.error.BusinessException;
 import studio.milk4code.xew.event.EventDetails;
 import studio.milk4code.xew.event.EventDetails.Deliverable;
@@ -47,18 +46,16 @@ public class ConversationService {
     private final Script script;
     private final ObjectProvider<LiveTokens> tokens;
     private final Validator validator;
-    private final AuditLog audit;
     private final Clock clock;
 
     ConversationService(ConversationRepository conversations, EventSheets events, Profiles profiles, Script script, ObjectProvider<LiveTokens> tokens,
-            Validator validator, AuditLog audit, Clock clock) {
+            Validator validator, Clock clock) {
         this.conversations = conversations;
         this.events = events;
         this.profiles = profiles;
         this.script = script;
         this.tokens = tokens;
         this.validator = validator;
-        this.audit = audit;
         this.clock = clock;
     }
 
@@ -123,6 +120,10 @@ public class ConversationService {
         if (!missing.isEmpty()) {
             return error("Il manque : " + String.join(", ", missing) + ". Si la personne l'a déjà dit, appelle remplir_fiche tout de suite, sans redemander. Sinon demande-le.");
         }
+        if (isPaid(event)) {
+            response.put("paiement", "Déjà payé : n'annonce aucun prix, remercie la personne et appelle terminer.");
+            return response;
+        }
         conversation.quote(event.priceXof());
         response.remove("attention");
         response.put("tarif_a_dire", "%,d FCFA".formatted(event.priceXof()).replaceAll("[^\\dA-Z]", " "));
@@ -131,10 +132,11 @@ public class ConversationService {
     }
 
     private Map<String, Object> accept(CurrentUser user, Conversation conversation) {
+        if (isPaid(event(user, conversation))) return ok();
         if (conversation.getQuotedPriceXof() == null) return error("Appelle d'abord valider_fiche et annonce le tarif.");
         if (!conversation.isAccepted()) {
+            events.acceptPrice(user, conversation.getEventId(), conversation.getQuotedPriceXof());
             conversation.accept(clock.instant());
-            audit.record(user.auditName(), "PRICE_ACCEPTED", conversation.getEventId());
         }
         return ok();
     }
@@ -151,6 +153,9 @@ public class ConversationService {
         if (!details.moments().isEmpty() && details.moments().stream().filter(EventDetails.Moment::main).count() != 1) errors.add("Il faut exactement un moment principal.");
         var today = java.time.LocalDate.now(clock);
         for (var m : details.moments()) if (m.date() != null && m.date().isBefore(today)) errors.add(m.name() + " : le " + m.date() + " est déjà passé, nous sommes le " + today + ".");
+        if (isPaid(before) && !(details.deliverables().equals(before.details().deliverables()) && details.memories().equals(before.details().memories()))) {
+            errors.add("La formule est déjà payée, elle ne change plus ici : l'équipe Xew peut aider.");
+        }
         if (!errors.isEmpty() || details.equals(before == null ? AgentSheet.EMPTY : before.details())) return before;
         var saved = events.save(user, conversation.getEventId(), details);
         conversation.about(saved.id());
@@ -170,6 +175,7 @@ public class ConversationService {
         map.put("manque", missing(conversation, event));
         map.put("a_proposer", d.deliverables().contains(Deliverable.SITE) && !conversation.isMemoriesAnswered() ? List.of("souvenirs") : List.of());
         map.put("a_preciser", conversation.getPostponed());
+        if (isPaid(event)) map.put("paiement", "Déjà payé");
         map.put("fiche", AgentSheet.describe(d));
         map.put("a_dire", AgentSheet.toSay(d));
         return map;
@@ -177,6 +183,10 @@ public class ConversationService {
 
     private static List<String> missing(Conversation conversation, EventSheet event) {
         return event.missing().stream().map(AgentSheet.FIELDS::get).filter(f -> !conversation.getPostponed().contains(f)).toList();
+    }
+
+    private static boolean isPaid(EventSheet event) {
+        return event != null && event.paidXof() != null;
     }
 
     private EventSheet event(CurrentUser user, Conversation conversation) {

@@ -63,6 +63,8 @@ export const logout = () => call<void>('/auth/sessions/current', 'DELETE');
 export const getProfile = () => call<User>('/me');
 export const updateLanguage = (language: Language) => call<User>('/me', 'PATCH', { language });
 export const getEvents = () => call<EventResponse[]>('/events');
+/** L'adresse de la page de paiement de cette fête. */
+export const getPaymentLink = (id: string) => call<Schemas['PaymentLinkResponse']>(`/events/${encodeURIComponent(id)}/payment`, 'POST');
 export const startConversation = (eventId?: string) => call<Schemas['ConnectionResponse']>('/conversations', 'POST', { eventId });
 export const reconnectConversation = (id: string) => call<Schemas['ConnectionResponse']>(`${conversation(id)}/connections`, 'POST');
 export const executeTool = (id: string, name: string, args: Record<string, unknown> = {}) =>

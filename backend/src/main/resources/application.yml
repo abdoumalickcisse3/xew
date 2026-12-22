@@ -24,6 +24,8 @@ management:
   endpoint.health.probes.enabled: true
 springdoc.api-docs.enabled: false
 xew:
+  # L'adresse du site : l'opérateur de paiement y renvoie la personne.
+  web-url: ${XEW_WEB_URL:http://localhost:3000}
   # Les deux secrets ci-dessous n'ont pas de valeur par défaut : l'application refuse de démarrer sans eux.
   admin-token: ${XEW_ADMIN_TOKEN:}
   secret: ${XEW_SECRET:}
@@ -36,3 +38,11 @@ xew:
     # Vide : l'agent vocal est fermé.
     gemini-key: ${GEMINI_API_KEY:}
     model: ${XEW_ASSISTANT_MODEL:gemini-4-live}
+  payment:
+    # Un faux opérateur, pour essayer sans argent. Refusé sur un site en https.
+    simulator: ${XEW_PAYMENT_SIMULATOR:false}
+    wave:
+      # Vide : Wave n'est pas proposé.
+      api-key: ${XEW_WAVE_API_KEY:}
+      webhook-secret: ${XEW_WAVE_WEBHOOK_SECRET:}
+      url: https://api.wave.com
