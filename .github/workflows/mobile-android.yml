@@ -67,6 +67,13 @@ jobs:
           arch: x86_64
           profile: pixel_7
           script: ./mobile/e2e/android/run.sh
+      - name: Montrer les captures en petit dans le journal
+        if: always()
+        run: |
+          command -v convert > /dev/null || sudo apt-get install -yqq imagemagick > /dev/null
+          for f in /tmp/ecrans/*.png; do
+            echo "CAPTURE $(basename "$f") $(convert "$f" -resize 300x -quality 60 jpg:- | base64 -w0)"
+          done
       - if: always()
         uses: actions/upload-artifact@v4
         with:

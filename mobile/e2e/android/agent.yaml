@@ -1,22 +1,22 @@
 appId: studio.milk4code.xew
 ---
-- tapOn: '${C1}'
-- tapOn: '${C2}'
-- tapOn: '${C3}'
-- tapOn: '${C4}'
-- takeScreenshot: /tmp/ecrans/3-code
+- tapOn: { id: 'touche-${C1}' }
+- tapOn: { id: 'touche-${C2}' }
+- tapOn: { id: 'touche-${C3}' }
+- tapOn: { id: 'touche-${C4}' }
+- takeScreenshot: 3-code
 - tapOn: 'Valider'
 - extendedWaitUntil: { visible: 'Salaam', timeout: 20000 }
-- takeScreenshot: /tmp/ecrans/4-accueil
+- takeScreenshot: 4-accueil
 - tapOn: 'Appuie et parle, en wolof ou en français'
 - extendedWaitUntil: { visible: 'Naka nga def.*', timeout: 20000 }
-- takeScreenshot: /tmp/ecrans/5-xew-ia
-- tapOn: 'Appuie et parle'
+- takeScreenshot: 5-xew-ia
+- tapOn: { id: 'micro' }
 - tapOn: { text: 'While using the app', optional: true }
 # Le micro s'ouvre avant l'appel au serveur. Sans clé Google, c'est donc bien le serveur qui dit que l'agent est fermé.
 - extendedWaitUntil: { visible: "L'agent vocal n'est pas encore ouvert.*", timeout: 30000 }
-- takeScreenshot: /tmp/ecrans/6-micro
+- takeScreenshot: 6-micro
 - tapOn: 'Retour'
 - tapOn: 'Profil'
 - extendedWaitUntil: { visible: 'Se déconnecter', timeout: 20000 }
-- takeScreenshot: /tmp/ecrans/7-profil
+- takeScreenshot: 7-profil
