@@ -2,6 +2,7 @@ package studio.milk4code.xew.event.dto;
 
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
+import java.util.UUID;
 import studio.milk4code.xew.event.domain.Event;
 import studio.milk4code.xew.event.EventDetails;
 
@@ -13,10 +14,10 @@ public record PublicEventResponse(
         @NotNull List<String> names,
         @NotNull List<EventDetails.Moment> moments,
         EventDetails.Location location,
-        @NotNull List<String> photos) {
+        @NotNull List<UUID> photos) {
 
-    public static PublicEventResponse from(Event event) {
+    public static PublicEventResponse from(Event event, List<UUID> photos) {
         var d = event.getDetails();
-        return new PublicEventResponse(event.getSlug(), d.type(), d.religion(), d.names(), d.moments(), d.location(), d.photos());
+        return new PublicEventResponse(event.getSlug(), d.type(), d.religion(), d.names(), d.moments(), d.location(), photos);
     }
 }

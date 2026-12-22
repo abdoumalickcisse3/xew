@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
@@ -16,7 +17,11 @@ import studio.milk4code.xew.audit.AuditLog;
 import studio.milk4code.xew.common.error.BusinessException;
 import studio.milk4code.xew.event.domain.Event;
 import studio.milk4code.xew.event.EventDetails;
+import studio.milk4code.xew.event.EventDetails.Location;
+import studio.milk4code.xew.event.domain.EventPhoto;
 import studio.milk4code.xew.event.dto.EventResponse;
+import studio.milk4code.xew.event.dto.PublicEventResponse;
+import studio.milk4code.xew.event.repository.EventPhotoRepository;
 import studio.milk4code.xew.event.repository.EventRepository;
 import studio.milk4code.xew.identity.CurrentUser;
 
@@ -26,11 +31,13 @@ public class EventService {
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final String ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789";
     private final EventRepository events;
+    private final EventPhotoRepository photos;
     private final AuditLog audit;
     private final Clock clock;
 
-    EventService(EventRepository events, AuditLog audit, Clock clock) {
+    EventService(EventRepository events, EventPhotoRepository photos, AuditLog audit, Clock clock) {
         this.events = events;
+        this.photos = photos;
         this.audit = audit;
         this.clock = clock;
     }
@@ -38,7 +45,7 @@ public class EventService {
     @Transactional(readOnly = true)
     public List<EventResponse> list(CurrentUser user) {
         var found = user.isAdmin() ? events.findTop200ByOrderByCreatedAtDesc() : events.findTop200ByOwnerIdOrderByCreatedAtDesc(user.id());
-        return found.stream().map(EventService::response).toList();
+        return withPhotos(found);
     }
 
     @Transactional(readOnly = true)
@@ -60,7 +67,7 @@ public class EventService {
         if (event.getPaidXof() != null && price > event.getPaidXof() && !EventRules.sameFormula(details, event.getDetails())) {
             throw BusinessException.invalid("La formule est déjà payée. Pour ajouter quelque chose, écris à l'équipe Xew");
         }
-        event.update(details, price);
+        event.update(EventRules.forgetOldLocation(event.getDetails(), details), price);
         return response(event);
     }
 
@@ -74,6 +81,13 @@ public class EventService {
         }
         event.publish();
         audit.record(user.auditName(), "EVENT_PUBLISHED", id);
+        return response(event);
+    }
+
+    /** Le lieu exact, pour la carte et les boutons Google Maps et Yango de l'invitation. */
+    public EventResponse locate(CurrentUser user, UUID id, Location location) {
+        var event = find(user, id);
+        event.update(event.getDetails().at(location), EventRules.priceXof(event.getDetails()));
         return response(event);
     }
 
@@ -92,6 +106,12 @@ public class EventService {
     @Transactional(readOnly = true)
     public Event findPublished(String slug) {
         return events.findBySlugAndStatus(slug, Event.Status.PUBLISHED).orElseThrow(() -> BusinessException.notFound("Fête introuvable"));
+    }
+
+    @Transactional(readOnly = true)
+    public PublicEventResponse publicView(String slug) {
+        var event = findPublished(slug);
+        return PublicEventResponse.from(event, photosOf(List.of(event)).getOrDefault(event.getId(), List.of()));
     }
 
     /** La fête d'une autre personne n'existe pas pour ce client : même réponse que pour une adresse inconnue. */
@@ -117,8 +137,23 @@ public class EventService {
         if (!errors.isEmpty()) throw BusinessException.invalid(String.join(". ", errors));
     }
 
-    private static EventResponse response(Event e) {
-        return new EventResponse(e.getId(), e.getSlug(), e.getStatus(), e.getDetails(), EventRules.missing(e.getDetails()), EventRules.priceXof(e.getDetails()), e.getAcceptedXof(), e.getPaidXof(), e.getCreatedAt());
+    private EventResponse response(Event e) {
+        return withPhotos(List.of(e)).getFirst();
+    }
+
+    /** Une seule lecture des photos, même pour une longue liste de fêtes. */
+    private List<EventResponse> withPhotos(List<Event> found) {
+        var photos = photosOf(found);
+        return found.stream().map(e -> response(e, photos.getOrDefault(e.getId(), List.of()))).toList();
+    }
+
+    private Map<UUID, List<UUID>> photosOf(List<Event> found) {
+        return photos.findByEventIdInOrderByCreatedAtAscIdAsc(found.stream().map(Event::getId).toList()).stream()
+                .collect(Collectors.groupingBy(EventPhoto::getEventId, Collectors.mapping(EventPhoto::getId, Collectors.toList())));
+    }
+
+    private static EventResponse response(Event e, List<UUID> photos) {
+        return new EventResponse(e.getId(), e.getSlug(), e.getStatus(), e.getDetails(), EventRules.missing(e.getDetails()), EventRules.priceXof(e.getDetails()), e.getAcceptedXof(), e.getPaidXof(), photos, e.getCreatedAt());
     }
 
     /** Adresse lisible, avec une fin au hasard pour qu'on ne devine pas celle des autres fêtes. */

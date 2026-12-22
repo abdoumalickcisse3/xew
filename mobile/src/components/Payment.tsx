@@ -30,11 +30,11 @@ export function Payment({ sheet, onReturn }: { sheet: Sheet; onReturn: () => voi
     }
   };
 
-  const price = sheet.paidXof ?? sheet.acceptedXof ?? 0;
+  const price = sheet.acceptedXof ?? 0;
   return (
     <View style={{ gap: 14 }}>
-      <PriceCard sheet={sheet} price={price} paid={Boolean(sheet.paidXof)} />
-      {!sheet.paidXof && <PrimaryButton icon="lock" disabled={busy} onPress={pay}>{`Payer ${fcfa(price)}`}</PrimaryButton>}
+      <PriceCard sheet={sheet} price={price} />
+      <PrimaryButton icon="lock" disabled={busy} onPress={pay}>{`Payer ${fcfa(price)}`}</PrimaryButton>
       {error ? <ErrorText>{error}</ErrorText> : null}
     </View>
   );

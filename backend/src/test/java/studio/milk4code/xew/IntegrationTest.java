@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Import;
     "xew.admin-token=" + IntegrationTest.ADMIN_TOKEN,
     "xew.secret=secret-de-test-qui-ne-sert-nulle-part-ailleurs",
     "springdoc.api-docs.enabled=true",
+    "xew.photos.folder=target/photos",
     "spring.datasource.url=${XEW_DB_URL_TEST:jdbc:postgresql://localhost:5432/xew_test}"
 })
 @AutoConfigureMockMvc

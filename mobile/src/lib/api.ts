@@ -55,6 +55,25 @@ function problemDetail(text: string): string | undefined {
   }
 }
 
+/** Envoie un fichier. `fetch` ne sait pas le faire sur les téléphones avec Expo, XMLHttpRequest si. */
+function send<T>(path: string, body: FormData): Promise<T> {
+  const sent = token;
+  return new Promise((done, failed) => {
+    const r = new XMLHttpRequest();
+    r.open('POST', `${API_URL}/api/v1${path}`);
+    // Une photo passe aussi par un réseau lent.
+    r.timeout = 90_000;
+    if (sent) r.setRequestHeader('Authorization', `Bearer ${sent}`);
+    r.onload = () => {
+      if (r.status >= 200 && r.status < 300) return done(JSON.parse(r.responseText));
+      if (r.status === 401 && sent && sent === token) onExpired();
+      failed(new ApiError(r.status, problemDetail(r.responseText) ?? TOO_WEAK));
+    };
+    r.onerror = r.ontimeout = () => failed(new Error('Envoi coupé'));
+    r.send(body);
+  });
+}
+
 const conversation = (id: string) => `/conversations/${encodeURIComponent(id)}`;
 
 export const requestCode = (body: Schemas['CodeRequest']) => call<Schemas['CodeResponse']>('/auth/codes', 'POST', body);
@@ -63,8 +82,13 @@ export const logout = () => call<void>('/auth/sessions/current', 'DELETE');
 export const getProfile = () => call<User>('/me');
 export const updateLanguage = (language: Language) => call<User>('/me', 'PATCH', { language });
 export const getEvents = () => call<EventResponse[]>('/events');
+const event = (id: string) => `/events/${encodeURIComponent(id)}`;
+export const saveLocation = (id: string, body: Schemas['LocationRequest']) => call<EventResponse>(`${event(id)}/location`, 'PUT', body);
+export const addPhoto = (id: string, body: FormData) => send<EventResponse>(`${event(id)}/photos`, body);
+export const removePhoto = (id: string, photoId: string) => call<EventResponse>(`${event(id)}/photos/${encodeURIComponent(photoId)}`, 'DELETE');
+export const photoUrl = (photoId: string) => `${API_URL}/api/v1/public/photos/${encodeURIComponent(photoId)}`;
 /** L'adresse de la page de paiement de cette fête. */
-export const getPaymentLink = (id: string) => call<Schemas['PaymentLinkResponse']>(`/events/${encodeURIComponent(id)}/payment`, 'POST');
+export const getPaymentLink = (id: string) => call<Schemas['PaymentLinkResponse']>(`${event(id)}/payment`, 'POST');
 export const startConversation = (eventId?: string) => call<Schemas['ConnectionResponse']>('/conversations', 'POST', { eventId });
 export const reconnectConversation = (id: string) => call<Schemas['ConnectionResponse']>(`${conversation(id)}/connections`, 'POST');
 export const executeTool = (id: string, name: string, args: Record<string, unknown> = {}) =>

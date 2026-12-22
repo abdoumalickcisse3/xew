@@ -6,7 +6,7 @@ import { Breathing } from './Breathing';
 import { Icon } from './Icon';
 import { Press } from './Press';
 import { Txt } from './Txt';
-import { useVoice } from './voice';
+import { CLIP_SECONDS, useVoice } from './voice';
 
 /** Les barres du prototype : un dessin fixe, pas une mesure du son. */
 const Wave = ({ bars, seed, color }: { bars: number; seed: number; color: string }) => (
@@ -22,9 +22,11 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60))
 /** Un prix ne se coupe jamais en bout de ligne. */
 const unbroken = (text: string) => text.replace(/(\d) (?=\d{3}\b)/g, '$1\u00a0');
 
-/** Le premier mot de Xew, avant que la conversation commence. */
-export function Greeting({ language }: { language: Language }) {
-  const { playing, toggle } = useVoice('salut', language);
+type PromptProps = { clip: keyof typeof CLIP_SECONDS; language: Language; wolof: string; french: string };
+
+/** Une phrase de Xew écrite d'avance, avec sa voix enregistrée. */
+export function Prompt({ clip, language, wolof, french }: PromptProps) {
+  const { playing, toggle } = useVoice(clip, language);
   return (
     <View style={[styles.bubble, styles.agent]}>
       <View style={styles.sound}>
@@ -32,13 +34,18 @@ export function Greeting({ language }: { language: Language }) {
           <Press label="Écouter Xew" onPress={toggle} style={[styles.play, { backgroundColor: colors.petrole }]}><Icon name="play" size={22} weight={2} color={colors.lin} /></Press>
         </Breathing>
         <Wave bars={24} seed={1} color={colors.petrole} />
-        <Txt size={11} color={colors.gris} style={styles.time}>0:03</Txt>
+        <Txt size={11} color={colors.gris} style={styles.time}>{clock(CLIP_SECONDS[clip])}</Txt>
       </View>
-      <Txt size={14} line={20} weight={500}>Naka nga def ! Lan nga bëgg def ?</Txt>
-      <Txt size={12} color={colors.grisClair} style={{ marginTop: -8 }}>Bonjour ! Qu’est-ce qu’on prépare ensemble ?</Txt>
+      <Txt size={14} line={20} weight={500}>{wolof}</Txt>
+      <Txt size={12} color={colors.grisClair} style={{ marginTop: -8 }}>{french}</Txt>
     </View>
   );
 }
+
+/** Le premier mot de Xew, avant que la conversation commence. */
+export const Greeting = ({ language }: { language: Language }) => (
+  <Prompt clip="salut" language={language} wolof="Naka nga def ! Lan nga bëgg def ?" french="Bonjour ! Qu’est-ce qu’on prépare ensemble ?" />
+);
 
 export function Bubble({ utterance: u, onReplay }: { utterance: Utterance; onReplay: () => void }) {
   if (u.who === 'agent') {

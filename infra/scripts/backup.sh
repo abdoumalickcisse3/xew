@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sauvegarde la base et vérifie que le fichier se relit. À lancer chaque nuit :
+# Sauvegarde la base et vérifie que le fichier se relit, puis copie tout hors du serveur, photos comprises. À lancer chaque nuit, en root :
 #   15 2 * * * /opt/xew/infra/scripts/backup.sh >> /var/log/xew-backup.log 2>&1
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -21,6 +21,8 @@ find "$dossier" -maxdepth 1 -name 'xew-*.dump' -mtime +14 -delete
 distant=${XEW_BACKUP_REMOTE:-$(sed -n 's/^XEW_BACKUP_REMOTE=//p' .env 2>/dev/null || true)}
 if [[ $distant ]]; then
   rclone copy "$fichier" "$distant"
+  # Une photo ne change jamais : seules les nouvelles partent.
+  rclone copy --immutable --include '*.jpg' "$(docker volume inspect -f '{{.Mountpoint}}' xew_photos)" "${distant%/}/photos"
 else
   echo "Attention : aucune copie hors du serveur (XEW_BACKUP_REMOTE est vide)" >&2
 fi

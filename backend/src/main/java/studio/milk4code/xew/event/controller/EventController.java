@@ -2,23 +2,31 @@ package studio.milk4code.xew.event.controller;
 
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
+import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import studio.milk4code.xew.event.EventDetails;
 import studio.milk4code.xew.event.dto.EventResponse;
 import studio.milk4code.xew.event.dto.GuestReplySummary;
+import studio.milk4code.xew.event.dto.LocationRequest;
 import studio.milk4code.xew.event.service.EventService;
 import studio.milk4code.xew.event.service.GuestReplyService;
+import studio.milk4code.xew.event.service.LocationService;
+import studio.milk4code.xew.event.service.PhotoService;
 import studio.milk4code.xew.identity.CurrentUser;
 
 /** Les fêtes de la personne connectée. L'équipe Xew les voit toutes. */
@@ -27,10 +35,14 @@ import studio.milk4code.xew.identity.CurrentUser;
 class EventController {
     private final EventService events;
     private final GuestReplyService replies;
+    private final LocationService locations;
+    private final PhotoService photos;
 
-    EventController(EventService events, GuestReplyService replies) {
+    EventController(EventService events, GuestReplyService replies, LocationService locations, PhotoService photos) {
         this.events = events;
         this.replies = replies;
+        this.locations = locations;
+        this.photos = photos;
     }
 
     @GetMapping
@@ -52,6 +64,23 @@ class EventController {
     @PutMapping("/{id}")
     EventResponse update(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @Valid @RequestBody EventDetails details) {
         return events.update(user, id, details);
+    }
+
+    @PutMapping("/{id}/location")
+    EventResponse locate(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @Valid @RequestBody LocationRequest request) {
+        return locations.save(user, id, request);
+    }
+
+    /** Une photo par envoi, en JPEG ou PNG, déjà réduite et remise droite par l'application. */
+    @PostMapping(value = "/{id}/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    EventResponse addPhoto(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @RequestPart MultipartFile photo) throws IOException {
+        return photos.add(user, id, photo.getBytes());
+    }
+
+    @DeleteMapping("/{id}/photos/{photoId}")
+    EventResponse removePhoto(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @PathVariable UUID photoId) {
+        return photos.remove(user, id, photoId);
     }
 
     @PostMapping("/{id}/publish")

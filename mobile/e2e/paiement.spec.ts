@@ -1,27 +1,11 @@
-import { execSync } from 'node:child_process';
-import { expect, test, type Page } from '@playwright/test';
-import { button, signIn } from './personne';
-
-const SQL = process.env.XEW_SQL ?? 'docker exec -i xew-postgres-1 psql -U xew -d xew -qtA';
-const API = process.env.XEW_API_URL ?? 'http://localhost:8080';
-
-/** L'accord se donne à l'agent vocal, fermé ici sans clé Google : on l'écrit donc dans la base. */
-async function acceptedWedding(page: Page) {
-  const token = await page.evaluate(() => sessionStorage.getItem('xew_token'));
-  const r = await page.request.post(`${API}/api/v1/events`, {
-    headers: { Authorization: `Bearer ${token}` },
-    data: { type: 'WEDDING', religion: 'MUSLIM', names: ['Khady Sarr', 'Ibrahima Ba'], moments: [{ name: 'Mariage', main: true, date: `${new Date().getFullYear() + 1}-06-12`, time: '17:00', place: 'Yoff' }], deliverables: ['SITE'] },
-  });
-  expect(r.status()).toBe(201);
-  const { id } = await r.json();
-  execSync(SQL, { input: `UPDATE events SET accepted_xof = 60000 WHERE id = '${id}';` });
-}
+import { expect, test } from '@playwright/test';
+import { button, signIn, wedding } from './personne';
 
 test('une personne paie sa formule, et l’application le sait', async ({ page, context }) => {
   const errors: string[] = [];
   context.on('weberror', (e) => errors.push(e.error().message));
   await signIn(page);
-  await acceptedWedding(page);
+  await wedding(page, 'accepted_xof = 60000');
 
   await page.getByRole('tab', { name: 'Événements' }).click();
   await expect(page.getByText('À payer')).toBeVisible();
@@ -52,9 +36,10 @@ test('une personne paie sa formule, et l’application le sait', async ({ page, 
 
   await page.bringToFront();
   await page.reload();
-  await expect(page.getByText('Payé', { exact: true })).toBeVisible();
+  await expect(page.getByText('Fan la xew mi di am ?')).toBeVisible();
   await expect(button(page, /^Payer/)).toHaveCount(0);
-  await button(page, 'Voir mes événements').click();
+  await button(page, 'Retour').click();
+  await page.getByRole('tab', { name: 'Événements' }).click();
   await expect(page.getByText('Payé', { exact: true }).filter({ visible: true })).toBeVisible();
   expect(errors).toEqual([]);
 });

@@ -17,10 +17,12 @@ export class ApiError extends Error {
 
 type Options = { method?: string; body?: unknown };
 
+const API = process.env.XEW_API_URL ?? 'http://localhost:8080';
+
 async function call<T>(path: string, { method = 'GET', body }: Options = {}): Promise<T> {
   // L'adresse de la personne, donnée par Caddy : le backend limite les envois par adresse.
   const from = (await headers()).get('x-forwarded-for');
-  const r = await fetch(`${process.env.XEW_API_URL ?? 'http://localhost:8080'}/api/v1${path}`, {
+  const r = await fetch(`${API}/api/v1${path}`, {
     method,
     headers: {
       ...(body !== undefined && { 'Content-Type': 'application/json' }),
@@ -43,11 +45,15 @@ function problemDetail(text: string): string | undefined {
   }
 }
 
+/** Une photo telle que le backend la garde. */
+export const fetchPhoto = (id: string) => fetch(`${API}/api/v1/public/photos/${encodeURIComponent(id)}`, { cache: 'no-store', signal: AbortSignal.timeout(20_000) });
+
 const publicPath = (slug: string) => `/public/events/${encodeURIComponent(slug)}`;
 
 export async function getPublicEvent(slug: string): Promise<PublicEvent | null> {
   try {
-    return await call<PublicEvent>(publicPath(slug));
+    const event = await call<PublicEvent>(publicPath(slug));
+    return { ...event, photos: event.photos.map((id) => `/photos/${id}`) };
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) return null;
     throw e;

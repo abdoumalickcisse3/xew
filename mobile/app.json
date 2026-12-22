@@ -27,6 +27,12 @@
       ["expo-splash-screen", { "backgroundColor": "#0E4D55", "image": "./assets/icon.png", "imageWidth": 120 }],
       ["expo-secure-store", { "configureAndroidBackup": true, "faceIDPermission": false }],
       ["expo-audio", { "microphonePermission": "Xew écoute ta voix pour préparer ton invitation." }],
+      ["expo-location", { "locationWhenInUsePermission": "Xew met le lieu de ta fête sur la carte de l'invitation.", "locationAlwaysPermission": false, "locationAlwaysAndWhenInUsePermission": false, "motionUsagePermission": false }],
+      ["expo-image-picker", {
+        "photosPermission": "Xew met tes photos dans ton invitation.",
+        "cameraPermission": "Xew met la photo que tu prends dans ton invitation.",
+        "microphonePermission": "Xew écoute ta voix pour préparer ton invitation."
+      }],
       ["react-native-audio-api", {
         "iosBackgroundMode": false,
         "iosMicrophonePermission": "Xew écoute ta voix pour préparer ton invitation.",

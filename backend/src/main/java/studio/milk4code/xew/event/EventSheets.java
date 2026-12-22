@@ -39,6 +39,6 @@ public class EventSheets {
     }
 
     private static EventSheet sheet(EventResponse e) {
-        return new EventSheet(e.id(), e.details(), e.missing(), e.priceXof(), e.acceptedXof(), e.paidXof());
+        return new EventSheet(e.id(), e.details(), e.missing(), e.priceXof(), e.acceptedXof(), e.paidXof(), e.photos());
     }
 }
