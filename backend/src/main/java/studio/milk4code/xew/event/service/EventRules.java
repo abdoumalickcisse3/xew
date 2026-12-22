@@ -1,0 +1,52 @@
+package studio.milk4code.xew.event.service;
+
+import static studio.milk4code.xew.event.domain.EventDetails.Deliverable.SITE;
+import static studio.milk4code.xew.event.domain.EventDetails.Deliverable.VIDEO;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import studio.milk4code.xew.event.domain.EventDetails;
+import studio.milk4code.xew.event.domain.EventDetails.Moment;
+import studio.milk4code.xew.event.domain.EventDetails.Type;
+
+/** Ce que le code décide à la place de l'IA : ce qui manque, ce qui est faux, combien ça coûte. */
+final class EventRules {
+    private EventRules() {}
+
+    /** Champs encore nécessaires pour créer ce que le client a demandé. */
+    static List<String> missing(EventDetails d) {
+        var missing = new ArrayList<String>();
+        var main = d.mainMoment();
+        if (d.type() == null) missing.add("type");
+        if (d.names().size() < (d.type() == Type.WEDDING ? 2 : 1)) missing.add("names");
+        if ((d.type() == Type.WEDDING || d.type() == Type.BAPTISM) && d.religion() == null) missing.add("religion");
+        if (main.map(Moment::date).isEmpty()) missing.add("date");
+        if (d.deliverables().isEmpty()) missing.add("deliverables");
+        // Une vidéo d'annonce seule peut partir sans l'heure ni le lieu.
+        if (d.deliverables().stream().anyMatch(l -> l != VIDEO)) {
+            if (main.map(Moment::time).isEmpty()) missing.add("time");
+            if (main.map(Moment::place).filter(p -> !p.isBlank()).isEmpty()) missing.add("place");
+        }
+        return missing;
+    }
+
+    static List<String> errors(EventDetails d, LocalDate today) {
+        var errors = new ArrayList<String>();
+        if (!d.moments().isEmpty() && d.moments().stream().filter(Moment::main).count() != 1) errors.add("Il faut exactement un moment principal");
+        for (var m : d.moments()) if (m.date() != null && m.date().isBefore(today)) errors.add(m.name() + " : cette date est déjà passée");
+        if (!d.memories().isEmpty() && !d.deliverables().contains(SITE)) errors.add("Les souvenirs demandent le site complet");
+        return errors;
+    }
+
+    /** Prix en FCFA validés par Milky le 21/12/2026. Le site comprend la vidéo, l'affiche et le PDF. */
+    static int priceXof(EventDetails d) {
+        if (d.deliverables().contains(SITE)) return d.memories().isEmpty() ? 60_000 : 75_000;
+        return switch (d.deliverables().size()) {
+            case 0 -> 0;
+            case 1 -> 15_000;
+            case 2 -> 25_000;
+            default -> 35_000;
+        };
+    }
+}

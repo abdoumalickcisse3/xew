@@ -1,0 +1,19 @@
+spring:
+  application.name: xew-backend
+  datasource:
+    url: ${XEW_DB_URL:jdbc:postgresql://localhost:5432/xew}
+    username: ${XEW_DB_USER:xew}
+    password: ${XEW_DB_PASSWORD:xew}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+server:
+  port: ${PORT:8080}
+  address: ${XEW_BIND_ADDRESS:127.0.0.1}
+management.endpoints.web.exposure.include: health
+xew:
+  # Back-office token. The application refuses to start without it.
+  admin-token: ${XEW_ADMIN_TOKEN:}
