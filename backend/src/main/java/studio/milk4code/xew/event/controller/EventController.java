@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import studio.milk4code.xew.event.domain.EventDetails;
+import studio.milk4code.xew.event.EventDetails;
 import studio.milk4code.xew.event.dto.EventResponse;
 import studio.milk4code.xew.event.dto.GuestReplySummary;
 import studio.milk4code.xew.event.service.EventService;

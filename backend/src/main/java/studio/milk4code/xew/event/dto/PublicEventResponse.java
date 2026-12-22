@@ -3,7 +3,7 @@ package studio.milk4code.xew.event.dto;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import studio.milk4code.xew.event.domain.Event;
-import studio.milk4code.xew.event.domain.EventDetails;
+import studio.milk4code.xew.event.EventDetails;
 
 /** Seulement ce que les invités voient, jamais le reste de la fiche. */
 public record PublicEventResponse(

@@ -52,6 +52,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{id}/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reconnect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{id}/tools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["execute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events": {
         parameters: {
             query?: never;
@@ -178,6 +226,24 @@ export interface components {
             /** Format: int32 */
             resendInSeconds?: number;
         };
+        ConnectionResponse: {
+            model: string;
+            state: components["schemas"]["ConversationState"];
+            token: string;
+        };
+        ConversationRequest: {
+            /** Format: uuid */
+            eventId?: string;
+        };
+        ConversationState: {
+            accepted: boolean;
+            ended: boolean;
+            event?: components["schemas"]["EventSheet"];
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            quotedPriceXof?: number;
+        };
         EventDetails: {
             customerRole?: string;
             deliverables?: ("VIDEO" | "POSTER" | "GUEST_PDF" | "SITE")[];
@@ -204,6 +270,14 @@ export interface components {
             slug: string;
             /** @enum {string} */
             status: "DRAFT" | "PUBLISHED";
+        };
+        EventSheet: {
+            details: components["schemas"]["EventDetails"];
+            /** Format: uuid */
+            id: string;
+            missing: string[];
+            /** Format: int32 */
+            priceXof: number;
         };
         GuestReplyRequest: {
             attending: boolean;
@@ -273,6 +347,18 @@ export interface components {
             slug: string;
             /** @enum {string} */
             type: "WEDDING" | "BAPTISM" | "BIRTHDAY" | "OTHER";
+        };
+        ToolRequest: {
+            args?: {
+                [key: string]: unknown;
+            };
+            name: string;
+        };
+        ToolResponse: {
+            response: {
+                [key: string]: unknown;
+            };
+            state: components["schemas"]["ConversationState"];
         };
         UserResponse: {
             displayName?: string;
@@ -356,6 +442,78 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ConnectionResponse"];
+                };
+            };
+        };
+    };
+    reconnect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ConnectionResponse"];
+                };
+            };
+        };
+    };
+    execute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ToolRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ToolResponse"];
+                };
             };
         };
     };

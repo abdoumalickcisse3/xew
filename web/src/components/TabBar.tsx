@@ -12,7 +12,7 @@ export function TabBar({ active }: { active?: Tab }) {
     <nav className="tabbar" aria-label="Menu">
       <Item to="/accueil" icon="home" active={active === 'accueil'}>Accueil</Item>
       <Item to="/evenements" icon="cal" active={active === 'evenements'}>Événements</Item>
-      <Link href="/bientot" className="tabbar-mic" aria-label="Parler à Xew"><Icon name="mic" size={26} weight={2.2} /></Link>
+      <Link href="/creer" className="tabbar-mic" aria-label="Parler à Xew"><Icon name="mic" size={26} weight={2.2} /></Link>
       <Item to="/bientot" icon="image" active={active === 'albums'}>Albums</Item>
       <Item to="/profil" icon="user" active={active === 'profil'}>Profil</Item>
     </nav>

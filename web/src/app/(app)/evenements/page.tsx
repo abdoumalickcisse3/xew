@@ -33,7 +33,7 @@ export default async function EventsScreen({ searchParams }: { searchParams: Pro
           </EventLink>
         ))}
         {!events.length && <p className="empty">{past ? 'Aucun événement passé.' : 'Aucun événement pour l’instant.'}</p>}
-        <Link href="/bientot" className="primary"><Icon name="plus" weight={2.2} />Nouvel événement</Link>
+        <Link href="/creer" className="primary"><Icon name="plus" weight={2.2} />Nouvel événement</Link>
       </main>
       <TabBar active="evenements" />
     </>

@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import studio.milk4code.xew.audit.AuditLog;
 import studio.milk4code.xew.common.error.BusinessException;
 import studio.milk4code.xew.event.domain.Event;
-import studio.milk4code.xew.event.domain.EventDetails;
+import studio.milk4code.xew.event.EventDetails;
 import studio.milk4code.xew.event.dto.EventResponse;
 import studio.milk4code.xew.event.repository.EventRepository;
 import studio.milk4code.xew.identity.CurrentUser;

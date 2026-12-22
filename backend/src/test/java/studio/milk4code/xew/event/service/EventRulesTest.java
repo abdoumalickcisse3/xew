@@ -1,15 +1,15 @@
 package studio.milk4code.xew.event.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static studio.milk4code.xew.event.domain.EventDetails.Deliverable.*;
+import static studio.milk4code.xew.event.EventDetails.Deliverable.*;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
-import studio.milk4code.xew.event.domain.EventDetails;
-import studio.milk4code.xew.event.domain.EventDetails.*;
+import studio.milk4code.xew.event.EventDetails;
+import studio.milk4code.xew.event.EventDetails.*;
 
 class EventRulesTest {
     static final LocalDate TODAY = LocalDate.of(2026, 12, 21);
