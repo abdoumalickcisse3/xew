@@ -32,6 +32,8 @@ services:
       LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
     depends_on: { postgres: { condition: service_healthy } }
     networks: [prive, sortie]
+    # L'application mobile parle au backend : Caddy lui passe /api.
+    ports: ['127.0.0.1:${XEW_API_PORT:-3101}:8080']
     mem_limit: 768m
     read_only: true
     tmpfs: [/tmp]
@@ -46,7 +48,7 @@ services:
       XEW_API_URL: http://backend:8080
     depends_on: { backend: { condition: service_healthy } }
     networks: [prive, sortie]
-    # Seul port ouvert, et seulement sur le serveur lui-même : Caddy s'y connecte et ajoute le HTTPS.
+    # Ouvert seulement sur le serveur lui-même : Caddy s'y connecte et ajoute le HTTPS.
     ports: ['127.0.0.1:${XEW_WEB_PORT:-3100}:3000']
     mem_limit: 384m
     cap_drop: [ALL]

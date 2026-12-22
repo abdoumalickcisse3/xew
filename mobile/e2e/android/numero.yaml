@@ -1,0 +1,20 @@
+appId: studio.milk4code.xew
+---
+- launchApp: { clearState: true }
+- extendedWaitUntil: { visible: 'Dalal ak jàmm', timeout: 60000 }
+- takeScreenshot: /tmp/ecrans/1-langue
+- tapOn: 'Écouter en wolof'
+- tapOn: 'Wolof.*'
+- extendedWaitUntil: { visible: 'Ton numéro', timeout: 20000 }
+- tapOn: '7'
+- tapOn: '7'
+- tapOn: '1'
+- tapOn: '2'
+- tapOn: '3'
+- tapOn: '4'
+- tapOn: '5'
+- tapOn: '6'
+- tapOn: '7'
+- takeScreenshot: /tmp/ecrans/2-numero
+- tapOn: 'Recevoir le code'
+- extendedWaitUntil: { visible: 'Tape le code reçu.*', timeout: 20000 }

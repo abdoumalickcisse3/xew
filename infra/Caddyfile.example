@@ -6,5 +6,13 @@ xew.example {
 	request_body {
 		max_size 15MB
 	}
-	reverse_proxy 127.0.0.1:3100
+	# L'application mobile. L'administration reste fermée depuis internet.
+	@fermee path /api/v1/admin/*
+	respond @fermee 404
+	handle /api/* {
+		reverse_proxy 127.0.0.1:3101
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3100
+	}
 }
