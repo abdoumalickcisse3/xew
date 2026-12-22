@@ -5,6 +5,9 @@ import type { OpenSound, Sound } from './sound-types';
 const URL_LIVE = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained';
 const HEARD = 0.04;
 const MAX_RECONNECTIONS = 3;
+/** Le son met un instant à revenir du haut-parleur au micro. */
+const ECHO_TAIL = 0.35;
+const ECHO_LEVEL = 0.015;
 
 export type Phase = 'idle' | 'connecting' | 'listening' | 'speaking';
 export type Utterance = { id: number; who: 'agent' | 'person'; text: string; sound: Int16Array[]; rate: number };
@@ -48,6 +51,11 @@ export class LiveVoice {
   private turnClosed = false;
   private failures = 0;
   private muted = false;
+  private ready = false;
+  /** Pendant que l'agent parle : les blocs du micro reçus, et ceux où l'on entend du son. */
+  private echo = { blocks: 0, loud: 0 };
+  /** La fin de sa première phrase. */
+  private testUntil?: number;
   private stopped = false;
   private finishing = false;
   private onTurnEnd?: () => void;
@@ -85,15 +93,40 @@ export class LiveVoice {
   }
 
   private hear(pcm: Int16Array<ArrayBuffer>, peak: number) {
-    if (this.muted || this.socket?.readyState !== WebSocket.OPEN) return;
-    this.events.onLevel(this.playing.size ? 0 : peak);
+    if (this.muted || !this.ready) return;
+    const speaking = this.playUntil > 0 && this.sound!.now() < this.playUntil + ECHO_TAIL;
+    this.events.onLevel(speaking ? 0 : peak);
+    if (speaking && !this.canInterrupt(peak)) {
+      // Du silence, pour que Google garde le rythme sans entendre l'agent.
+      pcm = new Int16Array(pcm.length);
+      peak = 0;
+    }
     // On garde au plus 30 secondes, à partir du premier mot.
     if ((this.heard.length || peak > HEARD) && this.heard.length < 750) this.heard.push(pcm);
     this.send({ realtimeInput: { audio: { data: toBase64(pcm), mimeType: `audio/pcm;rate=${MICROPHONE_RATE}` } } });
   }
 
+  /**
+   * Le micro reste ouvert pendant que l'agent parle, pour qu'on puisse lui couper la parole. Mais un simulateur, une tablette
+   * ou un haut-parleur trop fort lui renvoie sa propre voix : il croit qu'on lui parle, s'arrête et recommence.
+   * Sa première phrase sert donc d'essai, micro fermé. S'il s'y entend, chacun parle à son tour jusqu'à la fin.
+   */
+  private canInterrupt(peak: number) {
+    const tested = this.testUntil !== undefined && this.sound!.now() > this.testUntil;
+    if (!tested || this.hearsItself) {
+      this.echo.blocks++;
+      if (peak > ECHO_LEVEL) this.echo.loud++;
+    }
+    return tested && !this.hearsItself;
+  }
+
+  private get hearsItself() {
+    return this.echo.loud > this.echo.blocks * 0.2;
+  }
+
   private open({ token, model }: Connection, firstMessage: string) {
     if (this.stopped) return;
+    this.ready = false;
     const socket = (this.socket = new WebSocket(`${URL_LIVE}?access_token=${encodeURIComponent(token)}`));
     // Google répond en binaire, que React Native ne sait pas relire sous sa forme par défaut.
     socket.binaryType = 'arraybuffer';
@@ -105,6 +138,7 @@ export class LiveVoice {
       if (this.socket !== socket || this.stopped) return;
       if (message.setupComplete) {
         this.failures = 0;
+        this.ready = true;
         this.say(firstMessage);
       }
       // Google prévient avant de fermer une connexion trop longue : on part à la fin de la phrase.
@@ -159,6 +193,7 @@ export class LiveVoice {
 
   private endTurn() {
     this.turnClosed = true;
+    if (this.playUntil) this.testUntil ??= this.playUntil + ECHO_TAIL;
     const wait = Math.max(0, this.playUntil - (this.sound?.now() ?? 0)) * 1000 + 300;
     const then = this.finishing ? () => this.stop() : this.onTurnEnd;
     this.onTurnEnd = undefined;

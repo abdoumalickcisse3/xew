@@ -14,7 +14,7 @@ import { Payment } from '@/components/Payment';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Heading, Txt } from '@/components/Txt';
 import { stopVoice } from '@/components/voice';
-import { type ConversationState, type EventResponse, executeTool, getEvents, messageOf, reconnectConversation, startConversation } from '@/lib/api';
+import { type ConversationState, type EventResponse, executeTool, getEvents, type Language, messageOf, reconnectConversation, startConversation } from '@/lib/api';
 import { EVENT_TYPES } from '@/lib/event-types';
 import { LiveVoice, type Phase, type Utterance } from '@/lib/live-voice';
 import { useSession } from '@/lib/session';
@@ -25,12 +25,13 @@ import { colors } from '@/theme';
 const YES: Record<Fact, string> = { date: 'La personne a touché Oui : la date est juste.', place: 'La personne a touché Oui : le lieu est juste.', price: 'La personne a touché Oui : elle accepte le prix.' };
 const CHANGE: Record<Fact, string> = { date: 'La personne veut changer la date.', place: 'La personne veut changer le lieu.', price: 'La personne veut changer de formule.' };
 
-function opening(resumed: boolean, picked?: string, paid?: boolean) {
+function opening(language: Language, resumed: boolean, picked?: string, paid?: boolean) {
   if (paid) return '(Le paiement est bien arrivé et la personne est revenue sur cet écran. Réjouis-toi avec elle, puis suis a_demander.)';
   if (resumed) return '(La personne revient. Reprends là où vous en étiez.)';
-  if (!picked) return "(La personne vient d'ouvrir l'application. Accueille-la.)";
-  if (picked === 'Sur mesure') return "(La personne vient d'ouvrir l'application et a touché « Sur mesure » : sa fête ne ressemble pas aux autres. Accueille-la.)";
-  return `(La personne vient d'ouvrir l'application et a touché « ${picked} ». Accueille-la et enregistre ce type de fête.)`;
+  const greet = `Accueille-la en ${language === 'WO' ? 'wolof' : 'français'}`;
+  if (!picked) return `(La personne vient d'ouvrir l'application. ${greet}.)`;
+  if (picked === 'Sur mesure') return `(La personne vient d'ouvrir l'application et a touché « Sur mesure » : sa fête ne ressemble pas aux autres. ${greet}.)`;
+  return `(La personne vient d'ouvrir l'application et a touché « ${picked} ». ${greet} et enregistre ce type de fête.)`;
 }
 
 export default function TalkScreen() {
@@ -109,7 +110,7 @@ export default function TalkScreen() {
         known.current = c.state;
         setState(c.state);
         return c;
-      }, opening(Boolean(resumed || fete), picked, Boolean(money?.paidXof)), microphone);
+      }, opening(language, Boolean(resumed || fete), picked, Boolean(money?.paidXof)), microphone);
     } catch (e) {
       mine.stop();
       setError(e instanceof MicrophoneRefused ? 'Autorise le micro pour parler avec Xew, ou appuie sur le clavier.' : messageOf(e));
