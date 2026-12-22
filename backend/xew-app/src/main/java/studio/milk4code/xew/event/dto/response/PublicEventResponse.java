@@ -15,10 +15,12 @@ public record PublicEventResponse(
         @NotNull List<EventDetails.Moment> moments,
         EventDetails.Location location,
         EventDetails.Style style,
-        @NotNull List<UUID> photos) {
+        @NotNull List<UUID> photos,
+        /** Faux quand le client n'a pris que des affiches : elles ne doivent alors mener à aucune page. */
+        @NotNull Boolean site) {
 
     public static PublicEventResponse from(Event event, List<UUID> photos) {
         var d = event.getDetails();
-        return new PublicEventResponse(event.getSlug(), d.type(), d.religion(), d.names(), d.moments(), d.location(), d.style(), photos);
+        return new PublicEventResponse(event.getSlug(), d.type(), d.religion(), d.names(), d.moments(), d.location(), d.style(), photos, d.deliverables().contains(EventDetails.Deliverable.SITE));
     }
 }

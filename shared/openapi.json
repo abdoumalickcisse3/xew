@@ -543,6 +543,9 @@
             "enum" : [ "MUSLIM", "CHRISTIAN", "OTHER" ],
             "type" : "string"
           },
+          "site" : {
+            "type" : "boolean"
+          },
           "slug" : {
             "type" : "string"
           },
@@ -555,7 +558,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "moments", "names", "photos", "slug", "type" ],
+        "required" : [ "moments", "names", "photos", "site", "slug", "type" ],
         "type" : "object"
       },
       "StyleRequest" : {

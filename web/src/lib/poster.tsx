@@ -6,6 +6,7 @@ import { ImageResponse } from 'next/og';
 import type { PublicEvent } from './api';
 import { longDate, readableTime } from './dates';
 import styles from './styles.json';
+import { drawInvitation } from '@/templates/ivoire-et-or/poster';
 
 /** La story remplit un téléphone. L'autre est une feuille A5 à 300 points par pouce, pour l'imprimeur. */
 export const FORMATS = { story: { width: 1080, height: 1920, unit: 1 }, print: { width: 1748, height: 2480, unit: 1.5 } } as const;
@@ -14,8 +15,13 @@ type Format = (typeof FORMATS)[keyof typeof FORMATS];
 const font = (file: string) => readFile(join(process.cwd(), 'assets/fonts', file));
 const TITLES = { WEDDING: 'Nous nous marions', BAPTISM: 'Baptême', BIRTHDAY: 'Anniversaire', OTHER: 'Vous êtes invités' };
 
-/** Dessine une affiche dans les couleurs du style choisi. */
-export async function drawPoster(event: PublicEvent, { width, height, unit }: Format, photo?: string) {
+/** Le téléphone la garde le temps de passer d'un écran à l'autre. Pour en avoir une neuve, il change l'adresse (?v=). */
+const headers = { 'Cache-Control': 'private, max-age=300' };
+
+/** Dessine une affiche dans les couleurs du style choisi. Un mariage a son modèle ; les autres fêtes attendent le leur. */
+export async function drawPoster(event: PublicEvent, format: Format, photo?: string) {
+  if (event.type === 'WEDDING') return drawInvitation(event, format, photo, headers);
+  const { width, height, unit } = format;
   const [serif, medium, semibold] = await Promise.all([font('YoungSerif_400Regular.ttf'), font('Outfit_500Medium.ttf'), font('Outfit_600SemiBold.ttf')]);
   const c = styles[event.style ?? 'BISMILLAH_OR'];
   const u = (n: number) => n * unit;
@@ -56,8 +62,7 @@ export async function drawPoster(event: PublicEvent, { width, height, unit }: Fo
     {
       width, height,
       fonts: [{ name: 'Young Serif', data: serif, weight: 400 }, { name: 'Outfit', data: medium, weight: 500 }, { name: 'Outfit', data: semibold, weight: 600 }],
-      // Le téléphone la garde le temps de passer d'un écran à l'autre. Pour en avoir une neuve, il change l'adresse (?v=).
-      headers: { 'Cache-Control': 'private, max-age=300' },
+      headers,
     },
   );
 }

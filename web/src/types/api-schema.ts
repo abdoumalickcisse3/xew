@@ -582,6 +582,7 @@ export interface components {
             photos: string[];
             /** @enum {string} */
             religion?: "MUSLIM" | "CHRISTIAN" | "OTHER";
+            site: boolean;
             slug: string;
             /** @enum {string} */
             style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC";

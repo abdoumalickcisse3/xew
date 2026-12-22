@@ -1,7 +1,9 @@
 import type { PublicEvent, Moment } from '@/lib/api';
 import { monthGrid, shortDate, longDate, readableTime, weekday, calendarLink, monthName, dayNumber } from '@/lib/dates';
 import { Animations } from './Animations';
+import { CopyAddress } from './CopyAddress';
 import { Countdown } from './Countdown';
+import { Gallery } from './Gallery';
 import { GuestReplyForm } from './GuestReplyForm';
 import './fonts.css';
 import './style.css';
@@ -29,6 +31,16 @@ const Heart = () => (
   </svg>
 );
 
+const Flower = () => (
+  <div className="hang" aria-hidden="true">
+    <svg viewBox="0 0 40 40">
+      <g style={{ fill: 'var(--gold)' }}><circle cx="20" cy="9" r="7" /><circle cx="31" cy="17" r="7" /><circle cx="27" cy="30" r="7" /><circle cx="13" cy="30" r="7" /><circle cx="9" cy="17" r="7" /></g>
+      <circle cx="20" cy="21" r="5" style={{ fill: 'var(--on-deep)' }} />
+      <circle cx="20" cy="21" r="2.4" style={{ fill: 'var(--gold)' }} />
+    </svg>
+  </div>
+);
+
 /** Modèle « Ivoire et or » : le site de Mamadou et Fatou, rempli par la fiche de n'importe quel mariage, dans le style choisi. */
 export function IvoireEtOr({ event, preview = false }: { event: PublicEvent; preview?: boolean }) {
   const moments = [...event.moments].sort((a, b) => `${a.date ?? '9'}${a.time ?? ''}`.localeCompare(`${b.date ?? '9'}${b.time ?? ''}`));
@@ -54,6 +66,7 @@ export function IvoireEtOr({ event, preview = false }: { event: PublicEvent; pre
     ['programme', 'Programme'],
     ['lieux', 'Lieu'],
     ['reponse', 'Réponse'],
+    ['merci', 'Merci'],
   ];
   const names = (
     <>
@@ -134,6 +147,8 @@ export function IvoireEtOr({ event, preview = false }: { event: PublicEvent; pre
         </div>
       </section>
 
+      <Flower />
+
       <section className="story" id="histoire">
         <div className="rv">
           <h2>Notre histoire</h2>
@@ -145,12 +160,16 @@ export function IvoireEtOr({ event, preview = false }: { event: PublicEvent; pre
       </section>
 
       {gallery.length > 0 && (
-        <section className="gal-s" id="photos">
-          <div className="rv"><h2>Nos souvenirs</h2></div>
-          <div className="gal" tabIndex={0} role="region" aria-label="Photos">
-            {gallery.map((p, i) => <figure key={p}><img src={p} alt={`${title}, photo ${i + 1}`} loading="lazy" /></figure>)}
-          </div>
-        </section>
+        <>
+          <Flower />
+          <section className="gal-s" id="photos">
+            <div className="rv">
+              <div className="caps">Avant le grand jour</div>
+              <h2>Nos souvenirs</h2>
+            </div>
+            <Gallery photos={gallery} title={title} />
+          </section>
+        </>
       )}
 
       {henna && (
@@ -207,7 +226,7 @@ export function IvoireEtOr({ event, preview = false }: { event: PublicEvent; pre
               </>
             )}
           </div>
-          <div className="mini"><a className="ghost" href={calendarLink(`Mariage de ${title}`, date, main.time, place)} target="_blank" rel="noopener">Ajouter à mon agenda</a></div>
+          <div className="mini"><CopyAddress address={[place, main.landmark, maps].filter(Boolean).join(' · ')} /><a className="ghost" href={calendarLink(`Mariage de ${title}`, date, main.time, place)} target="_blank" rel="noopener">Ajouter à mon agenda</a></div>
         </div>
       </section>
 
@@ -222,12 +241,24 @@ export function IvoireEtOr({ event, preview = false }: { event: PublicEvent; pre
       <section className="merci" id="merci">
         <div className="rv">
           <h2>Merci</h2>
+          {cover && <div className="arch"><img src={cover} alt="" loading="lazy" /></div>}
           <p>Votre présence à nos côtés est le plus beau des cadeaux.</p>
-          <div className="caps foot">{title} · {shortDate(date)}</div>
+          <p>Merci de partager avec nous ce jour de joie.</p>
+          <div className="caps foot">{title} · {shortDate(date)} · {place}</div>
         </div>
       </section>
 
       <nav aria-label="Sections">{menu.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav>
+      <div className="quick hero">
+        <a href="#lieux" aria-label="Voir le lieu">
+          <span className="o"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" /></svg></span>
+          <small>LIEU</small>
+        </a>
+        <a href="#reponse" className="r" aria-label="Confirmer ma présence">
+          <span className="o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" /><path d="M9 11l2 2 4-4" /></svg></span>
+          <small>JE VIENS</small>
+        </a>
+      </div>
     </div>
   );
 }
