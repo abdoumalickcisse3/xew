@@ -15,7 +15,7 @@ export function Keypad({ onKey, onErase, top = 28 }: { onKey: (digit: string) =>
           {row.map((k) =>
             k === '' ? <View key="vide" style={styles.empty} />
             : k === 'erase' ? <Press key={k} label="Effacer" onPress={onErase} style={styles.key}><Icon name="back" weight={2.2} /></Press>
-            : <Press key={k} label={k} onPress={() => onKey(k)} style={styles.key}><Txt size={22} weight={500} color={colors.petrole}>{k}</Txt></Press>)}
+            : <Press key={k} testID={`touche-${k}`} label={k} onPress={() => onKey(k)} style={styles.key}><Txt size={22} weight={500} color={colors.petrole}>{k}</Txt></Press>)}
         </View>
       ))}
     </View>

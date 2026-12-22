@@ -44,7 +44,7 @@ export function Dock({ phase, level, writing, onMicrophone, onKeyboard, onWrite 
       )}
       <View style={styles.buttons}>
         <Press label="Photos" disabled style={[styles.side, { opacity: 0.45 }]}><Icon name="image" /></Press>
-        <Press label={live ? 'Arrêter' : 'Appuie et parle'} onPress={onMicrophone} style={[styles.ring, phase === 'speaking' && { borderColor: colors.petrole }]}>
+        <Press testID="micro" label={live ? 'Arrêter' : 'Appuie et parle'} onPress={onMicrophone} style={[styles.ring, phase === 'speaking' && { borderColor: colors.petrole }]}>
           <Animated.View style={[styles.halo, { transform: [{ scale: level.current.interpolate({ inputRange: [0, 1], outputRange: [1, 1.6] }) }] }]} />
           <Breathing on={phase === 'connecting'} period={700} style={styles.mic}><Icon name={live ? 'close' : 'mic'} size={44} weight={2.2} color={colors.blanc} /></Breathing>
         </Press>
