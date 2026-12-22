@@ -6,4 +6,5 @@
 - Site vitrine en page d'accueil.
 - Code de connexion par WhatsApp avec Konekt.
 - Écrans Style, Génération et Aperçu.
+- Modèle de mariage n°1 : affiche avec ou sans photo, galerie, raccourcis et QR code.
 - L'agent vocal ne s'entend plus parler.
