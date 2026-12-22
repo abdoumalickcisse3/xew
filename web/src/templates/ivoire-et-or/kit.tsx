@@ -27,15 +27,16 @@ export async function ornament(file: string, colors?: [string, string]) {
 }
 
 /** Le papier : clair au centre, plus chaud vers les bords. */
-async function paper(back: string, edge: string) {
+async function paper(back: string, edge: string, grain: boolean) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="540" height="960"><radialGradient id="g" cx=".5" cy=".42" r=".72"><stop offset=".2" stop-color="${back}"/><stop offset="1" stop-color="${edge}"/></radialGradient><rect width="100%" height="100%" fill="url(#g)"/></svg>`;
-  // Un grain très fin : sans lui, le dégradé se découpe en bandes dans la vidéo.
+  if (!grain) return `data:image/png;base64,${(await sharp(Buffer.from(svg)).png().toBuffer()).toString('base64')}`;
+  // Un grain très fin : sans lui, le dégradé se découpe en bandes dans la vidéo. Il alourdirait l'affiche pour rien.
   const { data, info } = await sharp(Buffer.from(svg)).resize(WIDTH, 1920).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   let seed = 7;
   for (let i = 0; i < data.length; i += 3) {
     seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-    const grain = ((seed >> 16) % 5) - 2;
-    for (let k = i; k < i + 3; k++) data[k] = Math.min(255, Math.max(0, data[k]! + grain));
+    const speck = ((seed >> 16) % 5) - 2;
+    for (let k = i; k < i + 3; k++) data[k] = Math.min(255, Math.max(0, data[k]! + speck));
   }
   const png = await sharp(data, { raw: { width: info.width, height: info.height, channels: 3 } }).png().toBuffer();
   return `data:image/png;base64,${png.toString('base64')}`;
@@ -53,14 +54,14 @@ const FONTS = [
 const VENUE = /^(chez|au |aux |à |la |le |les |l[’']|cath|église|eglise|mosquée|mosquee|salle|h[oô]tel|restaurant|mairie|villa|maison|domicile|centre|complexe|grande|place|terrain|jardin)/i;
 
 /** Tout ce que l'affiche et la vidéo partagent : couleurs, polices, ornements, et les morceaux remplis par la fiche. */
-export async function loadKit(event: PublicEvent, width: number) {
+export async function loadKit(event: PublicEvent, width: number, { grain = false } = {}) {
   const style = event.style ?? 'BISMILLAH_OR';
   const c = styles[style];
   const ink = NAMES[style];
   const tint: [string, string] | undefined = style === 'BISMILLAH_OR' || style === 'NUIT_DOREE' ? undefined : [c.ink, c.frame];
   const [[back, top, bottom, bismillah, rings, divider, godWilling], files] = await Promise.all([
     Promise.all([
-      paper(c.back, c.tile), ornament('frame.png', tint), ornament('frame_b.png', tint), ornament('bism.png', tint),
+      paper(c.back, c.tile, grain), ornament('frame.png', tint), ornament('frame_b.png', tint), ornament('bism.png', tint),
       ornament('rings.png'), ornament('divider.png', tint), ornament('volonte.png', [ink, ink]),
     ]),
     Promise.all(FONTS.map(([, file]) => font(file))),

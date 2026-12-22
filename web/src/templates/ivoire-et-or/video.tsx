@@ -22,7 +22,7 @@ type Layer = { file: string; x: number; y: number; from: number; to: number; wri
 
 /** L'annonce animée de Mamadou et Fatou, remplie par la fiche : le verset, l'invitation, puis les prénoms seuls. */
 export async function filmAnnouncement(event: PublicEvent, output: string) {
-  const kit = await loadKit(event, W);
+  const kit = await loadKit(event, W, { grain: true });
   const { c, ink, muslim } = kit;
   const verse = event.religion && event.religion !== 'OTHER' ? VERSES[event.religion] : undefined;
   const text = { fontSize: 31, color: c.text };

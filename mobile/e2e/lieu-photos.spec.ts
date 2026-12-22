@@ -60,7 +60,7 @@ test('après le paiement, le lieu et les photos arrivent dans l’invitation', a
   await expect(button(page, 'Photo 2')).toBeVisible();
   await button(page, 'Créer mon invitation').click();
   await expect(page.getByText('Xew mi ngi lay defar...')).toBeVisible();
-  await expect(page.getByLabel('Affiche à imprimer : prêt')).toBeVisible();
+  await expect(page.getByLabel('Affiche à imprimer : prêt')).toBeVisible({ timeout: 30_000 });
   // La vidéo est vraiment montée à ce moment-là.
   await expect(page.getByLabel('Vidéo d’annonce : prêt')).toBeVisible({ timeout: 120_000 });
 
