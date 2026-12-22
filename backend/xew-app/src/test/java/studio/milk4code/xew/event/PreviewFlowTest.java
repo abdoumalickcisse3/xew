@@ -46,7 +46,7 @@ class PreviewFlowTest {
         assertThat(api.call(GET, event + "/preview", awa, "")).hasStatus(402);
         String token = paidPreview();
         assertThat(api.call(GET, event + "/preview", api.newCustomer(), "")).hasStatus(404);
-        assertThat(read(api.call(GET, event + "/preview", awa, ""), "$.ready")).isEqualTo("[\"SITE\",\"STORY\",\"PRINT\",\"VIDEO\"]");
+        assertThat(read(api.call(GET, event + "/preview", awa, ""), "$.ready")).isEqualTo("[\"SITE\",\"STORY\",\"PRINT\",\"VIDEO\",\"GUEST_PDF\"]");
         for (String forged : new String[] {token.substring(0, 36), token.substring(0, 37) + "0".repeat(32), "x." + token.substring(37), UUID.randomUUID() + token.substring(36)}) {
             assertThat(api.call(GET, "/api/v1/public/previews/" + forged, null, "")).as(forged).hasStatus(404);
         }

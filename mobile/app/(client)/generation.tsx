@@ -13,7 +13,7 @@ import { getPreview, messageOf } from '@/api';
 import { imageUrl, isFile, type Piece } from '@/event/preview';
 import { colors } from '@/theme';
 
-const ROWS: Partial<Record<Piece | 'LINK', string>> = { SITE: 'Site de l’invitation', STORY: 'Affiche story', PRINT: 'Affiche à imprimer', VIDEO: 'Vidéo d’annonce', LINK: 'Lien WhatsApp' };
+const ROWS: Partial<Record<Piece | 'LINK', string>> = { SITE: 'Site de l’invitation', STORY: 'Affiche story', PRINT: 'Affiche à imprimer', VIDEO: 'Vidéo d’annonce', GUEST_PDF: 'PDF des invités', LINK: 'Lien WhatsApp' };
 type Row = keyof typeof ROWS;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

@@ -17,8 +17,9 @@ import { comingSoon, fileUrl, imageUrl, isFile, type Piece, previewUrl } from '@
 import { useLoad } from '@/hooks/useLoad';
 import { colors } from '@/theme';
 
-const TABS: Partial<Record<Piece, string>> = { SITE: 'Site', STORY: 'Story', PRINT: 'Imprimée', VIDEO: 'Vidéo' };
-const SHAPES = { STORY: 1080 / 1920, PRINT: 1748 / 2480, VIDEO: 1080 / 1920 };
+const TABS: Partial<Record<Piece, string>> = { SITE: 'Site', STORY: 'Story', PRINT: 'Imprimée', VIDEO: 'Vidéo', GUEST_PDF: 'PDF' };
+const SHAPES = { STORY: 1080 / 1920, PRINT: 1748 / 2480, VIDEO: 1080 / 1920, GUEST_PDF: 1080 / 1920 };
+const SEND = { STORY: 'Envoyer mon affiche', PRINT: 'Envoyer mon affiche', VIDEO: 'Envoyer ma vidéo', GUEST_PDF: 'Envoyer mon invitation' };
 const TYPES = { WEDDING: 'Mariage', BAPTISM: 'Baptême', BIRTHDAY: 'Anniversaire', OTHER: 'Fête' };
 
 /** Écran « Aperçu » du prototype : tout voir, puis mettre en ligne ou changer à la voix. */
@@ -107,7 +108,7 @@ export default function PreviewScreen() {
           <View style={{ gap: 12 }}>
             {site && !published
               ? <PrimaryButton icon="send" disabled={busy} onPress={() => void goOnline()}>Publier mon invitation</PrimaryButton>
-              : <PrimaryButton icon="send" onPress={share}>{site ? 'Envoyer à mes invités' : file === 'VIDEO' ? 'Envoyer ma vidéo' : 'Envoyer mon affiche'}</PrimaryButton>}
+              : <PrimaryButton icon="send" onPress={share}>{site ? 'Envoyer à mes invités' : SEND[file ?? 'STORY']}</PrimaryButton>}
             <Press label="Modifier à la voix" disabled={busy} onPress={back} style={styles.change}>
               <View style={styles.changeIcon}><Icon name="mic" /></View><Txt size={17} weight={600} color={colors.petrole}>Modifier à la voix</Txt>
             </Press>

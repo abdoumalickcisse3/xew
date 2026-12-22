@@ -1,28 +1,41 @@
-import { fetchPhoto, getPreview } from '@/lib/api';
-import { drawPoster, FORMATS } from '@/lib/poster';
+import { fetchPhoto, getPreview, type PublicEvent } from '@/lib/api';
+import { drawPoster, FORMATS, guestInvitation } from '@/lib/poster';
 import { byteRange } from '@/lib/range';
 import { announcementVideo } from '@/lib/video';
 
-const POSTERS = { 'story.png': FORMATS.story, 'imprimee.png': FORMATS.print } as const;
-const VIDEOS = { 'annonce.mp4': 'film', 'annonce.jpg': 'cover' } as const;
-
-/** Les affiches et la vidéo, fabriquées à la demande : elles suivent toujours la fiche. */
+/** Les affiches, le PDF et la vidéo, fabriqués à la demande : ils suivent toujours la fiche. Les .jpg sont leurs images de couverture. */
 export async function GET(request: Request, { params }: { params: Promise<{ token: string; file: string }> }) {
   const { token, file } = await params;
-  const format = Object.hasOwn(POSTERS, file) ? POSTERS[file as keyof typeof POSTERS] : undefined;
-  const video = Object.hasOwn(VIDEOS, file) ? VIDEOS[file as keyof typeof VIDEOS] : undefined;
-  const event = (format || video) && (await getPreview(token));
-  if (!event) return new Response(null, { status: 404 });
-  if (!format) {
-    if (event.type !== 'WEDDING') return new Response(null, { status: 404 });
-    const { film, cover } = await announcementVideo(event);
-    if (video === 'film') return sendVideo(film, request.headers.get('range'));
-    return new Response(new Uint8Array(cover), { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=300' } });
+  if (!FILES.has(file)) return missing();
+  const event = await getPreview(token);
+  if (!event) return missing();
+  switch (file) {
+    case 'annonce.mp4':
+    case 'annonce.jpg': {
+      if (event.type !== 'WEDDING') return missing();
+      const { film, cover } = await announcementVideo(event);
+      return file === 'annonce.jpg' ? send(cover, 'image/jpeg') : sendVideo(film, request.headers.get('range'));
+    }
+    case 'invitation.pdf':
+    case 'invitation.jpg': {
+      const { pdf, jpeg } = await guestInvitation(event, await cover(event));
+      return file === 'invitation.jpg' ? send(jpeg, 'image/jpeg') : send(pdf, 'application/pdf', 'invitation.pdf');
+    }
+    default:
+      return drawPoster(event, file === 'story.png' ? FORMATS.story : FORMATS.print, await cover(event));
   }
-  const cover = event.photos[0] && (await fetchPhoto(event.photos[0].slice('/photos/'.length)));
-  const photo = cover && cover.ok ? `data:image/jpeg;base64,${Buffer.from(await cover.arrayBuffer()).toString('base64')}` : undefined;
-  return drawPoster(event, format, photo);
 }
+
+const FILES = new Set(['story.png', 'imprimee.png', 'annonce.mp4', 'annonce.jpg', 'invitation.pdf', 'invitation.jpg']);
+const missing = () => new Response(null, { status: 404 });
+
+async function cover({ photos: [first] }: PublicEvent) {
+  const photo = first && (await fetchPhoto(first.slice('/photos/'.length)));
+  return photo && photo.ok ? `data:image/jpeg;base64,${Buffer.from(await photo.arrayBuffer()).toString('base64')}` : undefined;
+}
+
+const send = (body: Buffer, type: string, name?: string) =>
+  new Response(new Uint8Array(body), { headers: { 'Content-Type': type, 'Cache-Control': 'private, max-age=300', ...(name && { 'Content-Disposition': `inline; filename="${name}"` }) } });
 
 /** Un iPhone ne lit une vidéo que si le serveur sait en envoyer un morceau. */
 function sendVideo(video: Buffer, range: string | null) {

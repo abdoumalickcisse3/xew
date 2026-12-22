@@ -8,4 +8,5 @@
 - Écrans Style, Génération et Aperçu.
 - Modèle de mariage n°1 : affiche avec ou sans photo, galerie, raccourcis et QR code.
 - Vidéo d'annonce du mariage, montée par le serveur avec ffmpeg.
+- PDF des invités : toucher l'invitation ouvre le site ou l'itinéraire.
 - L'agent vocal ne s'entend plus parler.

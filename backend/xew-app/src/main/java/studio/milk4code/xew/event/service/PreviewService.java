@@ -44,7 +44,7 @@ public class PreviewService {
             ready.add(Piece.PRINT);
         }
         if (site || d.deliverables().contains(VIDEO)) (modelled ? ready : later).add(Piece.VIDEO);
-        if (site || d.deliverables().contains(GUEST_PDF)) later.add(Piece.GUEST_PDF);
+        if (site || d.deliverables().contains(GUEST_PDF)) ready.add(Piece.GUEST_PDF);
         return new PreviewResponse(eventId + "." + signature(eventId.toString()), ready, later);
     }
 

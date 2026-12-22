@@ -66,11 +66,13 @@ test('après le paiement, le lieu et les photos arrivent dans l’invitation', a
 
   // L'aperçu montre le vrai résultat, avant la mise en ligne.
   await expect(page.getByRole('heading', { name: 'Ton invitation' })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText('Le PDF des invités arrive bientôt.')).toBeVisible();
-  for (const [tab, width] of [['Story', 1080], ['Imprimée', 1748], ['Vidéo', 720]] as const) {
+  for (const [tab, width] of [['Story', 1080], ['Imprimée', 1748], ['Vidéo', 720], ['PDF', 1620]] as const) {
     await page.getByRole('tab', { name: tab }).click();
     await expect.poll(() => page.locator('img[src*="/apercu/"]').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(width);
   }
+  const pdf = (await page.locator('img[src*="/invitation.jpg"]').getAttribute('src'))!.replace('.jpg', '.pdf');
+  expect((await (await page.request.get(pdf)).body()).toString('latin1')).toMatch(/^%PDF-[^]*\/URI \(http.+\/i\//);
+  await page.getByRole('tab', { name: 'Vidéo' }).click();
   const video = (await page.locator('img[src*="/annonce.jpg"]').getAttribute('src'))!.replace('.jpg', '.mp4');
   const part = await page.request.get(video, { headers: { Range: 'bytes=0-99' } });
   expect([part.status(), part.headers()['content-type'], (await part.body()).length]).toEqual([206, 'video/mp4', 100]);

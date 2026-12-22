@@ -1,5 +1,6 @@
 import type { PublicEvent, Moment } from '@/lib/api';
 import { monthGrid, shortDate, longDate, readableTime, weekday, calendarLink, monthName, dayNumber } from '@/lib/dates';
+import { mapsUrl } from '@/lib/links';
 import { Animations } from './Animations';
 import { CopyAddress } from './CopyAddress';
 import { Countdown } from './Countdown';
@@ -49,7 +50,7 @@ export function IvoireEtOr({ event, preview = false }: { event: PublicEvent; pre
   const henna = moments.find((m) => /henn/i.test(m.name));
   const [cover, ...gallery] = event.photos;
   const { location } = event;
-  const maps = location && `https://www.google.com/maps?daddr=${location.lat},${location.lon}`;
+  const maps = mapsUrl(event);
   const yango = location && `https://yango.com/adj/yango?end-lon=${location.lon}&end-lat=${location.lat}`;
   const marked = new Set(moments.map((m) => m.date));
   const menu = [

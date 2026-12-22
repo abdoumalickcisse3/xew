@@ -3,6 +3,7 @@ import 'server-only';
 import { ImageResponse } from 'next/og';
 import { encode } from 'uqr';
 import type { PublicEvent } from '@/lib/api';
+import { siteUrl } from '@/lib/links';
 import { loadKit } from './kit';
 
 const PIN = 'M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z';
@@ -11,12 +12,12 @@ const PIN = 'M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5
 const qrPath = ({ data }: { data: boolean[][] }) => data.flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : ''))).join('');
 
 /** L'affiche de Mamadou et Fatou, remplie par la fiche. Avec une photo, c'est l'invitation ; sans photo, l'annonce avec les alliances. */
-export async function drawInvitation(event: PublicEvent, { width, height }: { width: number; height: number }, photo: string | undefined, headers: Record<string, string>) {
+export async function drawInvitation(event: PublicEvent, { width, height }: { width: number; height: number }, photo: string | undefined, headers: Record<string, string>, button?: string) {
   const kit = await loadKit(event, width);
   const { c, u, muslim } = kit;
   const tall = height / width > 1.6;
-  const link = event.site ? `${process.env.XEW_WEB_URL ?? 'http://localhost:3000'}/i/${event.slug}` : undefined;
-  const code = link && encode(link, { ecc: 'M', border: 0 });
+  const code = event.site ? encode(siteUrl(event), { ecc: 'M', border: 0 }) : undefined;
+  const action = button ?? (tall && code ? 'Itinéraire & confirmer ma présence' : undefined);
   const arch = tall ? { width: 440, height: 530 } : { width: 330, height: 372 };
   // La feuille à imprimer est moins haute : tout se resserre.
   const gap = tall ? 1 : 0.55;
@@ -59,10 +60,10 @@ export async function drawInvitation(event: PublicEvent, { width, height }: { wi
               </div>
             )}
           </div>
-          {tall && code && (
+          {action && (
             <div style={{ display: 'flex', alignItems: 'center', gap: u(14), marginTop: u(26), padding: `${u(18)}px ${u(44)}px`, borderRadius: u(99), backgroundImage: kit.gold, color: c.onInk, fontWeight: 600, fontSize: u(28), letterSpacing: u(1.1) }}>
               <svg width={u(30)} height={u(30)} viewBox="0 0 24 24"><path d={PIN} fill={c.onInk} /></svg>
-              Itinéraire & confirmer ma présence
+              {action}
             </div>
           )}
         </div>

@@ -3,13 +3,16 @@ import 'server-only';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
+import sharp from 'sharp';
 import type { PublicEvent } from './api';
 import { longDate, readableTime } from './dates';
 import styles from './styles.json';
 import { drawInvitation } from '@/templates/ivoire-et-or/poster';
+import { mapsUrl, siteUrl } from './links';
+import { imagePdf } from './pdf';
 
 /** La story remplit un téléphone. L'autre est une feuille A5 à 300 points par pouce, pour l'imprimeur. */
-export const FORMATS = { story: { width: 1080, height: 1920, unit: 1 }, print: { width: 1748, height: 2480, unit: 1.5 } } as const;
+export const FORMATS = { story: { width: 1080, height: 1920, unit: 1 }, print: { width: 1748, height: 2480, unit: 1.5 }, pdf: { width: 1620, height: 2880, unit: 1.5 } } as const;
 type Format = (typeof FORMATS)[keyof typeof FORMATS];
 
 const font = (file: string) => readFile(join(process.cwd(), 'assets/fonts', file));
@@ -19,8 +22,8 @@ const TITLES = { WEDDING: 'Nous nous marions', BAPTISM: 'Baptême', BIRTHDAY: 'A
 const headers = { 'Cache-Control': 'private, max-age=300' };
 
 /** Dessine une affiche dans les couleurs du style choisi. Un mariage a son modèle ; les autres fêtes attendent le leur. */
-export async function drawPoster(event: PublicEvent, format: Format, photo?: string) {
-  if (event.type === 'WEDDING') return drawInvitation(event, format, photo, headers);
+export async function drawPoster(event: PublicEvent, format: Format, photo?: string, button?: string) {
+  if (event.type === 'WEDDING') return drawInvitation(event, format, photo, headers, button);
   const { width, height, unit } = format;
   const [serif, medium, semibold] = await Promise.all([font('YoungSerif_400Regular.ttf'), font('Outfit_500Medium.ttf'), font('Outfit_600SemiBold.ttf')]);
   const c = styles[event.style ?? 'BISMILLAH_OR'];
@@ -65,4 +68,13 @@ export async function drawPoster(event: PublicEvent, format: Format, photo?: str
       headers,
     },
   );
+}
+
+/** L'invitation à envoyer à chaque invité : l'affiche, qui ouvre le site quand on la touche, ou l'itinéraire s'il n'y a pas de site. */
+export async function guestInvitation(event: PublicEvent, photo?: string) {
+  const link = event.site ? siteUrl(event) : mapsUrl(event);
+  const poster = await drawPoster(event, FORMATS.pdf, photo, !event.site && link ? 'Voir l’itinéraire' : undefined);
+  const jpeg = await sharp(Buffer.from(await poster.arrayBuffer())).jpeg({ quality: 88 }).toBuffer();
+  const title = `Invitation de ${event.names.map((n) => n.split(' ')[0]).join(' & ')}`;
+  return { jpeg, pdf: imagePdf({ jpeg, width: FORMATS.pdf.width, height: FORMATS.pdf.height, title, link }) };
 }

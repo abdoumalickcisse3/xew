@@ -5,12 +5,12 @@ export type Piece = Preview['ready'][number];
 
 /** La page d'aperçu, puis ce que le client reçoit en fichier. `version` change quand la fiche a pu changer : le téléphone redemande alors l'image. */
 export const previewUrl = (token: string) => `${WEB_URL}/apercu/${token}`;
-const FILES = { STORY: 'story.png', PRINT: 'imprimee.png', VIDEO: 'annonce.mp4' };
+const FILES = { STORY: 'story.png', PRINT: 'imprimee.png', VIDEO: 'annonce.mp4', GUEST_PDF: 'invitation.pdf' };
 export type FilePiece = keyof typeof FILES;
 export const isFile = (piece?: string): piece is FilePiece => piece !== undefined && Object.hasOwn(FILES, piece);
 export const fileUrl = (token: string, piece: FilePiece, version: string) => `${previewUrl(token)}/${FILES[piece]}?v=${version}`;
-/** L'image à montrer : l'affiche elle-même, ou la couverture de la vidéo, prête seulement quand la vidéo l'est. */
-export const imageUrl = (token: string, piece: FilePiece, version: string) => fileUrl(token, piece, version).replace('.mp4', '.jpg');
+/** L'image à montrer : l'affiche elle-même, ou la couverture du PDF ou de la vidéo, prête seulement quand le fichier l'est. */
+export const imageUrl = (token: string, piece: FilePiece, version: string) => fileUrl(token, piece, version).replace(/\.(mp4|pdf)/, '.jpg');
 
 const NAMES: Record<Piece, string> = { SITE: 'le site', STORY: 'l’affiche story', PRINT: 'l’affiche à imprimer', VIDEO: 'la vidéo d’annonce', GUEST_PDF: 'le PDF des invités' };
 
