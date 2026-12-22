@@ -8,34 +8,25 @@
     <relativePath/>
   </parent>
   <groupId>studio.milk4code</groupId>
-  <artifactId>xew-backend</artifactId>
+  <artifactId>xew-parent</artifactId>
   <version>0.1.0</version>
+  <packaging>pom</packaging>
+  <modules>
+    <module>common/common-api</module>
+    <module>common/common-security</module>
+    <module>xew-app</module>
+  </modules>
   <properties>
     <java.version>25</java.version>
     <spring-modulith.version>2.2.0</spring-modulith.version>
     <springdoc.version>3.3.0</springdoc.version>
     <libphonenumber.version>9.0.46</libphonenumber.version>
   </properties>
-  <dependencies>
-    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-webmvc</artifactId></dependency>
-    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-validation</artifactId></dependency>
-    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-data-jpa</artifactId></dependency>
-    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-flyway</artifactId></dependency>
-    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency>
-    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-security</artifactId></dependency>
-    <dependency><groupId>com.github.ben-manes.caffeine</groupId><artifactId>caffeine</artifactId></dependency>
-    <dependency><groupId>com.googlecode.libphonenumber</groupId><artifactId>libphonenumber</artifactId><version>${libphonenumber.version}</version></dependency>
-    <dependency><groupId>org.springdoc</groupId><artifactId>springdoc-openapi-starter-webmvc-api</artifactId><version>${springdoc.version}</version></dependency>
-    <dependency><groupId>org.springframework.modulith</groupId><artifactId>spring-modulith-api</artifactId><version>${spring-modulith.version}</version></dependency>
-    <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-database-postgresql</artifactId><scope>runtime</scope></dependency>
-    <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
-    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-webmvc-test</artifactId><scope>test</scope></dependency>
-    <dependency><groupId>org.springframework.modulith</groupId><artifactId>spring-modulith-core</artifactId><version>${spring-modulith.version}</version><scope>test</scope></dependency>
-  </dependencies>
-  <build>
-    <finalName>xew-backend</finalName>
-    <plugins>
-      <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin>
-    </plugins>
-  </build>
+  <dependencyManagement>
+    <dependencies>
+      <dependency><groupId>studio.milk4code</groupId><artifactId>common-api</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>studio.milk4code</groupId><artifactId>common-security</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>org.springframework.modulith</groupId><artifactId>spring-modulith-bom</artifactId><version>${spring-modulith.version}</version><type>pom</type><scope>import</scope></dependency>
+    </dependencies>
+  </dependencyManagement>
 </project>
