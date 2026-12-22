@@ -1,0 +1,7 @@
+import { defineConfig, devices } from '@playwright/test';
+
+// L'API (port 8080) et le site (port 3000) doivent déjà tourner.
+export default defineConfig({
+  testDir: './e2e',
+  use: { ...devices['Pixel 7'], baseURL: 'http://localhost:3000' },
+});
