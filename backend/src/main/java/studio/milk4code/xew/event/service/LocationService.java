@@ -15,9 +15,9 @@ import studio.milk4code.xew.identity.CurrentUser;
 public class LocationService {
     private final EventService events;
     private final LocationLinks links;
-    private final GoogleMaps maps;
+    private final PlaceMaps maps;
 
-    LocationService(EventService events, LocationLinks links, GoogleMaps maps) {
+    LocationService(EventService events, LocationLinks links, PlaceMaps maps) {
         this.events = events;
         this.links = links;
         this.maps = maps;

@@ -18,7 +18,7 @@ const included = ({ details }: Sheet) => {
   return [d.includes('VIDEO') && 'Vidéo d’annonce', d.includes('POSTER') && 'Affiche', d.includes('GUEST_PDF') && 'PDF pour les invités'].filter(Boolean).join(' + ');
 };
 
-/** La carte de Google. En attendant, ou sans elle, le plan dessiné du prototype. */
+/** La carte dessinée par Geoapify. En attendant, ou sans elle, le plan dessiné du prototype. */
 function Map({ sheet }: { sheet: Sheet }) {
   const [picture, setPicture] = useState<string>();
   const { location } = sheet.details;

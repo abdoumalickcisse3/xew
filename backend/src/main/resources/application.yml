@@ -35,8 +35,9 @@ xew:
   secret: ${XEW_SECRET:}
   maps:
     # Vide : le cadre du lieu garde son dessin.
-    google-key: ${GOOGLE_MAPS_API_KEY:}
-    url: https://maps.googleapis.com
+    key: ${GEOAPIFY_API_KEY:}
+    search-url: https://api.geoapify.com
+    picture-url: https://maps.geoapify.com
   photos:
     folder: ${XEW_PHOTO_DIR:photos}
   login:
