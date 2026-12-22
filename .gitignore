@@ -3,6 +3,7 @@ node_modules/
 .next/
 .env*
 !.env.example
+!.env.prod.example
 test-results/
 playwright-report/
 *.log

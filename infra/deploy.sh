@@ -4,7 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 nouvelle=${1:?"Indique la version à mettre en ligne"}
 [[ $nouvelle =~ ^[0-9a-zA-Z._-]+$ ]] || { echo "Version invalide" >&2; exit 1; }
-[[ -f .env ]] || { echo "Il manque infra/.env, à créer depuis .env.example" >&2; exit 1; }
+[[ -f .env ]] || { echo "Il manque infra/.env, à créer depuis .env.prod.example" >&2; exit 1; }
+export COMPOSE_FILE=${COMPOSE_FILE:-docker-compose.prod.yml}
 exec 9>.deploy.lock
 flock -n 9 || { echo "Un déploiement est déjà en cours" >&2; exit 1; }
 
