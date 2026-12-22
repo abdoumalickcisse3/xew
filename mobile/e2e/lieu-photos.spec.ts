@@ -15,7 +15,7 @@ test('après le paiement, le lieu et les photos arrivent dans l’invitation', a
   const { id, token } = await wedding(page, 'accepted_xof = 60000, paid_xof = 60000');
   const headers = { Authorization: `Bearer ${token}` };
 
-  // La carte vient de Google, avec une clé que les essais n'ont pas.
+  // La carte vient de Geoapify, avec une clé que les essais n'ont pas.
   const drawn = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="652" height="240"><rect width="652" height="240" fill="#cfe3dc"/></svg>')}`;
   await page.route('**/api/v1/events/*/map', (r) => r.fulfill({ json: { picture: drawn } }));
   await page.goto(`/creer?fete=${id}`);

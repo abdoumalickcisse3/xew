@@ -67,7 +67,7 @@ class EventController {
         return events.update(user, id, details);
     }
 
-    /** La carte du lieu, en image. `picture` est absent tant que Google n'est pas branché ou ne trouve pas le lieu. */
+    /** La carte du lieu, en image. `picture` est absent tant que Geoapify n'est pas branché ou ne trouve pas le lieu. */
     @GetMapping("/{id}/map")
     MapResponse map(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id) {
         return locations.map(user, id);

@@ -35,19 +35,25 @@ class PlaceMaps {
         return ask(() -> picture(l, 16));
     }
 
-    /** Le quartier, cherché par son nom, au Sénégal seulement. */
+    /**
+     * Le quartier, cherché par son nom au Sénégal, d'abord vers Dakar. Geoapify connaît « Sacre Coeur 3 » mais pas « Sacré-Cœur 3 »,
+     * et répond un lieu au hasard, de confiance 0, quand il ne trouve pas : une carte fausse serait pire que le dessin.
+     */
     Optional<byte[]> around(String place) {
         return ask(() -> {
-            var found = search.get().uri("/v1/geocode/search?text={place}&filter=countrycode:sn&lang=fr&limit=1&format=json&apiKey={key}", place, key).retrieve().body(Found.class);
-            return found == null || found.results() == null || found.results().isEmpty() ? null : picture(new Location(found.results().getFirst().lat(), found.results().getFirst().lon()), 14);
+            var found = search.get().uri("/v1/geocode/search?text={place}&filter=countrycode:sn&bias=proximity:-17.45,14.72&lang=fr&limit=1&format=json&apiKey={key}",
+                    place.replace("œ", "oe").replace("Œ", "Oe").replace('-', ' '), key).retrieve().body(Found.class);
+            if (found == null || found.results() == null || found.results().isEmpty()) return null;
+            Point p = found.results().getFirst();
+            return p.rank() == null || p.rank().confidence() < 0.9 ? null : picture(new Location(p.lat(), p.lon()), 15);
         });
     }
 
-    /** Les mesures du cadre dans l'écran « Lieu », deux fois plus fines pour un écran de téléphone. */
+    /** Deux fois les mesures du cadre de l'écran « Lieu ». Avec scaleFactor=2, les mentions obligatoires couvriraient un tiers de la carte. */
     private byte[] picture(Location l, int zoom) {
         String point = l.lon() + "," + l.lat();
-        return pictures.get().uri("/v1/staticmap?style=osm-bright&width=326&height=120&scaleFactor=2&format=png&lang=fr&zoom={zoom}&center={center}&marker={marker}&apiKey={key}",
-                zoom, "lonlat:" + point, "lonlat:" + point + ";type:material;color:#f28c5a;size:large", key).retrieve().body(byte[].class);
+        return pictures.get().uri("/v1/staticmap?style=osm-bright&width=652&height=240&format=png&lang=fr&zoom={zoom}&center={center}&marker={marker}&apiKey={key}",
+                zoom, "lonlat:" + point, "lonlat:" + point + ";type:material;color:#f28c5a;size:x-large", key).retrieve().body(byte[].class);
     }
 
     private Optional<byte[]> ask(java.util.function.Supplier<byte[]> map) {
@@ -65,5 +71,8 @@ class PlaceMaps {
     record Found(List<Point> results) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record Point(double lat, double lon) {}
+    record Point(double lat, double lon, Rank rank) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Rank(double confidence) {}
 }

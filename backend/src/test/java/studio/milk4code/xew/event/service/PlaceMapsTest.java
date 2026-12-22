@@ -24,7 +24,7 @@ class PlaceMapsTest {
         geoapify.createContext("/v1/geocode/search", exchange -> {
             String query = query(exchange.getRequestURI().getRawQuery());
             byte[] found = (query.contains("Introuvable") ? "{\"results\":[]}" : """
-                    {"results":[{"lat":14.7215,"lon":-17.4634,"formatted":"Dakar, Sénégal","rank":{"confidence":1}}],"query":{"text":"x"}}""").getBytes(UTF_8);
+                    {"results":[{"lat":14.7215,"lon":-17.4634,"formatted":"Dakar, Sénégal","rank":{"confidence":%s}}],"query":{"text":"x"}}""".formatted(query.contains("Hasard") ? 0 : 1)).getBytes(UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "application/json; charset=utf-8");
             exchange.sendResponseHeaders(query.contains("Interdit") ? 401 : 200, found.length);
             exchange.getResponseBody().write(found);
@@ -62,13 +62,14 @@ class PlaceMapsTest {
     @Test
     void theNeighbourhoodIsFoundByItsNameInSenegal() {
         assertThat(maps.around("Sacré-Cœur 3 & suite")).contains("carte".getBytes(UTF_8));
-        assertThat(asked.get(0)).contains("text=Sacré-Cœur 3 & suite&", "filter=countrycode:sn");
+        assertThat(asked.get(0)).contains("text=Sacré Coeur 3 & suite&", "filter=countrycode:sn");
         assertThat(asked.get(1)).contains("center=lonlat:-17.4634,14.7215");
     }
 
     @Test
     void withoutAGoodMapTheScreenKeepsItsDrawing() {
         assertThat(maps.around("Introuvable")).isEmpty();
+        assertThat(maps.around("Hasard")).isEmpty();
         assertThat(maps.around("Interdit")).isEmpty();
         assertThat(new PlaceMaps("", "http://127.0.0.1:1", "http://127.0.0.1:1").around("Yoff")).isEmpty();
     }
