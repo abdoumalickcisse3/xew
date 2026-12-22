@@ -1,0 +1,10 @@
+# À ajouter au Caddy déjà présent sur le serveur. Remplacer xew.example par le vrai domaine.
+# Si Caddy tourne lui-même dans Docker, 127.0.0.1 n'est pas le serveur : relier les deux réseaux Docker à la place.
+xew.example {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	request_body {
+		max_size 15MB
+	}
+	reverse_proxy 127.0.0.1:3100
+}

@@ -1,0 +1,5 @@
+# Seulement pour les essais : ouvre le backend sur la machine, pour y créer des fêtes d'exemple.
+services:
+  backend:
+    environment: { XEW_LOGIN_SENDER: console }
+    ports: ['127.0.0.1:8080:8080']

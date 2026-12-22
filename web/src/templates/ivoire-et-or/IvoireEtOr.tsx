@@ -123,7 +123,7 @@ export function IvoireEtOr({ event }: { event: PublicEvent }) {
           <div className="cal">
             {['Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa', 'Di'].map((j) => <span className="h" key={j}>{j}</span>)}
             {monthGrid(date).map((d, i) => (
-              <span key={i} className={d === date ? 'd' : marked.has(d) && d ? 'hn' : undefined}>
+              <span key={i} className={d === date ? 'd' : d && marked.has(d) ? 'hn' : undefined}>
                 {d === date && <Heart />}
                 {d && Number(dayNumber(d))}
               </span>

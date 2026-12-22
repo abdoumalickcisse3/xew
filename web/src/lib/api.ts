@@ -1,17 +1,12 @@
 import 'server-only';
 
-export type Moment = { name: string; main: boolean; date: string | null; time: string | null; place: string | null; landmark: string | null };
+import { headers } from 'next/headers';
+import type { components } from './api-schema';
 
-/** Ce que les invités ont le droit de voir. Doit rester identique à PublicEventResponse dans le backend. */
-export type PublicEvent = {
-  slug: string;
-  type: 'WEDDING' | 'BAPTISM' | 'BIRTHDAY' | 'OTHER';
-  religion: 'MUSLIM' | 'CHRISTIAN' | 'OTHER' | null;
-  names: string[];
-  moments: Moment[];
-  location: { lat: number; lon: number } | null;
-  photos: string[];
-};
+type Schemas = components['schemas'];
+export type Moment = Schemas['Moment'];
+/** Ce que les invités ont le droit de voir. */
+export type PublicEvent = Schemas['PublicEventResponse'];
 
 const url = (slug: string, path = '') =>
   `${process.env.XEW_API_URL ?? 'http://localhost:8080'}/api/v1/public/events/${encodeURIComponent(slug)}${path}`;
@@ -23,10 +18,12 @@ export async function getPublicEvent(slug: string): Promise<PublicEvent | null> 
   return r.json();
 }
 
-export async function sendGuestReply(slug: string, reply: { name: string; attending: boolean; partySize: number; message: string }) {
+export async function sendGuestReply(slug: string, reply: Schemas['GuestReplyRequest']) {
+  // L'adresse de l'invité, donnée par Caddy : le backend limite les envois par adresse.
+  const from = (await headers()).get('x-forwarded-for');
   const r = await fetch(url(slug, '/replies'), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(from && { 'X-Forwarded-For': from }) },
     body: JSON.stringify(reply),
     signal: AbortSignal.timeout(8000),
   });

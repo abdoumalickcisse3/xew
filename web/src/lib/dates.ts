@@ -22,7 +22,7 @@ export function monthGrid(date: string): (string | null)[] {
 }
 
 /** Lien « ajouter à mon agenda » : à l'heure dite si on la connaît, sinon toute la journée. */
-export function calendarLink(title: string, date: string, time: string | null, place: string) {
+export function calendarLink(title: string, date: string, time: string | null | undefined, place: string) {
   const start = new Date(`${date}T${time ?? '00:00'}:00Z`);
   const end = new Date(start.getTime() + (time ? 4 : 24) * 3_600_000);
   const stamp = (d: Date) => (time ? d.toISOString().replace(/[-:]|\.\d{3}/g, '') : d.toISOString().slice(0, 10).replaceAll('-', ''));

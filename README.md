@@ -4,6 +4,8 @@ Raconte ta fête à la voix, Xew crée l'invitation : site, affiche, PDF et vid�
 
 - `backend/` : Spring Boot 4.2, Java 25, PostgreSQL. Garde les fiches des fêtes, calcule ce qui manque et le tarif, reçoit les réponses des invités.
 - `web/` : Next.js 16. Affiche l'invitation d'une fête à partir de sa fiche.
+- `shared/openapi.json` : le contrat entre les deux, écrit par le backend. Les types du site en sortent.
+- `infra/` : tout ce qui tourne sur le serveur.
 
 L'IA remplit une fiche, elle n'écrit jamais de code. Le site sort d'un modèle dessiné à l'avance, dans `web/src/templates/`.
 
@@ -13,6 +15,7 @@ Le backend suit la même organisation qu'avicare-platform : un paquet par domain
 
 - Le code et l'API sont en anglais, les textes et les commentaires en français.
 - Les erreurs sortent au format RFC 9457 (`application/problem+json`).
+- Un domaine n'utilise d'un autre que ce qui est à la racine de son paquet. Un test le vérifie.
 - Une migration Flyway déjà fusionnée ne se modifie jamais : on en ajoute une.
 - Une branche et une demande de relecture par sujet, avec des messages du type `feat(event): …`.
 
@@ -23,6 +26,8 @@ Il faut Java 25, Maven, Node.js 22 et Docker.
 ```bash
 docker compose up -d
 export XEW_ADMIN_TOKEN=un-long-jeton-choisi-par-toi   # 24 caractères au moins
+export XEW_SECRET=une-longue-phrase-choisie-par-toi   # 32 caractères au moins
+export XEW_LOGIN_SENDER=console                       # le code de connexion s'écrit dans le journal
 (cd backend && mvn spring-boot:run)                    # premier terminal
 (cd web && npm install && npm run dev)                 # deuxième terminal
 ./scripts/create-sample-event.sh                       # crée une fête inventée et donne son adresse
@@ -32,10 +37,30 @@ export XEW_ADMIN_TOKEN=un-long-jeton-choisi-par-toi   # 24 caractères au moins
 
 ```bash
 docker compose exec postgres createdb -U xew xew_test   # une seule fois
-(cd backend && mvn test)
+(cd backend && mvn verify)
 (cd web && npm run types && npm test)
 (cd web && npm run e2e)                                # le backend et le site doivent tourner
 ```
+
+Quand l'API change :
+
+```bash
+(cd backend && mvn test -Dtest=ApiContractTest -DargLine=-Dxew.contract.write=true)
+(cd web && npm run contract)
+```
+
+## Sécurité
+
+- Un client se connecte avec son numéro et un code de 4 chiffres : 5 essais par code, 5 codes par jour et par numéro.
+- Les codes et les jetons ne sont jamais dans la base, seulement leur empreinte.
+- Un client ne voit que ses fêtes. Celle d'un autre répond « introuvable ».
+- Les actions importantes sont gardées dans `audit_log`.
+
+## Mettre en ligne
+
+Sur le serveur, une seule fois : copier `infra/.env.example` en `infra/.env` et le remplir, ajouter `infra/Caddyfile.example` à Caddy, puis programmer `infra/scripts/backup.sh` chaque nuit et `check-backup.sh` chaque semaine.
+
+Ensuite, pour chaque version : `infra/deploy.sh <numéro du commit sur main>`. Le script sauvegarde la base, lance la version, attend qu'elle réponde et revient à la précédente si elle ne démarre pas.
 
 ## Ce dépôt est public
 
