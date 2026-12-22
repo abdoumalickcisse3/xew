@@ -20,7 +20,8 @@ const TABS: Record<string, { icon: IconName; name: string }> = {
 export function TabBar({ state }: Props) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const active = state.routes[state.index]?.name;
+  // L'espace d'une fête s'ouvre depuis « Événements », et garde la barre.
+  const active = state.routes[state.index]?.name.replace('espace', 'evenements');
   const item = (route: string) => {
     const { icon, name } = TABS[route]!;
     const color = route === active ? colors.petrole : colors.grisClair;

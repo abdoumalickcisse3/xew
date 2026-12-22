@@ -1,6 +1,7 @@
 import type { PublicEvent, Moment } from '@/lib/api';
 import { monthGrid, shortDate, longDate, readableTime, weekday, calendarLink, monthName, dayNumber } from '@/lib/dates';
 import { mapsUrl } from '@/lib/links';
+import { Album } from './Album';
 import { Animations } from './Animations';
 import { CopyAddress } from './CopyAddress';
 import { Countdown } from './Countdown';
@@ -60,6 +61,7 @@ export function IvoireEtOr({ event, preview = false }: { event: PublicEvent; pre
     ['programme', 'Programme'],
     ['lieux', 'Lieu'],
     ['reponse', 'Réponse'],
+    ...(event.memories.length ? [['album', 'Album']] : []),
     ['merci', 'Merci'],
   ];
   const names = (
@@ -231,6 +233,16 @@ export function IvoireEtOr({ event, preview = false }: { event: PublicEvent; pre
           {preview ? <p className="msg">Vos invités répondront ici, dès que l’invitation sera en ligne.</p> : <GuestReplyForm slug={event.slug} />}
         </div>
       </section>
+
+      {event.memories.length > 0 && (
+        <section id="album">
+          <div className="rv">
+            <div className="caps">Avant, pendant, après</div>
+            <h2>L’album</h2>
+          </div>
+          <Album memories={event.memories} title={title} />
+        </section>
+      )}
 
       <section className="merci" id="merci">
         <div className="rv">

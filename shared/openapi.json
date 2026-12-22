@@ -288,6 +288,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "attending", "people", "replies", "total" ],
         "type" : "object"
       },
       "Item" : {
@@ -310,6 +311,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "attending", "createdAt", "message", "name", "partySize" ],
         "type" : "object"
       },
       "Location" : {
@@ -383,6 +385,20 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "MemoryPhotoResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "moment" : {
+            "enum" : [ "BEFORE", "DURING", "AFTER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "moment" ],
         "type" : "object"
       },
       "Moment" : {
@@ -520,6 +536,12 @@
           "location" : {
             "$ref" : "#/components/schemas/Location"
           },
+          "memories" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MemoryPhotoResponse"
+            },
+            "type" : "array"
+          },
           "moments" : {
             "items" : {
               "$ref" : "#/components/schemas/Moment"
@@ -558,7 +580,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "moments", "names", "photos", "site", "slug", "type" ],
+        "required" : [ "memories", "moments", "names", "photos", "site", "slug", "type" ],
         "type" : "object"
       },
       "StyleRequest" : {
@@ -962,6 +984,113 @@
               }
             },
             "description" : "OK"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      }
+    },
+    "/api/v1/events/{id}/memories" : {
+      "get" : {
+        "operationId" : "memories",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/MemoryPhotoResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      },
+      "post" : {
+        "operationId" : "addMemory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "moment",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "BEFORE", "DURING", "AFTER" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "photo" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "photo" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoryPhotoResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      }
+    },
+    "/api/v1/events/{id}/memories/{photoId}" : {
+      "delete" : {
+        "operationId" : "removeMemory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "photoId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
           }
         },
         "tags" : [ "event-controller" ]
@@ -1387,6 +1516,14 @@
           "schema" : {
             "format" : "uuid",
             "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "small",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
           }
         } ],
         "responses" : {

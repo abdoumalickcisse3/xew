@@ -16,11 +16,13 @@ public record PublicEventResponse(
         EventDetails.Location location,
         EventDetails.Style style,
         @NotNull List<UUID> photos,
+        /** L'album souvenir, vide sans la formule « site et souvenirs ». */
+        @NotNull List<MemoryPhotoResponse> memories,
         /** Faux quand le client n'a pris que des affiches : elles ne doivent alors mener à aucune page. */
         @NotNull Boolean site) {
 
-    public static PublicEventResponse from(Event event, List<UUID> photos) {
+    public static PublicEventResponse from(Event event, List<UUID> photos, List<MemoryPhotoResponse> memories) {
         var d = event.getDetails();
-        return new PublicEventResponse(event.getSlug(), d.type(), d.religion(), d.names(), d.moments(), d.location(), d.style(), photos, d.deliverables().contains(EventDetails.Deliverable.SITE));
+        return new PublicEventResponse(event.getSlug(), d.type(), d.religion(), d.names(), d.moments(), d.location(), d.style(), photos, memories, d.deliverables().contains(EventDetails.Deliverable.SITE));
     }
 }

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -25,10 +26,12 @@ import studio.milk4code.xew.event.dto.request.StyleRequest;
 import studio.milk4code.xew.event.dto.response.EventResponse;
 import studio.milk4code.xew.event.dto.response.GuestReplySummary;
 import studio.milk4code.xew.event.dto.response.MapResponse;
+import studio.milk4code.xew.event.dto.response.MemoryPhotoResponse;
 import studio.milk4code.xew.event.dto.response.PreviewResponse;
 import studio.milk4code.xew.event.service.EventService;
 import studio.milk4code.xew.event.service.GuestReplyService;
 import studio.milk4code.xew.event.service.LocationService;
+import studio.milk4code.xew.event.service.MemoryService;
 import studio.milk4code.xew.event.service.PhotoService;
 import studio.milk4code.xew.event.service.PreviewService;
 import studio.milk4code.xew.identity.api.CurrentUser;
@@ -42,13 +45,15 @@ class EventController {
     private final LocationService locations;
     private final PhotoService photos;
     private final PreviewService previews;
+    private final MemoryService memories;
 
-    EventController(EventService events, GuestReplyService replies, LocationService locations, PhotoService photos, PreviewService previews) {
+    EventController(EventService events, GuestReplyService replies, LocationService locations, PhotoService photos, PreviewService previews, MemoryService memories) {
         this.events = events;
         this.replies = replies;
         this.locations = locations;
         this.photos = photos;
         this.previews = previews;
+        this.memories = memories;
     }
 
     @GetMapping
@@ -103,6 +108,24 @@ class EventController {
     @DeleteMapping("/{id}/photos/{photoId}")
     EventResponse removePhoto(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @PathVariable UUID photoId) {
         return photos.remove(user, id, photoId);
+    }
+
+    @GetMapping("/{id}/memories")
+    List<MemoryPhotoResponse> memories(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id) {
+        return memories.list(user, id);
+    }
+
+    /** Une photo souvenir par envoi, comme pour l'invitation. Elle paraît aussitôt sur le site. */
+    @PostMapping(value = "/{id}/memories", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    MemoryPhotoResponse addMemory(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @RequestParam EventDetails.Memory moment, @RequestPart MultipartFile photo) throws IOException {
+        return memories.add(user, id, moment, photo.getBytes());
+    }
+
+    @DeleteMapping("/{id}/memories/{photoId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void removeMemory(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @PathVariable UUID photoId) {
+        memories.remove(user, id, photoId);
     }
 
     @PostMapping("/{id}/publish")

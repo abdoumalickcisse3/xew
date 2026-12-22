@@ -164,6 +164,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/{id}/memories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["memories"];
+        put?: never;
+        post: operations["addMemory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/memories/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["removeMemory"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/{id}/payment": {
         parameters: {
             query?: never;
@@ -495,21 +527,21 @@ export interface components {
         };
         GuestReplySummary: {
             /** Format: int64 */
-            attending?: number;
+            attending: number;
             /** Format: int32 */
-            people?: number;
-            replies?: components["schemas"]["Item"][];
+            people: number;
+            replies: components["schemas"]["Item"][];
             /** Format: int64 */
-            total?: number;
+            total: number;
         };
         Item: {
-            attending?: boolean;
+            attending: boolean;
             /** Format: date-time */
-            createdAt?: string;
-            message?: string;
-            name?: string;
+            createdAt: string;
+            message: string;
+            name: string;
             /** Format: int32 */
-            partySize?: number;
+            partySize: number;
         };
         Location: {
             /** Format: double */
@@ -535,6 +567,12 @@ export interface components {
         };
         MapResponse: {
             picture?: string;
+        };
+        MemoryPhotoResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            moment: "BEFORE" | "DURING" | "AFTER";
         };
         Moment: {
             /** Format: date */
@@ -577,6 +615,7 @@ export interface components {
         };
         PublicEventResponse: {
             location?: components["schemas"]["Location"];
+            memories: components["schemas"]["MemoryPhotoResponse"][];
             moments: components["schemas"]["Moment"][];
             names: string[];
             photos: string[];
@@ -899,6 +938,80 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["MapResponse"];
                 };
+            };
+        };
+    };
+    memories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MemoryPhotoResponse"][];
+                };
+            };
+        };
+    };
+    addMemory: {
+        parameters: {
+            query: {
+                moment: "BEFORE" | "DURING" | "AFTER";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    photo: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MemoryPhotoResponse"];
+                };
+            };
+        };
+    };
+    removeMemory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1230,7 +1343,9 @@ export interface operations {
     };
     get_3: {
         parameters: {
-            query?: never;
+            query?: {
+                small?: boolean;
+            };
             header?: never;
             path: {
                 id: string;

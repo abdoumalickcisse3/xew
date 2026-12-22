@@ -20,6 +20,7 @@ import studio.milk4code.xew.event.api.EventDetails.Location;
 import studio.milk4code.xew.event.domain.Event;
 import studio.milk4code.xew.event.domain.EventPhoto;
 import studio.milk4code.xew.event.dto.response.EventResponse;
+import studio.milk4code.xew.event.dto.response.MemoryPhotoResponse;
 import studio.milk4code.xew.event.dto.response.PublicEventResponse;
 import studio.milk4code.xew.event.repository.EventPhotoRepository;
 import studio.milk4code.xew.event.repository.EventRepository;
@@ -126,7 +127,8 @@ public class EventService {
     }
 
     private PublicEventResponse guestView(Event event) {
-        return PublicEventResponse.from(event, photosOf(List.of(event)).getOrDefault(event.getId(), List.of()));
+        var memories = photos.findByEventIdAndMomentIsNotNullOrderByCreatedAtAscIdAsc(event.getId()).stream().map(MemoryPhotoResponse::from).toList();
+        return PublicEventResponse.from(event, photosOf(List.of(event)).getOrDefault(event.getId(), List.of()), memories);
     }
 
     /** La fête d'une autre personne n'existe pas pour ce client : même réponse que pour une adresse inconnue. */
@@ -163,7 +165,7 @@ public class EventService {
     }
 
     private Map<UUID, List<UUID>> photosOf(List<Event> found) {
-        return photos.findByEventIdInOrderByCreatedAtAscIdAsc(found.stream().map(Event::getId).toList()).stream()
+        return photos.findByEventIdInAndMomentIsNullOrderByCreatedAtAscIdAsc(found.stream().map(Event::getId).toList()).stream()
                 .collect(Collectors.groupingBy(EventPhoto::getEventId, Collectors.mapping(EventPhoto::getId, Collectors.toList())));
     }
 

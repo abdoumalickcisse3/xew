@@ -1,11 +1,14 @@
 package studio.milk4code.xew.event.domain;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
+import studio.milk4code.xew.event.api.EventDetails.Memory;
 
 /** Une photo d'une fête. Son id, impossible à deviner, est aussi son adresse. */
 @Entity
@@ -15,18 +18,23 @@ public class EventPhoto {
     private UUID eventId;
     private int width;
     private int height;
+    /** Absent pour une photo de l'invitation. */
+    @Enumerated(EnumType.STRING) private Memory moment;
     @CreationTimestamp private Instant createdAt;
 
     protected EventPhoto() {}
 
-    public EventPhoto(UUID id, UUID eventId, int width, int height) {
+    public EventPhoto(UUID id, UUID eventId, int width, int height, Memory moment) {
         this.id = id;
         this.eventId = eventId;
         this.width = width;
         this.height = height;
+        this.moment = moment;
     }
 
     public UUID getId() { return id; }
 
     public UUID getEventId() { return eventId; }
+
+    public Memory getMoment() { return moment; }
 }

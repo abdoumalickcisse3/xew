@@ -28,6 +28,8 @@ import studio.milk4code.xew.common.error.BusinessException;
 @Component
 class PhotoFiles {
     static final int MAX_SIDE = 2000;
+    /** Pour les grilles de photos : un album entier s'ouvre alors avec un petit forfait. */
+    static final int SMALL_SIDE = 480;
     /** L'application envoie des photos déjà réduites. Au-delà, l'image prendrait trop de mémoire. */
     private static final long MAX_PIXELS = 25_000_000;
     private final Path folder;
@@ -44,14 +46,10 @@ class PhotoFiles {
     Size save(UUID id, byte[] received) {
         room.acquireUninterruptibly();
         try {
-            var image = redraw(open(received));
-            Path draft = Files.createTempFile(folder, "envoi-", ".tmp");
-            try {
-                write(image, draft);
-                Files.move(draft, file(id), StandardCopyOption.ATOMIC_MOVE);
-            } finally {
-                Files.deleteIfExists(draft);
-            }
+            var image = redraw(open(received), MAX_SIDE);
+            // La petite d'abord : quand la grande est là, les deux le sont. Réduite en deux fois, elle reste nette.
+            keep(redraw(redraw(image, 2 * SMALL_SIDE), SMALL_SIDE), small(id));
+            keep(image, file(id));
             return new Size(image.getWidth(), image.getHeight());
         } catch (IOException e) {
             throw new IllegalStateException("Photo non enregistrée", e);
@@ -60,13 +58,15 @@ class PhotoFiles {
         }
     }
 
-    Resource read(UUID id) {
-        return new FileSystemResource(file(id));
+    /** Une photo reçue avant les petites images n'en a pas : la grande la remplace. */
+    Resource read(UUID id, boolean small) {
+        return new FileSystemResource(small && Files.exists(small(id)) ? small(id) : file(id));
     }
 
     void delete(UUID id) {
         try {
             Files.deleteIfExists(file(id));
+            Files.deleteIfExists(small(id));
         } catch (IOException e) {
             throw new IllegalStateException("Photo non effacée", e);
         }
@@ -74,6 +74,20 @@ class PhotoFiles {
 
     private Path file(UUID id) {
         return folder.resolve(id + ".jpg");
+    }
+
+    private Path small(UUID id) {
+        return folder.resolve(id + "-petite.jpg");
+    }
+
+    private void keep(BufferedImage image, Path to) throws IOException {
+        Path draft = Files.createTempFile(folder, "envoi-", ".tmp");
+        try {
+            write(image, draft);
+            Files.move(draft, to, StandardCopyOption.ATOMIC_MOVE);
+        } finally {
+            Files.deleteIfExists(draft);
+        }
     }
 
     /** Lit d'abord les dimensions : une petite image compressée peut en cacher une énorme. */
@@ -96,8 +110,8 @@ class PhotoFiles {
         }
     }
 
-    private static BufferedImage redraw(BufferedImage source) {
-        double scale = Math.min(1, (double) MAX_SIDE / Math.max(source.getWidth(), source.getHeight()));
+    private static BufferedImage redraw(BufferedImage source, int side) {
+        double scale = Math.min(1, (double) side / Math.max(source.getWidth(), source.getHeight()));
         int width = Math.max(1, (int) Math.round(source.getWidth() * scale)), height = Math.max(1, (int) Math.round(source.getHeight() * scale));
         var target = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         var g = target.createGraphics();

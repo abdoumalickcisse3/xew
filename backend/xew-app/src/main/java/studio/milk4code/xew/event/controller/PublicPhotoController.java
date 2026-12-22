@@ -8,6 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import studio.milk4code.xew.event.service.PhotoService;
 
@@ -21,8 +22,8 @@ class PublicPhotoController {
     }
 
     @GetMapping(value = "/api/v1/public/photos/{id}", produces = MediaType.IMAGE_JPEG_VALUE)
-    ResponseEntity<Resource> get(@PathVariable UUID id) {
+    ResponseEntity<Resource> get(@PathVariable UUID id, @RequestParam(defaultValue = "false") boolean small) {
         // Une photo ne change jamais. Un jour de cache seulement, pour qu'une photo effacée disparaisse aussi des téléphones.
-        return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).cacheControl(CacheControl.maxAge(Duration.ofDays(1)).cachePrivate()).body(photos.read(id));
+        return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).cacheControl(CacheControl.maxAge(Duration.ofDays(1)).cachePrivate()).body(photos.read(id, small));
     }
 }

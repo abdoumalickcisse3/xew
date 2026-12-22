@@ -46,7 +46,7 @@ function problemDetail(text: string): string | undefined {
 }
 
 /** Une photo telle que le backend la garde. */
-export const fetchPhoto = (id: string) => fetch(`${API}/api/v1/public/photos/${encodeURIComponent(id)}`, { cache: 'no-store', signal: AbortSignal.timeout(20_000) });
+export const fetchPhoto = (id: string, small = false) => fetch(`${API}/api/v1/public/photos/${encodeURIComponent(id)}?small=${small}`, { cache: 'no-store', signal: AbortSignal.timeout(20_000) });
 
 const publicPath = (slug: string) => `/public/events/${encodeURIComponent(slug)}`;
 
