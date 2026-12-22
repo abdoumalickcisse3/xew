@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-const OR = ['#d9b86a', '#a8823a', '#f6e7c6', '#c9a457', '#ffffff'];
+const OR = ['var(--gold2)', 'var(--gold)', 'var(--on-deep)', 'var(--gold2)', '#ffffff'];
 
 /** Donne vie à la page déjà écrite par le serveur : enveloppe, confettis, apparitions, menu. */
 export function Animations() {
@@ -15,6 +15,7 @@ export function Animations() {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const abort = new AbortController();
     const timers: number[] = [];
+    let rain = 0;
     const observers: IntersectionObserver[] = [];
     const watch = (targets: HTMLElement[], options: IntersectionObserverInit, done: (e: IntersectionObserverEntry, o: IntersectionObserver) => void) => {
       const o = new IntersectionObserver((es) => es.forEach((e) => done(e, o)), options);
@@ -32,6 +33,15 @@ export function Animations() {
       }
     };
 
+    // Quelques étincelles dorées dans chaque partie.
+    const sparks = reduced ? [] : all('section:not(.hero)').flatMap((section) => Array.from({ length: 5 }, () => {
+      const spark = document.createElement('i');
+      spark.className = 'spark';
+      spark.style.cssText = `left:${Math.random() * 95}%;top:${Math.random() * 95}%;animation-delay:${Math.random() * 3}s`;
+      section.append(spark);
+      return spark;
+    }));
+
     const intro = one<HTMLButtonElement>('.intro');
     document.body.style.overflow = 'hidden';
     intro.addEventListener('click', () => {
@@ -43,6 +53,9 @@ export function Animations() {
         intro.inert = true;
         document.body.style.overflow = '';
         confetti(90);
+        one('.quick').classList.add('on');
+        // Une pluie très légère continue, sauf quand l'onglet est caché.
+        rain = window.setInterval(() => document.hidden || confetti(6), 2500);
       }, reduced ? 0 : 2200));
     }, { signal: abort.signal });
 
@@ -53,13 +66,23 @@ export function Animations() {
     watch(all('section[id]'), { rootMargin: '-45% 0px -50% 0px' }, (e) => {
       if (e.isIntersecting) links.forEach((a) => a.classList.toggle('act', a.getAttribute('href') === `#${e.target.id}`));
     });
-    watch([one('.hero')], { threshold: 0.35 }, (e) => one('nav').classList.toggle('on', !e.isIntersecting));
-    const gallery = page.querySelector<HTMLElement>('.gal');
-    if (gallery) watch(all('.gal figure'), { root: gallery, threshold: 0.6 }, (e) => e.target.classList.toggle('cur', e.isIntersecting));
+    const quick = one('.quick');
+    watch([one('.hero')], { threshold: 0.35 }, (e) => {
+      one('nav').classList.toggle('on', !e.isIntersecting);
+      quick.classList.toggle('hero', e.isIntersecting);
+    });
+    // Les boutons rapides s'effacent quand l'invité est déjà sur le lieu ou la réponse, et devant le mot de la fin.
+    const reached = new Set<Element>();
+    watch(all('#lieux, #reponse, #merci'), { threshold: 0.2 }, (e) => {
+      if (e.isIntersecting) reached.add(e.target); else reached.delete(e.target);
+      quick.classList.toggle('hide', reached.size > 0);
+    });
 
     return () => {
       abort.abort();
       timers.forEach(clearTimeout);
+      clearInterval(rain);
+      sparks.forEach((s) => s.remove());
       observers.forEach((o) => o.disconnect());
       document.body.style.overflow = '';
     };

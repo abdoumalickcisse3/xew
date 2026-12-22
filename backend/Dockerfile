@@ -3,11 +3,9 @@ ARG DEPOT=public.ecr.aws/docker/library
 
 FROM ${DEPOT}/maven:3-eclipse-temurin-25 AS build
 WORKDIR /app
-COPY pom.xml .
-RUN mvn -B -q dependency:go-offline
-COPY src src
+COPY . .
 # Les tests demandent une base : ils tournent dans la CI, avant la construction de l'image.
-RUN mvn -B -q package -DskipTests && java -Djarmode=tools -jar target/xew-backend.jar extract --layers --destination out
+RUN mvn -B -q package -DskipTests && java -Djarmode=tools -jar xew-app/target/xew-backend.jar extract --layers --destination out
 
 FROM ${DEPOT}/eclipse-temurin:25-jre-alpine
 WORKDIR /app

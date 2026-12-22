@@ -1,0 +1,182 @@
+package studio.milk4code.xew.event.service;
+
+import java.security.SecureRandom;
+import java.text.Normalizer;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import studio.milk4code.xew.audit.api.AuditLog;
+import studio.milk4code.xew.common.error.BusinessException;
+import studio.milk4code.xew.event.api.EventDetails;
+import studio.milk4code.xew.event.api.EventDetails.Location;
+import studio.milk4code.xew.event.domain.Event;
+import studio.milk4code.xew.event.domain.EventPhoto;
+import studio.milk4code.xew.event.dto.response.EventResponse;
+import studio.milk4code.xew.event.dto.response.PublicEventResponse;
+import studio.milk4code.xew.event.repository.EventPhotoRepository;
+import studio.milk4code.xew.event.repository.EventRepository;
+import studio.milk4code.xew.identity.api.CurrentUser;
+
+@Service
+@Transactional
+public class EventService {
+    private static final SecureRandom RANDOM = new SecureRandom();
+    private static final String ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789";
+    private final EventRepository events;
+    private final EventPhotoRepository photos;
+    private final AuditLog audit;
+    private final Clock clock;
+
+    EventService(EventRepository events, EventPhotoRepository photos, AuditLog audit, Clock clock) {
+        this.events = events;
+        this.photos = photos;
+        this.audit = audit;
+        this.clock = clock;
+    }
+
+    @Transactional(readOnly = true)
+    public List<EventResponse> list(CurrentUser user) {
+        var found = user.isAdmin() ? events.findTop200ByOrderByCreatedAtDesc() : events.findTop200ByOwnerIdOrderByCreatedAtDesc(user.id());
+        return withPhotos(found);
+    }
+
+    @Transactional(readOnly = true)
+    public EventResponse get(CurrentUser user, UUID id) {
+        return response(find(user, id));
+    }
+
+    public EventResponse create(CurrentUser user, EventDetails details) {
+        checkDetails(details);
+        return response(events.saveAndFlush(new Event(user.id(), slug(details), details)));
+    }
+
+    public EventResponse update(CurrentUser user, UUID id, EventDetails details) {
+        var event = find(user, id);
+        checkDetails(details);
+        // Un site en ligne ne doit jamais devenir incomplet.
+        if (event.isPublished()) checkPublishable(details);
+        int price = EventRules.priceXof(details);
+        if (event.getPaidXof() != null && price > event.getPaidXof() && !EventRules.sameFormula(details, event.getDetails())) {
+            throw BusinessException.invalid("La formule est déjà payée. Pour ajouter quelque chose, écris à l'équipe Xew");
+        }
+        event.update(EventRules.forgetOldLocation(event.getDetails(), details), price);
+        return response(event);
+    }
+
+    public EventResponse publish(CurrentUser user, UUID id) {
+        var event = find(user, id);
+        checkDetails(event.getDetails());
+        checkPublishable(event.getDetails());
+        // L'équipe Xew peut offrir une fête, un client ne publie que ce qu'il a payé.
+        if (!user.isAdmin() && (event.getPaidXof() == null || event.getPaidXof() < EventRules.priceXof(event.getDetails()))) {
+            throw new BusinessException(HttpStatus.PAYMENT_REQUIRED, "Il faut d'abord payer la formule");
+        }
+        event.publish();
+        audit.record(user.auditName(), "EVENT_PUBLISHED", id);
+        return response(event);
+    }
+
+    /** Le lieu exact, pour la carte et les boutons Google Maps et Yango de l'invitation. */
+    public EventResponse locate(CurrentUser user, UUID id, Location location) {
+        var event = find(user, id);
+        event.update(event.getDetails().at(location), EventRules.priceXof(event.getDetails()));
+        return response(event);
+    }
+
+    public EventResponse dress(CurrentUser user, UUID id, EventDetails.Style style) {
+        var event = find(user, id);
+        event.update(event.getDetails().in(style), EventRules.priceXof(event.getDetails()));
+        return response(event);
+    }
+
+    public EventResponse acceptPrice(CurrentUser user, UUID id, int priceXof) {
+        var event = find(user, id);
+        if (priceXof <= 0 || EventRules.priceXof(event.getDetails()) != priceXof) throw new BusinessException(HttpStatus.CONFLICT, "Le tarif a changé");
+        event.acceptPrice(priceXof);
+        audit.record(user.auditName(), "PRICE_ACCEPTED", id);
+        return response(event);
+    }
+
+    public void markPaid(UUID id, int amountXof) {
+        find(CurrentUser.XEW_TEAM, id).markPaid(amountXof);
+    }
+
+    @Transactional(readOnly = true)
+    public Event findPublished(String slug) {
+        return events.findBySlugAndStatus(slug, Event.Status.PUBLISHED).orElseThrow(() -> BusinessException.notFound("Fête introuvable"));
+    }
+
+    @Transactional(readOnly = true)
+    public PublicEventResponse publicView(String slug) {
+        return guestView(findPublished(slug));
+    }
+
+    /** Ce que verront les invités, même avant la mise en ligne. */
+    @Transactional(readOnly = true)
+    PublicEventResponse guestView(UUID id) {
+        return guestView(find(CurrentUser.XEW_TEAM, id));
+    }
+
+    private PublicEventResponse guestView(Event event) {
+        return PublicEventResponse.from(event, photosOf(List.of(event)).getOrDefault(event.getId(), List.of()));
+    }
+
+    /** La fête d'une autre personne n'existe pas pour ce client : même réponse que pour une adresse inconnue. */
+    private Event find(CurrentUser user, UUID id) {
+        var event = user.isAdmin() ? events.findById(id) : events.findByIdAndOwnerId(id, user.id());
+        return event.orElseThrow(() -> BusinessException.notFound("Fête introuvable"));
+    }
+
+    private void checkDetails(EventDetails details) {
+        rejectIfAny(EventRules.errors(details, LocalDate.now(clock)));
+    }
+
+    private static void checkPublishable(EventDetails details) {
+        var errors = new ArrayList<String>();
+        var missing = EventRules.missing(details);
+        if (!missing.isEmpty()) errors.add("Il manque : " + String.join(", ", missing));
+        if (!details.deliverables().contains(EventDetails.Deliverable.SITE)) errors.add("Le client n'a pas pris le site");
+        if (details.type() != EventDetails.Type.WEDDING) errors.add("Il n'y a pas encore de modèle pour ce type de fête");
+        rejectIfAny(errors);
+    }
+
+    private static void rejectIfAny(List<String> errors) {
+        if (!errors.isEmpty()) throw BusinessException.invalid(String.join(". ", errors));
+    }
+
+    private EventResponse response(Event e) {
+        return withPhotos(List.of(e)).getFirst();
+    }
+
+    /** Une seule lecture des photos, même pour une longue liste de fêtes. */
+    private List<EventResponse> withPhotos(List<Event> found) {
+        var photos = photosOf(found);
+        return found.stream().map(e -> response(e, photos.getOrDefault(e.getId(), List.of()))).toList();
+    }
+
+    private Map<UUID, List<UUID>> photosOf(List<Event> found) {
+        return photos.findByEventIdInOrderByCreatedAtAscIdAsc(found.stream().map(Event::getId).toList()).stream()
+                .collect(Collectors.groupingBy(EventPhoto::getEventId, Collectors.mapping(EventPhoto::getId, Collectors.toList())));
+    }
+
+    private static EventResponse response(Event e, List<UUID> photos) {
+        return new EventResponse(e.getId(), e.getSlug(), e.getStatus(), e.getDetails(), EventRules.missing(e.getDetails()), EventRules.priceXof(e.getDetails()), e.getAcceptedXof(), e.getPaidXof(), photos, e.getCreatedAt());
+    }
+
+    /** Adresse lisible, avec une fin au hasard pour qu'on ne devine pas celle des autres fêtes. */
+    private static String slug(EventDetails details) {
+        String names = details.names().stream().map(n -> n.strip().split("\\s+")[0]).collect(Collectors.joining("-"));
+        String clean = Normalizer.normalize(names, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
+        String end = RANDOM.ints(8, 0, ALPHABET.length()).mapToObj(i -> ALPHABET.substring(i, i + 1)).collect(Collectors.joining());
+        return (clean.isEmpty() ? "fete" : clean) + "-" + end;
+    }
+}

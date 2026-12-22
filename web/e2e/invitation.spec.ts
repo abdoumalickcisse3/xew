@@ -29,6 +29,18 @@ test('un invité ouvre l’invitation et répond', async ({ page }) => {
   expect(erreurs).toEqual([]);
 });
 
+test('les raccourcis mènent au lieu et l’adresse se copie', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await ouvrir(page, 'MUSLIM');
+  await expect(page.locator('.quick')).toHaveClass(/hero/);
+  await page.locator('#histoire').evaluate((e) => e.scrollIntoView());
+  await page.getByRole('link', { name: 'Voir le lieu' }).click();
+  await expect(page.locator('.quick')).toHaveClass(/hide/);
+  await page.getByRole('button', { name: 'Copier l’adresse' }).click();
+  await expect(page.getByText('Adresse copiée')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Sacré-Cœur, Dakar · en face de la pharmacie · https://www.google.com/maps');
+});
+
 test('un mariage chrétien a son propre verset', async ({ page }) => {
   await ouvrir(page, 'CHRISTIAN');
   await expect(page.getByText('Matthieu 19:6')).toBeVisible();

@@ -1,0 +1,10 @@
+# Base de données pour développer sur son ordinateur : make up
+name: xew-dev
+services:
+  postgres:
+    image: public.ecr.aws/docker/library/postgres:16
+    environment: { POSTGRES_USER: xew, POSTGRES_PASSWORD: xew, POSTGRES_DB: xew }
+    ports: ['127.0.0.1:5432:5432']
+    volumes: ['donnees:/var/lib/postgresql/data']
+volumes:
+  donnees:

@@ -134,6 +134,10 @@
             "enum" : [ "MUSLIM", "CHRISTIAN", "OTHER" ],
             "type" : "string"
           },
+          "style" : {
+            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC" ],
+            "type" : "string"
+          },
           "type" : {
             "enum" : [ "WEDDING", "BAPTISM", "BIRTHDAY", "OTHER" ],
             "type" : "string"
@@ -473,6 +477,29 @@
         "required" : [ "deliverables", "memories", "methods", "simulated", "status" ],
         "type" : "object"
       },
+      "PreviewResponse" : {
+        "properties" : {
+          "later" : {
+            "items" : {
+              "enum" : [ "SITE", "STORY", "PRINT", "VIDEO", "GUEST_PDF" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "ready" : {
+            "items" : {
+              "enum" : [ "SITE", "STORY", "PRINT", "VIDEO", "GUEST_PDF" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "token" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "later", "ready", "token" ],
+        "type" : "object"
+      },
       "ProfileRequest" : {
         "properties" : {
           "displayName" : {
@@ -516,7 +543,14 @@
             "enum" : [ "MUSLIM", "CHRISTIAN", "OTHER" ],
             "type" : "string"
           },
+          "site" : {
+            "type" : "boolean"
+          },
           "slug" : {
+            "type" : "string"
+          },
+          "style" : {
+            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC" ],
             "type" : "string"
           },
           "type" : {
@@ -524,7 +558,17 @@
             "type" : "string"
           }
         },
-        "required" : [ "moments", "names", "photos", "slug", "type" ],
+        "required" : [ "moments", "names", "photos", "site", "slug", "type" ],
+        "type" : "object"
+      },
+      "StyleRequest" : {
+        "properties" : {
+          "style" : {
+            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "style" ],
         "type" : "object"
       },
       "ToolRequest" : {
@@ -1028,6 +1072,33 @@
         "tags" : [ "event-controller" ]
       }
     },
+    "/api/v1/events/{id}/preview" : {
+      "get" : {
+        "operationId" : "preview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PreviewResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      }
+    },
     "/api/v1/events/{id}/publish" : {
       "post" : {
         "operationId" : "publish",
@@ -1073,6 +1144,43 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/GuestReplySummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      }
+    },
+    "/api/v1/events/{id}/style" : {
+      "put" : {
+        "operationId" : "dress",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StyleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EventResponse"
                 }
               }
             },
@@ -1128,7 +1236,7 @@
     },
     "/api/v1/public/events/{slug}" : {
       "get" : {
-        "operationId" : "get_4",
+        "operationId" : "get_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "slug",
@@ -1183,7 +1291,7 @@
     },
     "/api/v1/public/payments/{token}" : {
       "get" : {
-        "operationId" : "get_3",
+        "operationId" : "get_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "token",
@@ -1271,7 +1379,7 @@
     },
     "/api/v1/public/photos/{id}" : {
       "get" : {
-        "operationId" : "get_2",
+        "operationId" : "get_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1295,6 +1403,32 @@
           }
         },
         "tags" : [ "public-photo-controller" ]
+      }
+    },
+    "/api/v1/public/previews/{token}" : {
+      "get" : {
+        "operationId" : "get_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicEventResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "public-preview-controller" ]
       }
     }
   },

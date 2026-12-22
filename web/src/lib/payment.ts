@@ -1,4 +1,4 @@
-import type { components } from './api-schema';
+import type { components } from '@/types/api-schema';
 
 type Page = components['schemas']['PaymentPageResponse'];
 

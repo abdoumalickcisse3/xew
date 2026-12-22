@@ -3,6 +3,7 @@ node_modules/
 .next/
 .env*
 !.env.example
+!.env.prod.example
 test-results/
 playwright-report/
 *.log
@@ -14,3 +15,4 @@ infra/backups/
 infra/.version
 infra/.deploy.lock
 backend/photos/
+backend/xew-app/photos/

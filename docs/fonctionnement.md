@@ -1,0 +1,44 @@
+# Fonctionnement
+
+## Agent vocal
+
+La personne parle directement avec Gemini Live depuis son téléphone. Le serveur garde la main :
+
+- il donne un jeton d'une seule connexion, avec la consigne enfermée dedans (`backend/xew-app/src/main/resources/assistant/`) ;
+- chaque action demandée par l'IA repasse par lui : il vérifie les dates, calcule ce qui manque et le prix, et garde l'accord du client ;
+- une conversation coupée reprend à partir de la fiche.
+
+Il faut `GEMINI_API_KEY`. Sans elle, l'agent est fermé et le dit. Les paroles ne sont pas enregistrées par Xew. Avec la formule gratuite de Google, elles peuvent être réutilisées par Google : ne pas l'ouvrir à de vrais clients.
+
+## Paiement
+
+Le client accepte un prix avec l'agent, puis paie sur le site, dans le vrai navigateur du téléphone (Wave ne s'ouvre pas dans une application). Le lien `/payer/…` suffit : un proche peut payer à sa place.
+
+- Le montant est celui que le serveur a calculé et que le client a accepté. Si la formule change de prix, l'accord tombe.
+- Seul l'opérateur dit qu'une fête est payée : le serveur va le lui demander, après son message, quand la personne touche « J'ai payé », et chaque minute pour les paiements restés ouverts.
+- Une fête a un seul paiement ouvert à la fois. Changer d'opérateur ferme le premier.
+- De l'argent reçu en double ou d'un autre montant passe en `REVIEW` dans `payment_attempts`, avec une ligne dans `audit_log`.
+- Un client ne peut publier que ce qu'il a payé.
+
+Wave demande `XEW_WAVE_API_KEY` et `XEW_WAVE_WEBHOOK_SECRET`. Orange Money n'est pas encore branché : sa documentation technique s'ouvre avec un compte marchand. Un opérateur se branche avec une classe `PaymentProvider`.
+
+`XEW_PAYMENT_SIMULATOR=true` remplace les deux par un faux opérateur. Le serveur refuse de démarrer avec lui sur un site en https.
+
+## Lieu et photos
+
+Après le paiement, le client donne la position du lieu (son téléphone, ou un lien Google Maps ou Yango), puis ses photos.
+
+- Le serveur ne suit un lien court que chez Google. Si le lieu change ensuite, l'ancienne position tombe.
+- `GEOAPIFY_API_KEY` montre la vraie carte (OpenStreetMap) dans l'application. La clé reste sur le serveur, qui demande l'image à Geoapify. Les mentions écrites sur l'image sont obligatoires : ne pas les couper. Sans elle, le cadre garde un plan dessiné.
+- L'application réduit chaque photo avant de l'envoyer. Le serveur la redessine : ce qui est caché dedans, comme l'endroit où elle a été prise, disparaît.
+- Les fichiers sont dans `XEW_PHOTO_DIR`, sur le disque du serveur. Une photo s'ouvre avec son adresse, impossible à deviner, comme l'invitation.
+- `backup.sh` les copie hors du serveur seulement si `XEW_BACKUP_REMOTE` est rempli. Une photo enlevée par le client reste dans cette copie.
+
+## Sécurité
+
+- Un client se connecte avec son numéro et un code de 4 chiffres : 5 essais par code, 5 codes par jour et par numéro.
+- Le code part par WhatsApp avec Konekt (`XEW_LOGIN_SENDER=whatsapp`, `KONEKT_BASE_URL`, `KONEKT_API_SECRET`). S'il ne part pas, la personne le sait tout de suite et l'essai ne compte pas.
+- Les codes et les jetons ne sont jamais dans la base, seulement leur empreinte.
+- Sur le téléphone, le jeton est dans le trousseau chiffré du système.
+- Un client ne voit que ses fêtes. Celle d'un autre répond « introuvable ».
+- Les actions importantes sont gardées dans `audit_log`.

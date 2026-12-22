@@ -1,20 +1,17 @@
 import type { PublicEvent, Moment } from '@/lib/api';
 import { monthGrid, shortDate, longDate, readableTime, weekday, calendarLink, monthName, dayNumber } from '@/lib/dates';
+import { mapsUrl } from '@/lib/links';
 import { Animations } from './Animations';
+import { CopyAddress } from './CopyAddress';
 import { Countdown } from './Countdown';
+import { Gallery } from './Gallery';
 import { GuestReplyForm } from './GuestReplyForm';
+import { VERSES } from './verses';
 import './fonts.css';
 import './style.css';
+import './themes.css';
 
 const IMG = '/templates/ivoire-et-or';
-const VERSES = {
-  MUSLIM: {
-    arabic: 'وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً',
-    text: 'Et parmi Ses signes, Il a créé pour vous, de vous-mêmes, des épouses pour que vous viviez en tranquillité avec elles, et Il a mis entre vous affection et miséricorde.',
-    source: 'Sourate Ar-Rûm · 30:21',
-  },
-  CHRISTIAN: { arabic: null, text: 'Ainsi ils ne sont plus deux, mais ils sont une seule chair. Que l’homme donc ne sépare pas ce que Dieu a joint.', source: 'Matthieu 19:6' },
-};
 const BLESSINGS = {
   MUSLIM: 'Avec la bénédiction d’Allah et la volonté de nos familles, nos deux chemins ont choisi de n’en former qu’un.',
   CHRISTIAN: 'Avec la grâce de Dieu et l’amour de nos familles, nos deux chemins ont choisi de n’en former qu’un.',
@@ -28,8 +25,18 @@ const Heart = () => (
   </svg>
 );
 
-/** Modèle « Ivoire et or » : le site de Mamadou et Fatou, rempli par la fiche de n'importe quel mariage. */
-export function IvoireEtOr({ event }: { event: PublicEvent }) {
+const Flower = () => (
+  <div className="hang" aria-hidden="true">
+    <svg viewBox="0 0 40 40">
+      <g style={{ fill: 'var(--gold)' }}><circle cx="20" cy="9" r="7" /><circle cx="31" cy="17" r="7" /><circle cx="27" cy="30" r="7" /><circle cx="13" cy="30" r="7" /><circle cx="9" cy="17" r="7" /></g>
+      <circle cx="20" cy="21" r="5" style={{ fill: 'var(--on-deep)' }} />
+      <circle cx="20" cy="21" r="2.4" style={{ fill: 'var(--gold)' }} />
+    </svg>
+  </div>
+);
+
+/** Modèle « Ivoire et or » : le site de Mamadou et Fatou, rempli par la fiche de n'importe quel mariage, dans le style choisi. */
+export function IvoireEtOr({ event, preview = false }: { event: PublicEvent; preview?: boolean }) {
   const moments = [...event.moments].sort((a, b) => `${a.date ?? '9'}${a.time ?? ''}`.localeCompare(`${b.date ?? '9'}${b.time ?? ''}`));
   const main = moments.find((m) => m.main);
   // Le backend ne publie jamais une fiche sans date ni lieu.
@@ -43,7 +50,7 @@ export function IvoireEtOr({ event }: { event: PublicEvent }) {
   const henna = moments.find((m) => /henn/i.test(m.name));
   const [cover, ...gallery] = event.photos;
   const { location } = event;
-  const maps = location && `https://www.google.com/maps?daddr=${location.lat},${location.lon}`;
+  const maps = mapsUrl(event);
   const yango = location && `https://yango.com/adj/yango?end-lon=${location.lon}&end-lat=${location.lat}`;
   const marked = new Set(moments.map((m) => m.date));
   const menu = [
@@ -53,6 +60,7 @@ export function IvoireEtOr({ event }: { event: PublicEvent }) {
     ['programme', 'Programme'],
     ['lieux', 'Lieu'],
     ['reponse', 'Réponse'],
+    ['merci', 'Merci'],
   ];
   const names = (
     <>
@@ -61,7 +69,7 @@ export function IvoireEtOr({ event }: { event: PublicEvent }) {
   );
 
   return (
-    <div className="ivoire">
+    <div className="ivoire" data-style={event.style}>
       <noscript>
         <style>{'.ivoire .intro{display:none}.ivoire .rv{opacity:1!important;transform:none!important}'}</style>
       </noscript>
@@ -83,7 +91,7 @@ export function IvoireEtOr({ event }: { event: PublicEvent }) {
           </span>
           <span className="pocket" />
           <span className="flap">
-            <svg viewBox="0 0 330 141" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H330L165 141Z" fill="#f1e4ca" stroke="#e2d2b0" /></svg>
+            <svg viewBox="0 0 330 141" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H330L165 141Z" style={{ fill: 'var(--flap)', stroke: 'var(--line)' }} /></svg>
           </span>
           <span className="seal">{firstNames.map((p) => p?.[0]).join('')}</span>
         </span>
@@ -133,6 +141,8 @@ export function IvoireEtOr({ event }: { event: PublicEvent }) {
         </div>
       </section>
 
+      <Flower />
+
       <section className="story" id="histoire">
         <div className="rv">
           <h2>Notre histoire</h2>
@@ -144,12 +154,16 @@ export function IvoireEtOr({ event }: { event: PublicEvent }) {
       </section>
 
       {gallery.length > 0 && (
-        <section className="gal-s" id="photos">
-          <div className="rv"><h2>Nos souvenirs</h2></div>
-          <div className="gal" tabIndex={0} role="region" aria-label="Photos">
-            {gallery.map((p, i) => <figure key={p}><img src={p} alt={`${title}, photo ${i + 1}`} loading="lazy" /></figure>)}
-          </div>
-        </section>
+        <>
+          <Flower />
+          <section className="gal-s" id="photos">
+            <div className="rv">
+              <div className="caps">Avant le grand jour</div>
+              <h2>Nos souvenirs</h2>
+            </div>
+            <Gallery photos={gallery} title={title} />
+          </section>
+        </>
       )}
 
       {henna && (
@@ -206,7 +220,7 @@ export function IvoireEtOr({ event }: { event: PublicEvent }) {
               </>
             )}
           </div>
-          <div className="mini"><a className="ghost" href={calendarLink(`Mariage de ${title}`, date, main.time, place)} target="_blank" rel="noopener">Ajouter à mon agenda</a></div>
+          <div className="mini"><CopyAddress address={[place, main.landmark, maps].filter(Boolean).join(' · ')} /><a className="ghost" href={calendarLink(`Mariage de ${title}`, date, main.time, place)} target="_blank" rel="noopener">Ajouter à mon agenda</a></div>
         </div>
       </section>
 
@@ -214,19 +228,31 @@ export function IvoireEtOr({ event }: { event: PublicEvent }) {
         <div className="rv">
           <div className="caps">Votre réponse</div>
           <h2>Serez-vous là ?</h2>
-          <GuestReplyForm slug={event.slug} />
+          {preview ? <p className="msg">Vos invités répondront ici, dès que l’invitation sera en ligne.</p> : <GuestReplyForm slug={event.slug} />}
         </div>
       </section>
 
       <section className="merci" id="merci">
         <div className="rv">
           <h2>Merci</h2>
+          {cover && <div className="arch"><img src={cover} alt="" loading="lazy" /></div>}
           <p>Votre présence à nos côtés est le plus beau des cadeaux.</p>
-          <div className="caps foot">{title} · {shortDate(date)}</div>
+          <p>Merci de partager avec nous ce jour de joie.</p>
+          <div className="caps foot">{title} · {shortDate(date)} · {place}</div>
         </div>
       </section>
 
       <nav aria-label="Sections">{menu.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav>
+      <div className="quick hero">
+        <a href="#lieux" aria-label="Voir le lieu">
+          <span className="o"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" /></svg></span>
+          <small>LIEU</small>
+        </a>
+        <a href="#reponse" className="r" aria-label="Confirmer ma présence">
+          <span className="o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" /><path d="M9 11l2 2 4-4" /></svg></span>
+          <small>JE VIENS</small>
+        </a>
+      </div>
     </div>
   );
 }

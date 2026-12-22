@@ -1,0 +1,62 @@
+name: Production
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: production-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Lance Xew comme sur le serveur : vraies images, vrai déploiement, vraie sauvegarde.
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: read, packages: write }
+    env:
+      REGISTRE: ghcr.io/abdoumalickcisse3
+      XEW_VERSION: ${{ github.sha }}
+      XEW_ADMIN_TOKEN: jeton-des-tests-automatiques-1234
+      XEW_WEB_URL: http://localhost:3100
+      XEW_SKIP_PULL: '1'
+      COMPOSE_FILE: docker-compose.prod.yml:docker-compose.test.yml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: shellcheck infra/deploy.sh infra/scripts/*.sh scripts/*.sh mobile/e2e/android/*.sh
+      - name: Construire les images
+        run: |
+          docker build -q -t "$REGISTRE/xew-backend:$XEW_VERSION" backend & un=$!
+          docker build -q -t "$REGISTRE/xew-web:$XEW_VERSION" web & deux=$!
+          wait $un && wait $deux
+      - name: Déployer
+        run: |
+          printf 'XEW_DB_PASSWORD=%s\nXEW_ADMIN_TOKEN=%s\nXEW_SECRET=%s\n' "$(openssl rand -hex 16)" "$XEW_ADMIN_TOKEN" "$(openssl rand -hex 32)" > infra/.env
+          infra/deploy.sh "$XEW_VERSION"
+      - name: Parcours d'un invité dans un vrai navigateur
+        working-directory: web
+        run: npm ci && npx playwright install --with-deps chromium && npm run e2e -- --trace off
+      - name: Connexion et paiement d'un client dans l'application
+        working-directory: mobile
+        env: { EXPO_PUBLIC_WEB_URL: 'http://localhost:3100' }
+        run: npm ci && npm run export && npm run e2e -- --trace off
+      - name: Sauvegarder puis restaurer
+        run: infra/scripts/backup.sh && infra/scripts/check-backup.sh
+      - name: Une version cassée laisse la précédente en ligne
+        run: |
+          printf 'FROM %s/xew-backend:%s\nENTRYPOINT ["false"]\n' "$REGISTRE" "$XEW_VERSION" | docker build -q -t "$REGISTRE/xew-backend:cassee" -
+          docker tag "$REGISTRE/xew-web:$XEW_VERSION" "$REGISTRE/xew-web:cassee"
+          ! infra/deploy.sh cassee
+          curl -sf -o /dev/null "$XEW_WEB_URL"
+      - if: failure()
+        run: docker logs xew-backend-1 --tail 80; docker logs xew-web-1 --tail 40
+      - name: Garder les images de la version principale
+        if: github.event_name == 'push'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push -q "$REGISTRE/xew-backend:$XEW_VERSION"
+          docker push -q "$REGISTRE/xew-web:$XEW_VERSION"

@@ -1,0 +1,203 @@
+[
+  {
+    "functionDeclarations": [
+      {
+        "name": "remplir_fiche",
+        "description": "Enregistre ou corrige une ou plusieurs informations de la fête.",
+        "behavior": "BLOCKING",
+        "parameters": {
+          "type": "OBJECT",
+          "properties": {
+            "prenom": {
+              "type": "STRING",
+              "description": "Prénom de la personne qui parle, seulement si tu ne le connaissais pas"
+            },
+            "type": {
+              "type": "STRING",
+              "enum": [
+                "mariage",
+                "bapteme",
+                "anniversaire",
+                "autre"
+              ]
+            },
+            "religion": {
+              "type": "STRING",
+              "enum": [
+                "musulman",
+                "chretien",
+                "autre"
+              ]
+            },
+            "noms": {
+              "type": "ARRAY",
+              "items": {
+                "type": "STRING"
+              },
+              "description": "Noms des personnes fêtées, tels que prononcés : deux pour un mariage, un sinon"
+            },
+            "livrables": {
+              "type": "ARRAY",
+              "items": {
+                "type": "STRING",
+                "enum": [
+                  "video_annonce",
+                  "affiche",
+                  "pdf_invites",
+                  "site"
+                ]
+              },
+              "description": "Liste complète de ce que la personne veut recevoir"
+            },
+            "souvenirs": {
+              "type": "ARRAY",
+              "items": {
+                "type": "STRING",
+                "enum": [
+                  "avant",
+                  "pendant",
+                  "apres"
+                ]
+              },
+              "description": "Souvenirs que la personne veut garder sur son site"
+            },
+            "role": {
+              "type": "STRING",
+              "description": "Rôle de la personne qui parle : mariée, marié, mère, ami, organisateur..."
+            },
+            "moments": {
+              "type": "ARRAY",
+              "description": "Liste complète des moments de la fête connus à cet instant",
+              "items": {
+                "type": "OBJECT",
+                "properties": {
+                  "nom": {
+                    "type": "STRING",
+                    "description": "Exemple : mariage, any time, henné, réception"
+                  },
+                  "principal": {
+                    "type": "BOOLEAN",
+                    "description": "Vrai pour un seul moment : la fête elle-même"
+                  },
+                  "date": {
+                    "type": "STRING",
+                    "description": "Date au format AAAA-MM-JJ"
+                  },
+                  "heure": {
+                    "type": "STRING",
+                    "description": "Heure au format HH:MM sur 24 h"
+                  },
+                  "lieu": {
+                    "type": "STRING",
+                    "description": "Quartier, ville ou salle"
+                  },
+                  "repere": {
+                    "type": "STRING",
+                    "description": "Repère pour trouver le lieu : arrêt, pharmacie, mosquée..."
+                  }
+                },
+                "required": [
+                  "nom",
+                  "principal"
+                ]
+              }
+            },
+            "details": {
+              "type": "ARRAY",
+              "items": {
+                "type": "STRING"
+              },
+              "description": "Liste complète des souhaits utiles : couleurs, tenue, ambiance, invités"
+            },
+            "style": {
+              "type": "STRING",
+              "enum": [
+                "bismillah_or",
+                "teranga_vert",
+                "nuit_doree",
+                "alliance_rose",
+                "corniche_bleue",
+                "studio_blanc"
+              ],
+              "description": "Modèle choisi par la personne, seulement après le paiement"
+            },
+            "a_preciser": {
+              "type": "ARRAY",
+              "items": {
+                "type": "STRING",
+                "enum": [
+                  "noms",
+                  "religion",
+                  "date",
+                  "heure",
+                  "lieu"
+                ]
+              },
+              "description": "Informations que la personne ne connaît pas encore"
+            }
+          }
+        }
+      },
+      {
+        "name": "valider_fiche",
+        "description": "La personne a confirmé le résumé. Redonne la liste complète des moments confirmés. Renvoie le tarif à annoncer.",
+        "behavior": "BLOCKING",
+        "parameters": {
+          "type": "OBJECT",
+          "properties": {
+            "moments": {
+              "type": "ARRAY",
+              "description": "Liste complète des moments de la fête connus à cet instant",
+              "items": {
+                "type": "OBJECT",
+                "properties": {
+                  "nom": {
+                    "type": "STRING",
+                    "description": "Exemple : mariage, any time, henné, réception"
+                  },
+                  "principal": {
+                    "type": "BOOLEAN",
+                    "description": "Vrai pour un seul moment : la fête elle-même"
+                  },
+                  "date": {
+                    "type": "STRING",
+                    "description": "Date au format AAAA-MM-JJ"
+                  },
+                  "heure": {
+                    "type": "STRING",
+                    "description": "Heure au format HH:MM sur 24 h"
+                  },
+                  "lieu": {
+                    "type": "STRING",
+                    "description": "Quartier, ville ou salle"
+                  },
+                  "repere": {
+                    "type": "STRING",
+                    "description": "Repère pour trouver le lieu : arrêt, pharmacie, mosquée..."
+                  }
+                },
+                "required": [
+                  "nom",
+                  "principal"
+                ]
+              }
+            }
+          },
+          "required": [
+            "moments"
+          ]
+        }
+      },
+      {
+        "name": "accepter_tarif",
+        "description": "La personne a entendu le tarif et a dit oui.",
+        "behavior": "BLOCKING"
+      },
+      {
+        "name": "terminer",
+        "description": "La conversation est finie, ou la personne veut s'arrêter.",
+        "behavior": "BLOCKING"
+      }
+    ]
+  }
+]

@@ -7,6 +7,7 @@ const WEB = process.env.EXPO_PUBLIC_WEB_URL ?? 'http://localhost:3000';
 const image = (name: string) => join(__dirname, 'images', `${name}.jpg`);
 
 test('après le paiement, le lieu et les photos arrivent dans l’invitation', async ({ page, context }) => {
+  test.setTimeout(60_000);
   const errors: string[] = [];
   context.on('weberror', (e) => errors.push(e.error().message));
   await context.grantPermissions(['geolocation']);
@@ -34,7 +35,15 @@ test('après le paiement, le lieu et les photos arrivent dans l’invitation', a
   await expect(page.getByText('Je ne trouve pas le lieu dans ce lien.')).toBeVisible();
   await link.fill('https://www.google.com/maps/place/Yoff/@14.1,-17.1,15z/data=!3d14.7601!4d-17.4702');
   await button(page, 'C’est bon').click();
+
+  // Le modèle : ceux de sa religion d'abord, un appui suffit pour passer à la suite.
+  await expect(page.getByText('tànnal sa model')).toBeVisible();
+  await expect(button(page, 'Modèle Bismillah Or')).toBeVisible();
+  await button(page, 'Moderne').click();
+  await expect(button(page, 'Modèle Bismillah Or')).toHaveCount(0);
+  await button(page, 'Modèle Nuit Dorée').click();
   await expect(page.getByText('yónnee ma ay photos yu rafet')).toBeVisible();
+  await expect(page.getByLabel('Style : fait')).toBeVisible();
 
   const chooser = page.waitForEvent('filechooser');
   await button(page, 'Galerie').click();
@@ -50,16 +59,40 @@ test('après le paiement, le lieu et les photos arrivent dans l’invitation', a
   await page.reload();
   await expect(button(page, 'Photo 2')).toBeVisible();
   await button(page, 'Créer mon invitation').click();
-  await expect(page).toHaveURL(/bientot/);
+  await expect(page.getByText('Xew mi ngi lay defar...')).toBeVisible();
+  await expect(page.getByLabel('Affiche à imprimer : prêt')).toBeVisible({ timeout: 30_000 });
+  // La vidéo est vraiment montée à ce moment-là.
+  await expect(page.getByLabel('Vidéo d’annonce : prêt')).toBeVisible({ timeout: 120_000 });
 
-  const published = await page.request.post(`${API}/api/v1/events/${id}/publish`, { headers });
-  expect(published.status()).toBe(200);
+  // L'aperçu montre le vrai résultat, avant la mise en ligne.
+  await expect(page.getByRole('heading', { name: 'Ton invitation' })).toBeVisible({ timeout: 15_000 });
+  for (const [tab, width] of [['Story', 1080], ['Imprimée', 1748], ['Vidéo', 720], ['PDF', 1620]] as const) {
+    await page.getByRole('tab', { name: tab }).click();
+    await expect.poll(() => page.locator('img[src*="/apercu/"]').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(width);
+  }
+  const pdf = (await page.locator('img[src*="/invitation.jpg"]').getAttribute('src'))!.replace('.jpg', '.pdf');
+  expect((await (await page.request.get(pdf)).body()).toString('latin1')).toMatch(/^%PDF-[^]*\/URI \(http.+\/i\//);
+  await page.getByRole('tab', { name: 'Vidéo' }).click();
+  const video = (await page.locator('img[src*="/annonce.jpg"]').getAttribute('src'))!.replace('.jpg', '.mp4');
+  const part = await page.request.get(video, { headers: { Range: 'bytes=0-99' } });
+  expect([part.status(), part.headers()['content-type'], (await part.body()).length]).toEqual([206, 'video/mp4', 100]);
+  await page.getByRole('tab', { name: 'Site' }).click();
+  const opened = context.waitForEvent('page');
+  await button(page, 'Voir le site en entier').click();
+  const preview = await opened;
+  await expect(preview.locator('[data-style="NUIT_DOREE"]')).toBeVisible();
+  await preview.close();
+
+  await button(page, 'Publier mon invitation').click();
+  await expect(page.getByText('Ton invitation est en ligne.')).toBeVisible();
+  const events: { id: string; slug: string }[] = await (await page.request.get(`${API}/api/v1/events`, { headers })).json();
   const site = await context.newPage();
-  await site.goto(`${WEB}/i/${(await published.json()).slug}`);
+  await site.goto(`${WEB}/i/${events.find((e) => e.id === id)!.slug}`);
   const pictures = site.locator('img[src^="/photos/"]');
-  await expect(pictures).toHaveCount(2);
+  await expect(pictures).toHaveCount(3);
   for (const p of await pictures.all()) {
-    await p.scrollIntoViewIfNeeded();
+    // La couverture bouge sans arrêt : attendre qu'elle se pose ne finirait jamais.
+    await p.evaluate((i) => i.scrollIntoView());
     await expect.poll(() => p.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   }
   await expect(site.locator('meta[property="og:image"]')).toHaveAttribute('content', /^http.+\/photos\/[0-9a-f-]+$/);

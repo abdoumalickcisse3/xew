@@ -9,6 +9,8 @@ COPY . .
 RUN npm run build
 
 FROM ${DEPOT}/node:22-alpine
+# Pour monter les vidéos d'annonce.
+RUN apk add --no-cache ffmpeg
 WORKDIR /app
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=build /app/.next/standalone ./
