@@ -82,6 +82,8 @@ export default function TalkScreen() {
     else if (now?.date && now.date !== before?.date) setFact('date');
     known.current = next;
     setState(next);
+    // Une fois la fête payée, l'écran suit la fiche gardée : ce qui se dit à la voix doit y arriver aussi.
+    if (next.event?.paidXof) setSaved(next.event);
   };
 
   const begin = async (picked = choice, microphone = true) => {
@@ -136,7 +138,7 @@ export default function TalkScreen() {
   const agent = utterances.findLast((u) => u.who === 'agent');
   const person = utterances.findLast((u) => u.who === 'person');
   const shown = [person, agent].filter((u) => u !== undefined).sort((a, b) => a.id - b.id);
-  const steps = [['Type', sheet?.details.type], ['Date', main?.date], ['Lieu', main?.place], ['Style', false], ['Photos', money?.photos.length]] as const;
+  const steps = [['Type', sheet?.details.type], ['Date', main?.date], ['Lieu', main?.place], ['Style', money?.details.style], ['Photos', money?.photos.length]] as const;
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>

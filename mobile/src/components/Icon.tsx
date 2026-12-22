@@ -8,6 +8,7 @@ const PATHS = {
   key: <><Rect x="3" y="6" width="18" height="12" rx="2" /><Path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8" /></>,
   pin: <><Path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z" /><Circle cx="12" cy="9" r="2.5" /></>,
   send: <Path d="M4 12l16-8-6 16-2.5-6.5z" />,
+  share: <><Circle cx="6" cy="12" r="2.5" /><Circle cx="17" cy="6" r="2.5" /><Circle cx="17" cy="18" r="2.5" /><Path d="M8.2 10.8l6.6-3.6M8.2 13.2l6.6 3.6" /></>,
   back: <Path d="M15 5l-7 7 7 7" />,
   next: <Path d="M9 5l7 7-7 7" />,
   image: <><Rect x="3" y="4" width="18" height="16" rx="2" /><Circle cx="9" cy="10" r="2" /><Path d="M21 16l-5-5-9 9" /></>,

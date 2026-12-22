@@ -43,6 +43,8 @@ function Screens() {
       <Stack.Protected guard={signedIn} redirectTo="langue">
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="creer" />
+        <Stack.Screen name="generation" options={{ animation: 'fade' }} />
+        <Stack.Screen name="apercu" />
         <Stack.Screen name="ma-langue" />
         <Stack.Screen name="bientot" />
       </Stack.Protected>

@@ -1,5 +1,5 @@
 import { getPendingResultAsync, type ImagePickerResult, launchCameraAsync, launchImageLibraryAsync, requestCameraPermissionsAsync } from 'expo-image-picker';
-import { useRouter } from 'expo-router';
+import { type Href, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Platform, StyleSheet, View } from 'react-native';
 import { addPhoto, messageOf, photoUrl, removePhoto } from '@/lib/api';
@@ -17,7 +17,7 @@ import { Txt } from './Txt';
 const MAX = 40;
 
 /** Écran « Photos » du prototype. Une photo touchée propose de l'enlever. */
-export function PhotosStep({ sheet, language, talking, onChange, tell, onPlace }: StepProps & { onPlace: () => void }) {
+export function PhotosStep({ sheet, language, talking, onChange, tell, onPlace, onStyle }: StepProps & { onPlace: () => void; onStyle: () => void }) {
   const router = useRouter();
   const [waiting, setWaiting] = useState<string[]>([]);
   const [chosen, setChosen] = useState<string>();
@@ -106,8 +106,11 @@ export function PhotosStep({ sheet, language, talking, onChange, tell, onPlace }
         <Source icon="plus" name="Photo" disabled={busy || full} onPress={shoot} />
       </View>
       {error ? <ErrorText>{error}</ErrorText> : null}
-      <PrimaryButton icon="sparkle" disabled={busy} onPress={() => router.push('/bientot')}>Créer mon invitation</PrimaryButton>
-      <Press label="Changer la position du lieu" disabled={busy} onPress={onPlace} style={styles.place}><Txt size={14} weight={500} color={colors.petrole}>Changer la position du lieu</Txt></Press>
+      <PrimaryButton icon="sparkle" disabled={busy} onPress={() => router.push(`/generation?fete=${sheet.id}` as Href)}>Créer mon invitation</PrimaryButton>
+      <View style={styles.back}>
+        <Press label="Changer le lieu" disabled={busy} onPress={onPlace} style={styles.link}><Txt size={14} weight={500} color={colors.petrole}>Changer le lieu</Txt></Press>
+        <Press label="Changer le modèle" disabled={busy} onPress={onStyle} style={styles.link}><Txt size={14} weight={500} color={colors.petrole}>Changer le modèle</Txt></Press>
+      </View>
     </View>
   );
 }
@@ -125,5 +128,6 @@ const styles = StyleSheet.create({
   done: { position: 'absolute', top: 8, right: 8, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.vert, alignItems: 'center', justifyContent: 'center' },
   remove: { gap: 4, backgroundColor: colors.sortie, alignItems: 'center', justifyContent: 'center' },
   source: { width: 110, height: 52, flexDirection: 'row', gap: 8, borderRadius: 16, borderWidth: 1.5, borderColor: colors.sable, backgroundColor: colors.blanc, alignItems: 'center', justifyContent: 'center' },
-  place: { height: 44, alignItems: 'center', justifyContent: 'center' },
+  back: { flexDirection: 'row' },
+  link: { flex: 1, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

@@ -13,11 +13,12 @@ const CLIPS = {
   anniversaire: { WO: require('../../assets/voice/wo-anniversaire.mp3'), FR: require('../../assets/voice/fr-anniversaire.mp3') },
   'sur-mesure': { WO: require('../../assets/voice/wo-sur-mesure.mp3'), FR: require('../../assets/voice/fr-sur-mesure.mp3') },
   lieu: { WO: require('../../assets/voice/wo-lieu.mp3'), FR: require('../../assets/voice/fr-lieu.mp3') },
+  style: { WO: require('../../assets/voice/wo-style.mp3'), FR: require('../../assets/voice/fr-style.mp3') },
   photos: { WO: require('../../assets/voice/wo-photos.mp3'), FR: require('../../assets/voice/fr-photos.mp3') },
 } as const;
 
 /** La durée affichée à côté de la phrase. */
-export const CLIP_SECONDS = { salut: 4, lieu: 5, photos: 5 };
+export const CLIP_SECONDS = { salut: 4, lieu: 5, style: 4, photos: 5 };
 
 export type Clip = keyof typeof CLIPS;
 

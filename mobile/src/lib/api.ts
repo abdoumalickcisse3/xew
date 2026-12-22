@@ -6,6 +6,8 @@ export type User = Schemas['UserResponse'];
 export type Language = User['language'];
 export type ConversationState = Schemas['ConversationState'];
 export type EventResponse = Schemas['EventResponse'];
+export type Preview = Schemas['PreviewResponse'];
+export type Style = NonNullable<EventResponse['details']['style']>;
 
 const TOO_WEAK = 'La connexion est trop faible. Réessaie dans un instant.';
 
@@ -85,6 +87,10 @@ export const getEvents = () => call<EventResponse[]>('/events');
 const event = (id: string) => `/events/${encodeURIComponent(id)}`;
 export const saveLocation = (id: string, body: Schemas['LocationRequest']) => call<EventResponse>(`${event(id)}/location`, 'PUT', body);
 export const getMap = (id: string) => call<Schemas['MapResponse']>(`${event(id)}/map`);
+export const saveStyle = (id: string, style: Style) => call<EventResponse>(`${event(id)}/style`, 'PUT', { style });
+/** Ce que Xew a fabriqué, et le lien pour le voir avant la mise en ligne. */
+export const getPreview = (id: string) => call<Preview>(`${event(id)}/preview`);
+export const publish = (id: string) => call<EventResponse>(`${event(id)}/publish`, 'POST');
 export const addPhoto = (id: string, body: FormData) => send<EventResponse>(`${event(id)}/photos`, body);
 export const removePhoto = (id: string, photoId: string) => call<EventResponse>(`${event(id)}/photos/${encodeURIComponent(photoId)}`, 'DELETE');
 export const photoUrl = (photoId: string) => `${API_URL}/api/v1/public/photos/${encodeURIComponent(photoId)}`;

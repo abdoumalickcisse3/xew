@@ -21,10 +21,14 @@ export type EventCard = {
 
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? '';
 
+export const firstNames = (names?: string[]) => (names ?? []).map(firstName).filter(Boolean);
+/** « M&F », ou « … » tant qu'on ne connaît personne. */
+export const initialsOf = (names?: string[]) => firstNames(names).map((n) => n.charAt(0).toUpperCase()).join('&') || '…';
+
 /** Ce qu'une carte montre d'une fête, même quand la fiche est encore presque vide. */
 export function toCard({ id, slug, status, details, acceptedXof, paidXof }: EventResponse, today: string): EventCard {
   const type = details.type ?? 'OTHER';
-  const names = (details.names ?? []).map(firstName).filter(Boolean);
+  const names = firstNames(details.names);
   const date = details.moments?.find((m) => m.main)?.date;
   const days = date ? daysUntil(date, today) : null;
   const people = names.join(' & ');
@@ -35,7 +39,7 @@ export function toCard({ id, slug, status, details, acceptedXof, paidXof }: Even
     slug,
     type,
     title: !people ? `${TYPES[type]} à compléter` : type === 'BAPTISM' ? `Baptême ${ofPeople}` : people,
-    initials: names.map((n) => n.charAt(0).toUpperCase()).join('&') || '…',
+    initials: initialsOf(details.names),
     summary: [TYPES[type], date ? mediumDate(date) : 'date à préciser'].join(' · '),
     published: status === 'PUBLISHED',
     toPay: acceptedXof != null && paidXof == null,

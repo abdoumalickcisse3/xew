@@ -56,8 +56,8 @@ export async function drawPoster(event: PublicEvent, { width, height, unit }: Fo
     {
       width, height,
       fonts: [{ name: 'Young Serif', data: serif, weight: 400 }, { name: 'Outfit', data: medium, weight: 500 }, { name: 'Outfit', data: semibold, weight: 600 }],
-      // Une affiche suit la fiche : ni le téléphone ni un relais ne garde l'ancienne.
-      headers: { 'Cache-Control': 'private, no-store' },
+      // Le téléphone la garde le temps de passer d'un écran à l'autre. Pour en avoir une neuve, il change l'adresse (?v=).
+      headers: { 'Cache-Control': 'private, max-age=300' },
     },
   );
 }

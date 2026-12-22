@@ -10,6 +10,8 @@ const format = (date: string, options: Intl.DateTimeFormatOptions) => {
 export const longDate = (date: string) => format(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 /** 2 janv. 2027 */
 export const mediumDate = (date: string) => format(date, { day: 'numeric', month: 'short', year: 'numeric' });
+/** 02 · 01 · 2027 */
+export const shortDate = (date: string) => date.split('-').reverse().join(' · ');
 /** Aujourd'hui à Dakar, sous la forme 2027-02-20. */
 export const todayInDakar = () => new Date().toISOString().slice(0, 10);
 export const daysUntil = (date: string, today: string) => Math.round((toUtc(date).getTime() - toUtc(today).getTime()) / 86_400_000);
