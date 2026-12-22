@@ -17,6 +17,8 @@ garder() {
 trap garder EXIT
 
 curl -sf --retry 30 --retry-delay 2 --retry-all-errors -o /dev/null http://localhost:8080/actuator/health
+# Un téléphone simulé trop lent affiche « Pixel Launcher isn't responding » par-dessus Xew.
+adb shell settings put global hide_error_dialogs 1
 adb install "$flows/../../android/app/build/outputs/apk/release/app-release.apk"
 
 maestro test "$flows/numero.yaml"
