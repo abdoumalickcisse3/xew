@@ -27,3 +27,19 @@ export async function signIn(page: Page) {
   await expect(page.getByRole('heading', { name: 'Salaam' })).toBeVisible();
   return phone;
 }
+
+const SQL = process.env.XEW_SQL ?? 'docker exec -i xew-postgres-1 psql -U xew -d xew -qtA';
+const API = process.env.XEW_API_URL ?? 'http://localhost:8080';
+
+/** Un mariage à cet état. L'accord se donne à l'agent vocal, fermé ici sans clé Google : on l'écrit donc dans la base. */
+export async function wedding(page: Page, state: string) {
+  const token = await page.evaluate(() => sessionStorage.getItem('xew_token'));
+  const r = await page.request.post(`${API}/api/v1/events`, {
+    headers: { Authorization: `Bearer ${token}` },
+    data: { type: 'WEDDING', religion: 'MUSLIM', names: ['Khady Sarr', 'Ibrahima Ba'], moments: [{ name: 'Mariage', main: true, date: `${new Date().getFullYear() + 1}-06-12`, time: '17:00', place: 'Yoff' }], deliverables: ['SITE'] },
+  });
+  expect(r.status()).toBe(201);
+  const { id } = await r.json();
+  execSync(SQL, { input: `UPDATE events SET ${state} WHERE id = '${id}';` });
+  return { id, token };
+}

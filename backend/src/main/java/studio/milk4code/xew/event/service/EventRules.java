@@ -39,6 +39,12 @@ final class EventRules {
         return errors;
     }
 
+    /** Une position ne vaut que pour le lieu où elle a été prise : si le lieu change, elle tombe. */
+    static EventDetails forgetOldLocation(EventDetails before, EventDetails now) {
+        boolean moved = !before.mainMoment().map(Moment::place).equals(now.mainMoment().map(Moment::place));
+        return moved && now.location() != null && now.location().equals(before.location()) ? now.at(null) : now;
+    }
+
     static boolean sameFormula(EventDetails a, EventDetails b) {
         return a.deliverables().equals(b.deliverables()) && a.memories().equals(b.memories());
     }

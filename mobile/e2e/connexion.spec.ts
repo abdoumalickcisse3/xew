@@ -29,7 +29,7 @@ test('une personne se connecte sans clavier, puis se déconnecte', async ({ page
 
   // Sans clé Google, comme ici, l'agent vocal dit qu'il est fermé au lieu de rester muet.
   await button(page, /^Appuie et parle/).click();
-  await expect(page.getByText('Naka nga def')).toBeVisible();
+  await expect(page.getByText('Nettali ma, lan ngay préparer')).toBeVisible();
   await button(page, 'Clavier').click();
   await expect(page.getByText("L'agent vocal n'est pas encore ouvert")).toBeVisible();
   await button(page, 'Retour').click();

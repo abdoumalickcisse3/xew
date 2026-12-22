@@ -1,0 +1,22 @@
+appId: studio.milk4code.xew
+---
+- launchApp: { stopApp: true }
+- extendedWaitUntil: { visible: 'Salaam', timeout: 60000 }
+- tapOn: 'Événements'
+- extendedWaitUntil: { visible: 'Khady & Ibrahima', timeout: 20000 }
+- tapOn: 'Khady & Ibrahima'
+- extendedWaitUntil: { visible: '.*fan la di am.*', timeout: 20000 }
+- tapOn: 'Ma position'
+- tapOn: { text: 'While using the app', optional: true }
+- extendedWaitUntil: { visible: 'Position gardée.*', timeout: 40000 }
+- takeScreenshot: 8-lieu
+- tapOn: 'C’est bon'
+- extendedWaitUntil: { visible: '.*yónnee ma ay photos.*', timeout: 20000 }
+- tapOn: 'Galerie'
+# Le sélecteur de photos du téléphone : aucune autorisation demandée.
+- extendedWaitUntil: { visible: 'Photo taken.*', timeout: 30000 }
+- takeScreenshot: 9-galerie
+- tapOn: { text: 'Photo taken.*', index: 0 }
+- tapOn: 'Add.*'
+- extendedWaitUntil: { visible: 'Photo 1', timeout: 60000 }
+- takeScreenshot: 10-photos

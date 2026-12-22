@@ -11,7 +11,8 @@ RUN mvn -B -q package -DskipTests && java -Djarmode=tools -jar target/xew-backen
 
 FROM ${DEPOT}/eclipse-temurin:25-jre-alpine
 WORKDIR /app
-RUN adduser -S -u 10001 xew
+# Le volume des photos garde ce propriétaire à sa création.
+RUN adduser -S -u 10001 xew && mkdir /photos && chown 10001 /photos
 COPY --from=build /app/out/dependencies/ ./
 COPY --from=build /app/out/spring-boot-loader/ ./
 COPY --from=build /app/out/snapshot-dependencies/ ./

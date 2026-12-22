@@ -130,17 +130,6 @@
             "minItems" : 0,
             "type" : "array"
           },
-          "photos" : {
-            "items" : {
-              "maxLength" : 500,
-              "minLength" : 0,
-              "pattern" : "https://\\S+",
-              "type" : "string"
-            },
-            "maxItems" : 40,
-            "minItems" : 0,
-            "type" : "array"
-          },
           "religion" : {
             "enum" : [ "MUSLIM", "CHRISTIAN", "OTHER" ],
             "type" : "string"
@@ -189,6 +178,13 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "photos" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "priceXof" : {
             "format" : "int32",
             "type" : "integer"
@@ -201,7 +197,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "createdAt", "details", "id", "missing", "slug", "status" ],
+        "required" : [ "createdAt", "details", "id", "missing", "photos", "slug", "status" ],
         "type" : "object"
       },
       "EventSheet" : {
@@ -227,12 +223,19 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "photos" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "priceXof" : {
             "format" : "int32",
             "type" : "integer"
           }
         },
-        "required" : [ "details", "id", "missing", "priceXof" ],
+        "required" : [ "details", "id", "missing", "photos", "priceXof" ],
         "type" : "object"
       },
       "GuestReplyRequest" : {
@@ -322,6 +325,19 @@
         },
         "type" : "object"
       },
+      "LocationRequest" : {
+        "properties" : {
+          "link" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "position" : {
+            "$ref" : "#/components/schemas/Location"
+          }
+        },
+        "type" : "object"
+      },
       "LoginRequest" : {
         "properties" : {
           "code" : {
@@ -355,6 +371,14 @@
           }
         },
         "required" : [ "expiresAt", "token", "user" ],
+        "type" : "object"
+      },
+      "MapResponse" : {
+        "properties" : {
+          "picture" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "Moment" : {
@@ -483,6 +507,7 @@
           },
           "photos" : {
             "items" : {
+              "format" : "uuid",
               "type" : "string"
             },
             "type" : "array"
@@ -834,6 +859,70 @@
         "tags" : [ "event-controller" ]
       }
     },
+    "/api/v1/events/{id}/location" : {
+      "put" : {
+        "operationId" : "locate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LocationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EventResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      }
+    },
+    "/api/v1/events/{id}/map" : {
+      "get" : {
+        "operationId" : "map",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MapResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      }
+    },
     "/api/v1/events/{id}/payment" : {
       "post" : {
         "operationId" : "link",
@@ -859,6 +948,84 @@
           }
         },
         "tags" : [ "payment-controller" ]
+      }
+    },
+    "/api/v1/events/{id}/photos" : {
+      "post" : {
+        "operationId" : "addPhoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "photo" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "photo" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EventResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      }
+    },
+    "/api/v1/events/{id}/photos/{photoId}" : {
+      "delete" : {
+        "operationId" : "removePhoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "photoId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EventResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "event-controller" ]
       }
     },
     "/api/v1/events/{id}/publish" : {
@@ -961,7 +1128,7 @@
     },
     "/api/v1/public/events/{slug}" : {
       "get" : {
-        "operationId" : "get_3",
+        "operationId" : "get_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "slug",
@@ -1016,7 +1183,7 @@
     },
     "/api/v1/public/payments/{token}" : {
       "get" : {
-        "operationId" : "get_2",
+        "operationId" : "get_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "token",
@@ -1100,6 +1267,34 @@
           }
         },
         "tags" : [ "public-payment-controller" ]
+      }
+    },
+    "/api/v1/public/photos/{id}" : {
+      "get" : {
+        "operationId" : "get_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/jpeg" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "public-photo-controller" ]
       }
     }
   },

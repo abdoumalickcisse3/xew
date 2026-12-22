@@ -28,7 +28,7 @@ class PublicEventController {
 
     @GetMapping
     PublicEventResponse get(@PathVariable String slug) {
-        return PublicEventResponse.from(events.findPublished(slug));
+        return events.publicView(slug);
     }
 
     @PostMapping("/replies")

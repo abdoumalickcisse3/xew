@@ -11,6 +11,10 @@ spring:
   jackson:
     deserialization:
       fail-on-unknown-properties: true
+  servlet.multipart:
+    max-file-size: 8MB
+    max-request-size: 9MB
+    file-size-threshold: 9MB
   threads.virtual.enabled: true
   lifecycle.timeout-per-shutdown-phase: 20s
 server:
@@ -29,6 +33,13 @@ xew:
   # Les deux secrets ci-dessous n'ont pas de valeur par défaut : l'application refuse de démarrer sans eux.
   admin-token: ${XEW_ADMIN_TOKEN:}
   secret: ${XEW_SECRET:}
+  maps:
+    # Vide : le cadre du lieu garde son dessin.
+    key: ${GEOAPIFY_API_KEY:}
+    search-url: https://api.geoapify.com
+    picture-url: https://maps.geoapify.com
+  photos:
+    folder: ${XEW_PHOTO_DIR:photos}
   login:
     # console : le code s'écrit dans le journal (développement). none : connexion fermée.
     sender: ${XEW_LOGIN_SENDER:none}

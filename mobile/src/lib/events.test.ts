@@ -3,7 +3,7 @@ import type { EventResponse } from './api';
 import { sortByDate, toCard } from './events';
 
 const event = (details: EventResponse['details'], status: EventResponse['status'] = 'PUBLISHED'): EventResponse => ({
-  id: '1', slug: 'x', status, details, missing: [], priceXof: 0, createdAt: '2026-12-01T00:00:00Z',
+  id: '1', slug: 'x', status, details, missing: [], photos: [], priceXof: 0, createdAt: '2026-12-01T00:00:00Z',
 });
 const on = (date: string) => [{ name: 'Fête', main: true, date }];
 const today = '2026-12-21';

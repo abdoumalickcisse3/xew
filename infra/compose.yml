@@ -29,7 +29,9 @@ services:
       XEW_SECRET: ${XEW_SECRET:?}
       XEW_LOGIN_SENDER: ${XEW_LOGIN_SENDER:-none}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEOAPIFY_API_KEY: ${GEOAPIFY_API_KEY:-}
       XEW_WEB_URL: ${XEW_WEB_URL:?}
+      XEW_PHOTO_DIR: /photos
       XEW_WAVE_API_KEY: ${XEW_WAVE_API_KEY:-}
       XEW_WAVE_WEBHOOK_SECRET: ${XEW_WAVE_WEBHOOK_SECRET:-}
       LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
@@ -40,6 +42,7 @@ services:
     mem_limit: 768m
     read_only: true
     tmpfs: [/tmp]
+    volumes: ['photos:/photos']
     cap_drop: [ALL]
     stop_grace_period: 30s
     healthcheck: { test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/actuator/health/readiness'], interval: 5s, start_period: 60s, retries: 6 }
@@ -49,6 +52,7 @@ services:
     image: ghcr.io/abdoumalickcisse3/xew-web:${XEW_VERSION:?}
     environment:
       XEW_API_URL: http://backend:8080
+      XEW_WEB_URL: ${XEW_WEB_URL:?}
     depends_on: { backend: { condition: service_healthy } }
     networks: [prive, sortie]
     # Ouvert seulement sur le serveur lui-même : Caddy s'y connecte et ajoute le HTTPS.
@@ -63,3 +67,4 @@ networks:
   sortie: {}
 volumes:
   donnees:
+  photos:

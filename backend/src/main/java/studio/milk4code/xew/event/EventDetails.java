@@ -6,7 +6,6 @@ import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -24,8 +23,7 @@ public record EventDetails(
         Set<@NotNull Deliverable> deliverables,
         Set<@NotNull Memory> memories,
         @Size(max = 20) List<@NotBlank @Size(max = 200) String> wishes,
-        @Valid Location location,
-        @Size(max = 40) List<@NotNull @Size(max = 500) @Pattern(regexp = "https://\\S+", message = "doit être une adresse https") String> photos) {
+        @Valid Location location) {
 
     public enum Type { WEDDING, BAPTISM, BIRTHDAY, OTHER }
 
@@ -54,7 +52,10 @@ public record EventDetails(
         deliverables = deliverables == null ? Set.of() : Set.copyOf(deliverables);
         memories = memories == null ? Set.of() : Set.copyOf(memories);
         wishes = wishes == null ? List.of() : List.copyOf(wishes);
-        photos = photos == null ? List.of() : List.copyOf(photos);
+    }
+
+    public EventDetails at(Location location) {
+        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location);
     }
 
     public Optional<Moment> mainMoment() {

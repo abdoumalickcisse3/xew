@@ -1,0 +1,68 @@
+import { join } from 'node:path';
+import { expect, test } from '@playwright/test';
+import { button, signIn, wedding } from './personne';
+
+const API = process.env.XEW_API_URL ?? 'http://localhost:8080';
+const WEB = process.env.EXPO_PUBLIC_WEB_URL ?? 'http://localhost:3000';
+const image = (name: string) => join(__dirname, 'images', `${name}.jpg`);
+
+test('après le paiement, le lieu et les photos arrivent dans l’invitation', async ({ page, context }) => {
+  const errors: string[] = [];
+  context.on('weberror', (e) => errors.push(e.error().message));
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 14.7547, longitude: -17.4731, accuracy: 900 });
+  await signIn(page);
+  const { id, token } = await wedding(page, 'accepted_xof = 60000, paid_xof = 60000');
+  const headers = { Authorization: `Bearer ${token}` };
+
+  // La carte vient de Geoapify, avec une clé que les essais n'ont pas.
+  const drawn = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="652" height="240"><rect width="652" height="240" fill="#cfe3dc"/></svg>')}`;
+  await page.route('**/api/v1/events/*/map', (r) => r.fulfill({ json: { picture: drawn } }));
+  await page.goto(`/creer?fete=${id}`);
+  await expect(page.getByLabel('Carte du lieu')).toBeVisible();
+  await expect(page.getByText('Fête bi, fan la di am ?')).toBeVisible();
+  await button(page, 'Ma position').click();
+  await expect(page.getByText('Ta position n’est pas assez précise.')).toBeVisible();
+  await context.setGeolocation({ latitude: 14.7547, longitude: -17.4731, accuracy: 12 });
+  await button(page, 'Ma position').click();
+  await expect(page.getByText('Position gardée.')).toBeVisible();
+
+  // Un lien illisible retient la personne, un bon lien remplace la position.
+  const link = page.getByLabel('Lien Google Maps ou Yango');
+  await link.fill('près du marché');
+  await button(page, 'C’est bon').click();
+  await expect(page.getByText('Je ne trouve pas le lieu dans ce lien.')).toBeVisible();
+  await link.fill('https://www.google.com/maps/place/Yoff/@14.1,-17.1,15z/data=!3d14.7601!4d-17.4702');
+  await button(page, 'C’est bon').click();
+  await expect(page.getByText('yónnee ma ay photos yu rafet')).toBeVisible();
+
+  const chooser = page.waitForEvent('filechooser');
+  await button(page, 'Galerie').click();
+  await (await chooser).setFiles(['couple', 'affiche', 'lieu'].map(image));
+  await expect(button(page, 'Photo 3')).toBeVisible();
+  await expect(page.getByLabel('Photos : fait')).toBeVisible();
+  await button(page, 'Photo 2').click();
+  await button(page, 'Enlever la photo 2').click();
+  await expect(button(page, 'Photo 3')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'rien ne dépasse de l’écran').toBe(true);
+
+  // De retour plus tard, tout est là.
+  await page.reload();
+  await expect(button(page, 'Photo 2')).toBeVisible();
+  await button(page, 'Créer mon invitation').click();
+  await expect(page).toHaveURL(/bientot/);
+
+  const published = await page.request.post(`${API}/api/v1/events/${id}/publish`, { headers });
+  expect(published.status()).toBe(200);
+  const site = await context.newPage();
+  await site.goto(`${WEB}/i/${(await published.json()).slug}`);
+  const pictures = site.locator('img[src^="/photos/"]');
+  await expect(pictures).toHaveCount(2);
+  for (const p of await pictures.all()) {
+    await p.scrollIntoViewIfNeeded();
+    await expect.poll(() => p.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  }
+  await expect(site.locator('meta[property="og:image"]')).toHaveAttribute('content', /^http.+\/photos\/[0-9a-f-]+$/);
+  await expect(site.locator('a[href*="daddr=14.7601,-17.4702"]').first()).toBeAttached();
+  expect(errors).toEqual([]);
+});

@@ -51,7 +51,7 @@ docker compose exec postgres createdb -U xew xew_test   # une seule fois
 
 Le test de connexion lit le code dans le journal du backend : `XEW_LOGS` est la commande qui l'affiche.
 
-À chaque changement de `mobile/`, GitHub fabrique la vraie application Android, l'ouvre dans un téléphone simulé et va jusqu'au micro (`mobile/e2e/android/`). Les captures sont jointes au résultat.
+À chaque changement de `mobile/`, GitHub fabrique la vraie application Android, l'ouvre dans un téléphone simulé, va jusqu'au micro, puis donne une position et envoie une photo (`mobile/e2e/android/`). Les captures sont jointes au résultat.
 
 Quand l'API change :
 
@@ -90,6 +90,16 @@ Le client accepte un prix avec l'agent, puis paie sur le site, dans le vrai navi
 Wave demande `XEW_WAVE_API_KEY` et `XEW_WAVE_WEBHOOK_SECRET`. Orange Money n'est pas encore branché : sa documentation technique s'ouvre avec un compte marchand. Un opérateur se branche avec une classe `PaymentProvider`.
 
 `XEW_PAYMENT_SIMULATOR=true` remplace les deux par un faux opérateur. Le serveur refuse de démarrer avec lui sur un site en https.
+
+## Lieu et photos
+
+Après le paiement, le client donne la position du lieu (son téléphone, ou un lien Google Maps ou Yango), puis ses photos.
+
+- Le serveur ne suit un lien court que chez Google. Si le lieu change ensuite, l'ancienne position tombe.
+- `GEOAPIFY_API_KEY` montre la vraie carte (OpenStreetMap) dans l'application. La clé reste sur le serveur, qui demande l'image à Geoapify. Les mentions écrites sur l'image sont obligatoires : ne pas les couper. Sans elle, le cadre garde un plan dessiné.
+- L'application réduit chaque photo avant de l'envoyer. Le serveur la redessine : ce qui est caché dedans, comme l'endroit où elle a été prise, disparaît.
+- Les fichiers sont dans `XEW_PHOTO_DIR`, sur le disque du serveur. Une photo s'ouvre avec son adresse, impossible à deviner, comme l'invitation.
+- `backup.sh` les copie hors du serveur seulement si `XEW_BACKUP_REMOTE` est rempli. Une photo enlevée par le client reste dans cette copie.
 
 ## Sécurité
 

@@ -95,7 +95,6 @@ class EventFlowTest {
         assertThat(admin(POST, EVENTS, DETAILS.replaceAll("\"date\":\"[^\"]+\"", "\"date\":\"2020-01-01\""))).hasStatus(422);
         assertThat(admin(POST, EVENTS, DETAILS.replace("MUSLIM", "UNKNOWN"))).hasStatus(400);
         assertThat(admin(POST, EVENTS, DETAILS.replace("\"customerRole\"", "\"unknown\""))).hasStatus(400);
-        assertThat(admin(POST, EVENTS, DETAILS.replace("\"wishes\"", "\"photos\":[\"javascript:alert(1)\"],\"wishes\""))).hasStatus(400);
         assertThat(admin(GET, EVENTS + "/pas-un-id", "")).hasStatus(400);
         assertThat(admin(GET, "/api/v1/inconnu", "")).hasStatus(404);
     }

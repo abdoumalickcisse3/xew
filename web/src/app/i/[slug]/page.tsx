@@ -15,7 +15,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = e.names.map((n) => n.split(' ')[0]).join(' & ');
   const description = `Vous êtes invités${date ? ` · ${longDate(date)}` : ''}`;
   // Une invitation se partage par son lien : elle ne doit pas sortir dans Google.
-  return { title, description, robots: { index: false, follow: false }, openGraph: { title, description, images: e.photos.slice(0, 1) } };
+  return {
+    // WhatsApp et les autres demandent une adresse complète pour montrer la photo du lien.
+    metadataBase: new URL(process.env.XEW_WEB_URL ?? 'http://localhost:3000'),
+    title, description, robots: { index: false, follow: false }, openGraph: { title, description, images: e.photos.slice(0, 1) },
+  };
 }
 
 export default async function PageInvitation({ params }: Props) {

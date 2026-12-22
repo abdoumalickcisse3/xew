@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, KeyboardAvoidingView, Platform, ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AfterPayment } from '@/components/AfterPayment';
 import { Bubble, Greeting } from '@/components/Bubble';
 import { Dock } from '@/components/Dock';
 import { ErrorText } from '@/components/ErrorText';
@@ -13,7 +14,7 @@ import { Payment } from '@/components/Payment';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Heading, Txt } from '@/components/Txt';
 import { stopVoice } from '@/components/voice';
-import { type ConversationState, executeTool, getEvents, messageOf, reconnectConversation, startConversation } from '@/lib/api';
+import { type ConversationState, type EventResponse, executeTool, getEvents, messageOf, reconnectConversation, startConversation } from '@/lib/api';
 import { EVENT_TYPES } from '@/lib/event-types';
 import { LiveVoice, type Phase, type Utterance } from '@/lib/live-voice';
 import { useSession } from '@/lib/session';
@@ -24,7 +25,8 @@ import { colors } from '@/theme';
 const YES: Record<Fact, string> = { date: 'La personne a touché Oui : la date est juste.', place: 'La personne a touché Oui : le lieu est juste.', price: 'La personne a touché Oui : elle accepte le prix.' };
 const CHANGE: Record<Fact, string> = { date: 'La personne veut changer la date.', place: 'La personne veut changer le lieu.', price: 'La personne veut changer de formule.' };
 
-function opening(resumed: boolean, picked?: string) {
+function opening(resumed: boolean, picked?: string, paid?: boolean) {
+  if (paid) return '(Le paiement est bien arrivé et la personne est revenue sur cet écran. Réjouis-toi avec elle, puis suis a_demander.)';
   if (resumed) return '(La personne revient. Reprends là où vous en étiez.)';
   if (!picked) return "(La personne vient d'ouvrir l'application. Accueille-la.)";
   if (picked === 'Sur mesure') return "(La personne vient d'ouvrir l'application et a touché « Sur mesure » : sa fête ne ressemble pas aux autres. Accueille-la.)";
@@ -53,19 +55,20 @@ export default function TalkScreen() {
   // Quitter l'écran raccroche toujours.
   useEffect(() => () => voice.current?.stop(), []);
   // Une fête déjà commencée montre tout de suite ce qu'on en sait. Le serveur, lui, la relit de toute façon.
+  const keep = useCallback((e: EventResponse) => setSaved({ id: e.id, details: e.details, missing: e.missing, priceXof: e.priceXof ?? 0, acceptedXof: e.acceptedXof, paidXof: e.paidXof, photos: e.photos }), []);
   const refresh = useCallback(() => {
     const id = known.current?.event?.id ?? fete;
     if (!id) return;
     getEvents().then((all) => {
       const e = all.find((x) => x.id === id);
-      if (e) setSaved({ id: e.id, details: e.details, missing: e.missing, priceXof: e.priceXof ?? 0, acceptedXof: e.acceptedXof, paidXof: e.paidXof });
+      if (e) keep(e);
     }, (e: unknown) => setError(messageOf(e)));
-  }, [fete]);
-  useEffect(refresh, [refresh]);
+  }, [fete, keep]);
 
   const sheet = state?.event ?? saved;
   const main = mainOf(sheet);
   const live = phase !== 'idle';
+  useEffect(() => { if (!live) refresh(); }, [live, refresh]);
   // Le paiement se fait hors de l'application : ce que le serveur vient de dire passe avant la conversation.
   const money = saved?.id === sheet?.id && saved?.paidXof ? saved : sheet;
 
@@ -106,12 +109,19 @@ export default function TalkScreen() {
         known.current = c.state;
         setState(c.state);
         return c;
-      }, opening(Boolean(resumed || fete), picked), microphone);
+      }, opening(Boolean(resumed || fete), picked, Boolean(money?.paidXof)), microphone);
     } catch (e) {
       mine.stop();
       setError(e instanceof MicrophoneRefused ? 'Autorise le micro pour parler avec Xew, ou appuie sur le clavier.' : messageOf(e));
     }
   };
+
+  // L'argent vient d'arriver : l'agent reprend la parole lui-même, comme quelqu'un qui attendait au bout du fil.
+  const waiting = useRef(false);
+  useEffect(() => {
+    if (money?.paidXof && waiting.current) void begin();
+    waiting.current = Boolean(money?.acceptedXof && !money.paidXof);
+  });
 
   const answer = (text: string) => {
     setFact(undefined);
@@ -125,7 +135,7 @@ export default function TalkScreen() {
   const agent = utterances.findLast((u) => u.who === 'agent');
   const person = utterances.findLast((u) => u.who === 'person');
   const shown = [person, agent].filter((u) => u !== undefined).sort((a, b) => a.id - b.id);
-  const steps = [['Type', sheet?.details.type], ['Date', main?.date], ['Lieu', main?.place], ['Style', false], ['Photos', sheet?.details.photos?.length]] as const;
+  const steps = [['Type', sheet?.details.type], ['Date', main?.date], ['Lieu', main?.place], ['Style', false], ['Photos', money?.photos.length]] as const;
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
@@ -157,11 +167,12 @@ export default function TalkScreen() {
         )}
         {fact && sheet && <FactCard fact={fact} sheet={sheet} price={state?.quotedPriceXof ?? 0} />}
         {fact && live && <Answers onYes={() => answer(YES[fact])} onChange={() => answer(CHANGE[fact])} />}
-        {!live && money && (money.acceptedXof || money.paidXof) ? <Payment sheet={money} onReturn={refresh} /> : null}
-        {!live && (state?.ended || money?.paidXof) ? <PrimaryButton icon="cal" onPress={() => router.dismissTo('/evenements')} style={{ backgroundColor: colors.petrole }}>Voir mes événements</PrimaryButton> : null}
+        {!live && money?.acceptedXof && !money.paidXof ? <Payment sheet={money} onReturn={refresh} /> : null}
+        {money?.paidXof ? <AfterPayment sheet={money} language={language} onChange={keep} talking={live || utterances.length > 0} tell={(what) => live && voice.current?.say(`(${what})`)} /> : null}
+        {!live && state?.ended && !money?.paidXof ? <PrimaryButton icon="cal" onPress={() => router.dismissTo('/evenements')} style={{ backgroundColor: colors.petrole }}>Voir mes événements</PrimaryButton> : null}
       </ScrollView>
 
-      {!live && !utterances.length && (
+      {!live && !utterances.length && !money?.paidXof && (
         <View style={styles.trial}><Txt size={13} line={18}>Pendant les essais, utilise de faux noms : Google peut réutiliser ce qui est dit.</Txt></View>
       )}
       {error ? <View style={{ paddingHorizontal: 20 }}><ErrorText>{error}</ErrorText></View> : null}
