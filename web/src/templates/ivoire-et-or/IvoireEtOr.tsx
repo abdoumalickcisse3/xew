@@ -5,19 +5,12 @@ import { CopyAddress } from './CopyAddress';
 import { Countdown } from './Countdown';
 import { Gallery } from './Gallery';
 import { GuestReplyForm } from './GuestReplyForm';
+import { VERSES } from './verses';
 import './fonts.css';
 import './style.css';
 import './themes.css';
 
 const IMG = '/templates/ivoire-et-or';
-const VERSES = {
-  MUSLIM: {
-    arabic: 'وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً',
-    text: 'Et parmi Ses signes, Il a créé pour vous, de vous-mêmes, des épouses pour que vous viviez en tranquillité avec elles, et Il a mis entre vous affection et miséricorde.',
-    source: 'Sourate Ar-Rûm · 30:21',
-  },
-  CHRISTIAN: { arabic: null, text: 'Ainsi ils ne sont plus deux, mais ils sont une seule chair. Que l’homme donc ne sépare pas ce que Dieu a joint.', source: 'Matthieu 19:6' },
-};
 const BLESSINGS = {
   MUSLIM: 'Avec la bénédiction d’Allah et la volonté de nos familles, nos deux chemins ont choisi de n’en former qu’un.',
   CHRISTIAN: 'Avec la grâce de Dieu et l’amour de nos familles, nos deux chemins ont choisi de n’en former qu’un.',

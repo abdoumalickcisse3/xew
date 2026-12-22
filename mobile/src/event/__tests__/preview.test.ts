@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 
 vi.mock('@/config/urls', () => ({ WEB_URL: 'https://xew.test' }));
-const { comingSoon, posterUrl } = await import('../preview');
+const { comingSoon, fileUrl, imageUrl } = await import('../preview');
 
 test('dit simplement ce qui n’est pas encore prêt', () => {
   expect(comingSoon([])).toBeUndefined();
@@ -10,5 +10,8 @@ test('dit simplement ce qui n’est pas encore prêt', () => {
 });
 
 test('une affiche a l’adresse de son aperçu', () => {
-  expect(posterUrl('abc.def', 'PRINT', '7')).toBe('https://xew.test/apercu/abc.def/imprimee.png?v=7');
+  expect(fileUrl('abc.def', 'PRINT', '7')).toBe('https://xew.test/apercu/abc.def/imprimee.png?v=7');
+  expect(imageUrl('abc.def', 'PRINT', '7')).toBe('https://xew.test/apercu/abc.def/imprimee.png?v=7');
+  expect(fileUrl('abc.def', 'VIDEO', '7')).toBe('https://xew.test/apercu/abc.def/annonce.mp4?v=7');
+  expect(imageUrl('abc.def', 'VIDEO', '7')).toBe('https://xew.test/apercu/abc.def/annonce.jpg?v=7');
 });

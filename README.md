@@ -13,7 +13,7 @@ Même organisation qu'avicare-platform. Pour changer quelque chose : [CONTRIBUTI
 
 ## Lancer sur son ordinateur
 
-Il faut Java 25, Maven, Node.js 22 et Docker.
+Il faut Java 25, Maven, Node.js 22, Docker, et ffmpeg pour les vidéos d'annonce (`XEW_FFMPEG` peut donner son chemin).
 
 ```bash
 export XEW_ADMIN_TOKEN=un-long-jeton-choisi-par-toi   # 24 caractères au moins

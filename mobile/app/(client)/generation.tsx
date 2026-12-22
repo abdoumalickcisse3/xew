@@ -10,10 +10,10 @@ import { Logo } from '@/components/ui/Logo';
 import { Press } from '@/components/ui/Press';
 import { Txt } from '@/components/ui/Txt';
 import { getPreview, messageOf } from '@/api';
-import { type Piece, posterUrl } from '@/event/preview';
+import { imageUrl, isFile, type Piece } from '@/event/preview';
 import { colors } from '@/theme';
 
-const ROWS: Partial<Record<Piece | 'LINK', string>> = { SITE: 'Site de l’invitation', STORY: 'Affiche story', PRINT: 'Affiche à imprimer', LINK: 'Lien WhatsApp' };
+const ROWS: Partial<Record<Piece | 'LINK', string>> = { SITE: 'Site de l’invitation', STORY: 'Affiche story', PRINT: 'Affiche à imprimer', VIDEO: 'Vidéo d’annonce', LINK: 'Lien WhatsApp' };
 type Row = keyof typeof ROWS;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -40,9 +40,9 @@ export default function GenerationScreen() {
         for (const [i, row] of all.entries()) {
           // Le temps de lire la ligne, même quand le serveur va très vite.
           const read = pause(450);
-          // Charger l'affiche ici, c'est la voir s'ouvrir d'un coup à l'écran suivant.
-          // `false` sur téléphone, une erreur dans un navigateur, quand l'affiche ne vient pas.
-          if ((row === 'STORY' || row === 'PRINT') && (await Image.prefetch(posterUrl(token, row, version))) === false) throw new Error('Affiche introuvable');
+          // Charger l'image ici, c'est la voir s'ouvrir d'un coup à l'écran suivant.
+          // `false` sur téléphone, une erreur dans un navigateur, quand l'image ne vient pas.
+          if (isFile(row) && (await Image.prefetch(imageUrl(token, row, version))) === false) throw new Error('Image introuvable');
           await read;
           if (!current) return;
           setDone(i + 1);

@@ -34,14 +34,16 @@ public class PreviewService {
         if (!event.missing().isEmpty()) throw BusinessException.invalid("Il manque encore des informations sur la fête. Dis-les à Xew, puis reviens ici");
         var d = event.details();
         boolean site = d.deliverables().contains(SITE);
+        // Seul le mariage a un modèle de site et de vidéo pour l'instant.
+        boolean modelled = d.type() == EventDetails.Type.WEDDING;
         var ready = new ArrayList<Piece>();
         var later = new ArrayList<Piece>();
-        if (site) (d.type() == EventDetails.Type.WEDDING ? ready : later).add(Piece.SITE);
+        if (site) (modelled ? ready : later).add(Piece.SITE);
         if (site || d.deliverables().contains(POSTER)) {
             ready.add(Piece.STORY);
             ready.add(Piece.PRINT);
         }
-        if (site || d.deliverables().contains(VIDEO)) later.add(Piece.VIDEO);
+        if (site || d.deliverables().contains(VIDEO)) (modelled ? ready : later).add(Piece.VIDEO);
         if (site || d.deliverables().contains(GUEST_PDF)) later.add(Piece.GUEST_PDF);
         return new PreviewResponse(eventId + "." + signature(eventId.toString()), ready, later);
     }

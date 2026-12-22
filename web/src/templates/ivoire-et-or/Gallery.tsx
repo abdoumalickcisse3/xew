@@ -9,7 +9,7 @@ export function Gallery({ photos, title }: { photos: string[]; title: string }) 
   const current = useRef(0);
   const [shown, setShown] = useState(0);
   const [touched, setTouched] = useState(false);
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState<number>();
 
   const go = useCallback((to: number) => {
     const box = strip.current!;
@@ -70,7 +70,7 @@ export function Gallery({ photos, title }: { photos: string[]; title: string }) 
       )}
       <dialog className="lb" ref={dialog} aria-label="Photo en grand" onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
         <button type="button" aria-label="Fermer" onClick={() => dialog.current?.close()}>×</button>
-        <img src={photos[open]} alt={`${title}, photo ${open + 1}`} loading="lazy" />
+        {open !== undefined && <img src={photos[open]} alt={`${title}, photo ${open + 1}`} />}
       </dialog>
     </>
   );

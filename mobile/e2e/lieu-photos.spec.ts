@@ -61,14 +61,19 @@ test('après le paiement, le lieu et les photos arrivent dans l’invitation', a
   await button(page, 'Créer mon invitation').click();
   await expect(page.getByText('Xew mi ngi lay defar...')).toBeVisible();
   await expect(page.getByLabel('Affiche à imprimer : prêt')).toBeVisible();
+  // La vidéo est vraiment montée à ce moment-là.
+  await expect(page.getByLabel('Vidéo d’annonce : prêt')).toBeVisible({ timeout: 120_000 });
 
   // L'aperçu montre le vrai résultat, avant la mise en ligne.
   await expect(page.getByRole('heading', { name: 'Ton invitation' })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText('La vidéo d’annonce et le PDF des invités arrivent bientôt.')).toBeVisible();
-  for (const [tab, width] of [['Story', 1080], ['Imprimée', 1748]] as const) {
+  await expect(page.getByText('Le PDF des invités arrive bientôt.')).toBeVisible();
+  for (const [tab, width] of [['Story', 1080], ['Imprimée', 1748], ['Vidéo', 720]] as const) {
     await page.getByRole('tab', { name: tab }).click();
     await expect.poll(() => page.locator('img[src*="/apercu/"]').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(width);
   }
+  const video = (await page.locator('img[src*="/annonce.jpg"]').getAttribute('src'))!.replace('.jpg', '.mp4');
+  const part = await page.request.get(video, { headers: { Range: 'bytes=0-99' } });
+  expect([part.status(), part.headers()['content-type'], (await part.body()).length]).toEqual([206, 'video/mp4', 100]);
   await page.getByRole('tab', { name: 'Site' }).click();
   const opened = context.waitForEvent('page');
   await button(page, 'Voir le site en entier').click();
@@ -82,7 +87,7 @@ test('après le paiement, le lieu et les photos arrivent dans l’invitation', a
   const site = await context.newPage();
   await site.goto(`${WEB}/i/${events.find((e) => e.id === id)!.slug}`);
   const pictures = site.locator('img[src^="/photos/"]');
-  await expect(pictures).toHaveCount(2);
+  await expect(pictures).toHaveCount(3);
   for (const p of await pictures.all()) {
     // La couverture bouge sans arrêt : attendre qu'elle se pose ne finirait jamais.
     await p.evaluate((i) => i.scrollIntoView());
