@@ -16,7 +16,12 @@ test('une carte résume la fête comme sur la maquette', () => {
 });
 
 test('une fiche vide reste lisible', () => {
-  expect(toCard(event({}, 'DRAFT'), today)).toMatchObject({ title: 'Fête à compléter', summary: 'Fête · date à préciser', countdown: null, published: false });
+  expect(toCard(event({}, 'DRAFT'), today)).toMatchObject({ title: 'Fête à compléter', summary: 'Fête · date à préciser', countdown: null, published: false, toPay: false, paid: false });
+});
+
+test('une carte dit ce qu’il reste à faire', () => {
+  expect(toCard({ ...event({}, 'DRAFT'), acceptedXof: 60000 }, today)).toMatchObject({ toPay: true, paid: false });
+  expect(toCard({ ...event({}, 'DRAFT'), acceptedXof: 60000, paidXof: 60000 }, today)).toMatchObject({ toPay: false, paid: true });
 });
 
 test('le jour même n’est pas passé, le lendemain si', () => {

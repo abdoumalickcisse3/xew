@@ -21,6 +21,15 @@ public class Secrets {
     }
 
     public String fingerprint(String value) {
+        return hmac(key, value);
+    }
+
+    /** Signature HMAC-SHA256 avec un secret partagé avec un autre service. */
+    public static String hmac(String secret, String value) {
+        return hmac(new SecretKeySpec(secret.getBytes(UTF_8), "HmacSHA256"), value);
+    }
+
+    private static String hmac(SecretKeySpec key, String value) {
         try {
             var mac = Mac.getInstance("HmacSHA256");
             mac.init(key);

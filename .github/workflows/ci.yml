@@ -84,8 +84,9 @@ jobs:
       - name: Parcours d'un invité dans un vrai navigateur
         working-directory: web
         run: npm ci && npx playwright install --with-deps chromium && npm run e2e -- --trace off
-      - name: Connexion d'un client dans l'application
+      - name: Connexion et paiement d'un client dans l'application
         working-directory: mobile
+        env: { EXPO_PUBLIC_WEB_URL: 'http://localhost:3100' }
         run: npm ci && npm run export && npm run e2e -- --trace off
       - name: Sauvegarder puis restaurer
         run: infra/scripts/backup.sh && infra/scripts/check-backup.sh

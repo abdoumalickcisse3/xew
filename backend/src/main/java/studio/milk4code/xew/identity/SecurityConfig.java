@@ -31,6 +31,8 @@ class SecurityConfig {
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/api/v1/public/**", "/actuator/health/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/codes", "/api/v1/auth/sessions").permitAll()
+                        // Fermé par la signature de l'opérateur, vérifiée dans le contrôleur.
+                        .requestMatchers(HttpMethod.POST, "/api/v1/webhooks/**").permitAll()
                         // Vide en production : springdoc y est éteint.
                         .requestMatchers("/v3/api-docs").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")

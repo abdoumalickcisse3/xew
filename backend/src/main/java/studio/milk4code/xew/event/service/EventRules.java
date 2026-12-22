@@ -39,6 +39,10 @@ final class EventRules {
         return errors;
     }
 
+    static boolean sameFormula(EventDetails a, EventDetails b) {
+        return a.deliverables().equals(b.deliverables()) && a.memories().equals(b.memories());
+    }
+
     /** Prix en FCFA validés par Milky le 21/12/2026. Le site comprend la vidéo, l'affiche et le PDF. */
     static int priceXof(EventDetails d) {
         if (d.deliverables().contains(SITE)) return d.memories().isEmpty() ? 60_000 : 75_000;

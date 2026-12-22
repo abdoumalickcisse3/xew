@@ -1,6 +1,16 @@
 {
   "components" : {
     "schemas" : {
+      "AttemptRequest" : {
+        "properties" : {
+          "method" : {
+            "enum" : [ "WAVE", "ORANGE_MONEY" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "method" ],
+        "type" : "object"
+      },
       "CodeRequest" : {
         "properties" : {
           "language" : {
@@ -154,6 +164,10 @@
       },
       "EventResponse" : {
         "properties" : {
+          "acceptedXof" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "createdAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -170,6 +184,10 @@
               "type" : "string"
             },
             "type" : "array"
+          },
+          "paidXof" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "priceXof" : {
             "format" : "int32",
@@ -188,6 +206,10 @@
       },
       "EventSheet" : {
         "properties" : {
+          "acceptedXof" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "details" : {
             "$ref" : "#/components/schemas/EventDetails"
           },
@@ -200,6 +222,10 @@
               "type" : "string"
             },
             "type" : "array"
+          },
+          "paidXof" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "priceXof" : {
             "format" : "int32",
@@ -361,6 +387,66 @@
           }
         },
         "required" : [ "name" ],
+        "type" : "object"
+      },
+      "OpenAttempt" : {
+        "properties" : {
+          "launchUrl" : {
+            "type" : "string"
+          },
+          "method" : {
+            "enum" : [ "WAVE", "ORANGE_MONEY" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "launchUrl", "method" ],
+        "type" : "object"
+      },
+      "PaymentLinkResponse" : {
+        "properties" : {
+          "token" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "token" ],
+        "type" : "object"
+      },
+      "PaymentPageResponse" : {
+        "properties" : {
+          "amountXof" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "attempt" : {
+            "$ref" : "#/components/schemas/OpenAttempt"
+          },
+          "deliverables" : {
+            "items" : {
+              "enum" : [ "VIDEO", "POSTER", "GUEST_PDF", "SITE" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "memories" : {
+            "type" : "boolean"
+          },
+          "methods" : {
+            "items" : {
+              "enum" : [ "WAVE", "ORANGE_MONEY" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "simulated" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "enum" : [ "TO_PAY", "PAID", "NOT_AGREED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "deliverables", "memories", "methods", "simulated", "status" ],
         "type" : "object"
       },
       "ProfileRequest" : {
@@ -549,7 +635,7 @@
     },
     "/api/v1/conversations" : {
       "post" : {
-        "operationId" : "start",
+        "operationId" : "start_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -748,6 +834,33 @@
         "tags" : [ "event-controller" ]
       }
     },
+    "/api/v1/events/{id}/payment" : {
+      "post" : {
+        "operationId" : "link",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentLinkResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "payment-controller" ]
+      }
+    },
     "/api/v1/events/{id}/publish" : {
       "post" : {
         "operationId" : "publish",
@@ -848,7 +961,7 @@
     },
     "/api/v1/public/events/{slug}" : {
       "get" : {
-        "operationId" : "get_2",
+        "operationId" : "get_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "slug",
@@ -899,6 +1012,94 @@
           }
         },
         "tags" : [ "public-event-controller" ]
+      }
+    },
+    "/api/v1/public/payments/{token}" : {
+      "get" : {
+        "operationId" : "get_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "public-payment-controller" ]
+      }
+    },
+    "/api/v1/public/payments/{token}/attempts" : {
+      "post" : {
+        "operationId" : "start",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AttemptRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "public-payment-controller" ]
+      }
+    },
+    "/api/v1/public/payments/{token}/check" : {
+      "post" : {
+        "operationId" : "check",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "public-payment-controller" ]
       }
     }
   },

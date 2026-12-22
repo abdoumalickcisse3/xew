@@ -61,7 +61,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["start"];
+        post: operations["start_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -132,6 +132,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/{id}/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/{id}/publish": {
         parameters: {
             query?: never;
@@ -187,7 +203,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_2"];
+        get: operations["get_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -212,10 +228,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/payments/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/payments/{token}/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/payments/{token}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AttemptRequest: {
+            /** @enum {string} */
+            method: "WAVE" | "ORANGE_MONEY";
+        };
         CodeRequest: {
             /** @enum {string} */
             language: "WO" | "FR";
@@ -259,6 +327,8 @@ export interface components {
             wishes?: string[];
         };
         EventResponse: {
+            /** Format: int32 */
+            acceptedXof?: number;
             /** Format: date-time */
             createdAt: string;
             details: components["schemas"]["EventDetails"];
@@ -266,16 +336,22 @@ export interface components {
             id: string;
             missing: string[];
             /** Format: int32 */
+            paidXof?: number;
+            /** Format: int32 */
             priceXof?: number;
             slug: string;
             /** @enum {string} */
             status: "DRAFT" | "PUBLISHED";
         };
         EventSheet: {
+            /** Format: int32 */
+            acceptedXof?: number;
             details: components["schemas"]["EventDetails"];
             /** Format: uuid */
             id: string;
             missing: string[];
+            /** Format: int32 */
+            paidXof?: number;
             /** Format: int32 */
             priceXof: number;
         };
@@ -331,6 +407,25 @@ export interface components {
             place?: string;
             /** Format: time-local */
             time?: string;
+        };
+        OpenAttempt: {
+            launchUrl: string;
+            /** @enum {string} */
+            method: "WAVE" | "ORANGE_MONEY";
+        };
+        PaymentLinkResponse: {
+            token: string;
+        };
+        PaymentPageResponse: {
+            /** Format: int32 */
+            amountXof?: number;
+            attempt?: components["schemas"]["OpenAttempt"];
+            deliverables: ("VIDEO" | "POSTER" | "GUEST_PDF" | "SITE")[];
+            memories: boolean;
+            methods: ("WAVE" | "ORANGE_MONEY")[];
+            simulated: boolean;
+            /** @enum {string} */
+            status: "TO_PAY" | "PAID" | "NOT_AGREED";
         };
         ProfileRequest: {
             displayName?: string;
@@ -445,7 +540,7 @@ export interface operations {
             };
         };
     };
-    start: {
+    start_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -609,6 +704,28 @@ export interface operations {
             };
         };
     };
+    link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PaymentLinkResponse"];
+                };
+            };
+        };
+    };
     publish: {
         parameters: {
             query?: never;
@@ -697,7 +814,7 @@ export interface operations {
             };
         };
     };
-    get_2: {
+    get_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -740,6 +857,76 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    get_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PaymentPageResponse"];
+                };
+            };
+        };
+    };
+    start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttemptRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PaymentPageResponse"];
+                };
+            };
+        };
+    };
+    check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PaymentPageResponse"];
+                };
             };
         };
     };

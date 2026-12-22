@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import studio.milk4code.xew.audit.AuditLog;
@@ -55,7 +56,11 @@ public class EventService {
         checkDetails(details);
         // Un site en ligne ne doit jamais devenir incomplet.
         if (event.isPublished()) checkPublishable(details);
-        event.update(details);
+        int price = EventRules.priceXof(details);
+        if (event.getPaidXof() != null && price > event.getPaidXof() && !EventRules.sameFormula(details, event.getDetails())) {
+            throw BusinessException.invalid("La formule est déjà payée. Pour ajouter quelque chose, écris à l'équipe Xew");
+        }
+        event.update(details, price);
         return response(event);
     }
 
@@ -63,9 +68,25 @@ public class EventService {
         var event = find(user, id);
         checkDetails(event.getDetails());
         checkPublishable(event.getDetails());
+        // L'équipe Xew peut offrir une fête, un client ne publie que ce qu'il a payé.
+        if (!user.isAdmin() && (event.getPaidXof() == null || event.getPaidXof() < EventRules.priceXof(event.getDetails()))) {
+            throw new BusinessException(HttpStatus.PAYMENT_REQUIRED, "Il faut d'abord payer la formule");
+        }
         event.publish();
         audit.record(user.auditName(), "EVENT_PUBLISHED", id);
         return response(event);
+    }
+
+    public EventResponse acceptPrice(CurrentUser user, UUID id, int priceXof) {
+        var event = find(user, id);
+        if (priceXof <= 0 || EventRules.priceXof(event.getDetails()) != priceXof) throw new BusinessException(HttpStatus.CONFLICT, "Le tarif a changé");
+        event.acceptPrice(priceXof);
+        audit.record(user.auditName(), "PRICE_ACCEPTED", id);
+        return response(event);
+    }
+
+    public void markPaid(UUID id, int amountXof) {
+        find(CurrentUser.XEW_TEAM, id).markPaid(amountXof);
     }
 
     @Transactional(readOnly = true)
@@ -97,7 +118,7 @@ public class EventService {
     }
 
     private static EventResponse response(Event e) {
-        return new EventResponse(e.getId(), e.getSlug(), e.getStatus(), e.getDetails(), EventRules.missing(e.getDetails()), EventRules.priceXof(e.getDetails()), e.getCreatedAt());
+        return new EventResponse(e.getId(), e.getSlug(), e.getStatus(), e.getDetails(), EventRules.missing(e.getDetails()), EventRules.priceXof(e.getDetails()), e.getAcceptedXof(), e.getPaidXof(), e.getCreatedAt());
     }
 
     /** Adresse lisible, avec une fin au hasard pour qu'on ne devine pas celle des autres fêtes. */

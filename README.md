@@ -4,7 +4,7 @@ Raconte ta fête à la voix, Xew crée l'invitation : site, affiche, PDF et vid�
 
 - `backend/` : Spring Boot 4.2, Java 25, PostgreSQL. Garde les fiches des fêtes, calcule ce qui manque et le tarif, reçoit les réponses des invités.
 - `mobile/` : l'application des clients, en React Native (Expo).
-- `web/` : Next.js 16. L'invitation d'une fête (`src/app/i`), affichée à partir de sa fiche. Le site vitrine, la page de paiement et le back-office y viendront.
+- `web/` : Next.js 16. L'invitation d'une fête (`src/app/i`), affichée à partir de sa fiche, et la page de paiement (`src/app/payer`). Le site vitrine et le back-office y viendront.
 - `shared/openapi.json` : le contrat entre tous, écrit par le backend. Les types du site et de l'application en sortent.
 - `infra/` : tout ce qui tourne sur le serveur.
 
@@ -29,6 +29,7 @@ docker compose up -d
 export XEW_ADMIN_TOKEN=un-long-jeton-choisi-par-toi   # 24 caractères au moins
 export XEW_SECRET=une-longue-phrase-choisie-par-toi   # 32 caractères au moins
 export XEW_LOGIN_SENDER=console                       # le code de connexion s'écrit dans le journal
+export XEW_PAYMENT_SIMULATOR=true                      # un faux Wave et un faux Orange Money, sans argent
 (cd backend && mvn spring-boot:run)                    # premier terminal
 (cd web && npm install && npm run dev)                 # deuxième terminal
 (cd mobile && npm install && npm run android)          # troisième terminal, ou npm run ios sur un Mac
@@ -75,6 +76,20 @@ La personne parle directement avec Gemini Live depuis son téléphone. Le serveu
 - une conversation coupée reprend à partir de la fiche.
 
 Il faut `GEMINI_API_KEY`. Sans elle, l'agent est fermé et le dit. Les paroles ne sont pas enregistrées par Xew. Avec la formule gratuite de Google, elles peuvent être réutilisées par Google : ne pas l'ouvrir à de vrais clients.
+
+## Paiement
+
+Le client accepte un prix avec l'agent, puis paie sur le site, dans le vrai navigateur du téléphone (Wave ne s'ouvre pas dans une application). Le lien `/payer/…` suffit : un proche peut payer à sa place.
+
+- Le montant est celui que le serveur a calculé et que le client a accepté. Si la formule change de prix, l'accord tombe.
+- Seul l'opérateur dit qu'une fête est payée : le serveur va le lui demander, après son message, quand la personne touche « J'ai payé », et chaque minute pour les paiements restés ouverts.
+- Une fête a un seul paiement ouvert à la fois. Changer d'opérateur ferme le premier.
+- De l'argent reçu en double ou d'un autre montant passe en `REVIEW` dans `payment_attempts`, avec une ligne dans `audit_log`.
+- Un client ne peut publier que ce qu'il a payé.
+
+Wave demande `XEW_WAVE_API_KEY` et `XEW_WAVE_WEBHOOK_SECRET`. Orange Money n'est pas encore branché : sa documentation technique s'ouvre avec un compte marchand. Un opérateur se branche avec une classe `PaymentProvider`.
+
+`XEW_PAYMENT_SIMULATOR=true` remplace les deux par un faux opérateur. Le serveur refuse de démarrer avec lui sur un site en https.
 
 ## Sécurité
 

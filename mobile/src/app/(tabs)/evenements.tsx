@@ -38,7 +38,7 @@ export default function EventsScreen() {
             <Txt size={12} color={colors.gris} style={{ marginTop: 3 }}>{e.summary}</Txt>
             <View style={styles.status}>
               <CountdownPill event={e} />
-              <Txt size={12} weight={500} color={e.published ? colors.vert : colors.abricot} style={{ marginLeft: 'auto' }}>{e.published ? 'En ligne' : 'Continuer'}</Txt>
+              <Txt size={12} weight={500} color={e.published || e.paid ? colors.vert : colors.abricot} style={{ marginLeft: 'auto' }}>{e.published ? 'En ligne' : e.paid ? 'Payé' : e.toPay ? 'À payer' : 'Continuer'}</Txt>
             </View>
           </View>
         </EventLink>

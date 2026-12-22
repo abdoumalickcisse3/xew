@@ -24,7 +24,21 @@ public class EventSheets {
         return sheet(idOrNull == null ? events.create(user, details) : events.update(user, idOrNull, details));
     }
 
+    /** Le client dit oui au prix de sa fête, tel que le serveur le calcule. */
+    public EventSheet acceptPrice(CurrentUser user, UUID id, int priceXof) {
+        return sheet(events.acceptPrice(user, id, priceXof));
+    }
+
+    /** Pour le paiement seulement : la page de paiement n'a pas de personne connectée. */
+    public EventSheet forPayment(UUID id) {
+        return sheet(events.get(CurrentUser.XEW_TEAM, id));
+    }
+
+    public void markPaid(UUID id, int amountXof) {
+        events.markPaid(id, amountXof);
+    }
+
     private static EventSheet sheet(EventResponse e) {
-        return new EventSheet(e.id(), e.details(), e.missing(), e.priceXof());
+        return new EventSheet(e.id(), e.details(), e.missing(), e.priceXof(), e.acceptedXof(), e.paidXof());
     }
 }

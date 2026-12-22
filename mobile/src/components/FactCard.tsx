@@ -42,16 +42,23 @@ export function FactCard({ fact, sheet, price }: { fact: Fact; sheet: Sheet; pri
       </View>
     );
   }
-  return (
-    <View style={styles.price}>
-      <View style={styles.priceLine}>
-        <Txt title size={22} line={31} color={colors.petrole}>Ta formule</Txt>
-        <Txt size={18} weight={600} color={colors.abricot}>{price.toLocaleString('fr-FR')} FCFA</Txt>
-      </View>
-      <Txt size={13} color={colors.gris} style={{ marginTop: 5 }}>{included(sheet)}</Txt>
-    </View>
-  );
+  return <PriceCard sheet={sheet} price={price} />;
 }
+
+export const fcfa = (amount: number) => `${amount.toLocaleString('fr-FR')} FCFA`;
+
+export const PriceCard = ({ sheet, price, paid }: { sheet: Sheet; price: number; paid?: boolean }) => (
+  <View style={styles.price}>
+    <View style={styles.priceLine}>
+      <Txt title size={22} line={31} color={colors.petrole}>Ta formule</Txt>
+      <Txt size={18} weight={600} color={colors.abricot}>{fcfa(price)}</Txt>
+    </View>
+    <View style={styles.priceLine}>
+      <Txt size={13} color={colors.gris} style={{ marginTop: 5, flexShrink: 1 }}>{included(sheet)}</Txt>
+      {paid && <Txt size={13} weight={600} color={colors.vert}>Payé</Txt>}
+    </View>
+  </View>
+);
 
 export const Answers = ({ onYes, onChange }: { onYes: () => void; onChange: () => void }) => (
   <View style={styles.answers}>

@@ -12,6 +12,9 @@ export type EventCard = {
   /** « Mariage · 2 janv. 2027 » */
   summary: string;
   published: boolean;
+  /** Le prix est accepté, il reste à payer. */
+  toPay: boolean;
+  paid: boolean;
   past: boolean;
   countdown: string | null;
 };
@@ -19,7 +22,7 @@ export type EventCard = {
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? '';
 
 /** Ce qu'une carte montre d'une fête, même quand la fiche est encore presque vide. */
-export function toCard({ id, slug, status, details }: EventResponse, today: string): EventCard {
+export function toCard({ id, slug, status, details, acceptedXof, paidXof }: EventResponse, today: string): EventCard {
   const type = details.type ?? 'OTHER';
   const names = (details.names ?? []).map(firstName).filter(Boolean);
   const date = details.moments?.find((m) => m.main)?.date;
@@ -35,6 +38,8 @@ export function toCard({ id, slug, status, details }: EventResponse, today: stri
     initials: names.map((n) => n.charAt(0).toUpperCase()).join('&') || '…',
     summary: [TYPES[type], date ? mediumDate(date) : 'date à préciser'].join(' · '),
     published: status === 'PUBLISHED',
+    toPay: acceptedXof != null && paidXof == null,
+    paid: paidXof != null,
     past: days !== null && days < 0,
     countdown: days === null || days < 0 ? null : days === 0 ? 'Jour J' : `J-${days}`,
   };

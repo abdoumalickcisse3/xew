@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, KeyboardAvoidingView, Platform, ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bubble, Greeting } from '@/components/Bubble';
@@ -9,6 +9,7 @@ import { Answers, type Fact, FactCard, mainOf, type Sheet } from '@/components/F
 import { Icon } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
 import { Press } from '@/components/Press';
+import { Payment } from '@/components/Payment';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Heading, Txt } from '@/components/Txt';
 import { stopVoice } from '@/components/voice';
@@ -52,17 +53,21 @@ export default function TalkScreen() {
   // Quitter l'écran raccroche toujours.
   useEffect(() => () => voice.current?.stop(), []);
   // Une fête déjà commencée montre tout de suite ce qu'on en sait. Le serveur, lui, la relit de toute façon.
-  useEffect(() => {
-    if (!fete) return;
+  const refresh = useCallback(() => {
+    const id = known.current?.event?.id ?? fete;
+    if (!id) return;
     getEvents().then((all) => {
-      const e = all.find((x) => x.id === fete);
-      if (e) setSaved({ id: e.id, details: e.details, missing: e.missing, priceXof: e.priceXof ?? 0 });
+      const e = all.find((x) => x.id === id);
+      if (e) setSaved({ id: e.id, details: e.details, missing: e.missing, priceXof: e.priceXof ?? 0, acceptedXof: e.acceptedXof, paidXof: e.paidXof });
     }, (e: unknown) => setError(messageOf(e)));
   }, [fete]);
+  useEffect(refresh, [refresh]);
 
   const sheet = state?.event ?? saved;
   const main = mainOf(sheet);
   const live = phase !== 'idle';
+  // Le paiement se fait hors de l'application : ce que le serveur vient de dire passe avant la conversation.
+  const money = saved?.id === sheet?.id && saved?.paidXof ? saved : sheet;
 
   const learn = (next: ConversationState) => {
     const before = mainOf(known.current?.event ?? saved);
@@ -152,7 +157,8 @@ export default function TalkScreen() {
         )}
         {fact && sheet && <FactCard fact={fact} sheet={sheet} price={state?.quotedPriceXof ?? 0} />}
         {fact && live && <Answers onYes={() => answer(YES[fact])} onChange={() => answer(CHANGE[fact])} />}
-        {state?.ended && !live && <PrimaryButton icon="cal" onPress={() => router.dismissTo('/evenements')}>Voir mes événements</PrimaryButton>}
+        {!live && money && (money.acceptedXof || money.paidXof) ? <Payment sheet={money} onReturn={refresh} /> : null}
+        {!live && (state?.ended || money?.paidXof) ? <PrimaryButton icon="cal" onPress={() => router.dismissTo('/evenements')} style={{ backgroundColor: colors.petrole }}>Voir mes événements</PrimaryButton> : null}
       </ScrollView>
 
       {!live && !utterances.length && (

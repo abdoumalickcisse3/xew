@@ -28,7 +28,7 @@ async function call<T>(path: string, { method = 'GET', body }: Options = {}): Pr
     },
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: 'no-store',
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(20_000),
   });
   const text = await r.text();
   if (!r.ok) throw new ApiError(r.status, problemDetail(text) ?? `Backend : ${r.status}`);
@@ -55,3 +55,34 @@ export async function getPublicEvent(slug: string): Promise<PublicEvent | null> 
 }
 
 export const sendGuestReply = (slug: string, body: Schemas['GuestReplyRequest']) => call<void>(`${publicPath(slug)}/replies`, { method: 'POST', body });
+
+export type PaymentPage = Schemas['PaymentPageResponse'];
+export type PaymentMethod = Schemas['AttemptRequest']['method'];
+const paymentPath = (token: string) => `/public/payments/${encodeURIComponent(token)}`;
+
+export async function getPayment(token: string): Promise<PaymentPage | null> {
+  try {
+    return await call<PaymentPage>(paymentPath(token));
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return null;
+    throw e;
+  }
+}
+
+export const startPayment = (token: string, method: PaymentMethod) => call<PaymentPage>(`${paymentPath(token)}/attempts`, { method: 'POST', body: { method } });
+export const checkPayment = (token: string) => call<PaymentPage>(`${paymentPath(token)}/check`, { method: 'POST' });
+
+/** Le faux opérateur des essais. Le vrai site répond toujours 404. */
+export type FakePayment = { method: PaymentMethod; amountXof: number; returnUrl: string; paid: boolean; closed: boolean };
+const fakePath = (id: string) => `/public/simulator/${encodeURIComponent(id)}`;
+
+export async function getFakePayment(id: string): Promise<FakePayment | null> {
+  try {
+    return await call<FakePayment>(fakePath(id));
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return null;
+    throw e;
+  }
+}
+
+export const payFakePayment = (id: string) => call<FakePayment>(`${fakePath(id)}/pay`, { method: 'POST' });

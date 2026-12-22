@@ -24,6 +24,8 @@ public class Event {
     private String slug;
     @Enumerated(EnumType.STRING) private Status status;
     @JdbcTypeCode(SqlTypes.JSON) private EventDetails details;
+    private Integer acceptedXof;
+    private Integer paidXof;
     @Version private Long version;
     @CreationTimestamp private Instant createdAt;
     @UpdateTimestamp private Instant updatedAt;
@@ -38,8 +40,18 @@ public class Event {
         this.details = details;
     }
 
-    public void update(EventDetails details) {
+    /** Un accord ne vaut que pour le prix annoncé : si la formule change de prix, il tombe. */
+    public void update(EventDetails details, int priceXof) {
         this.details = details;
+        if (acceptedXof != null && acceptedXof != priceXof) acceptedXof = null;
+    }
+
+    public void acceptPrice(int priceXof) {
+        acceptedXof = priceXof;
+    }
+
+    public void markPaid(int amountXof) {
+        paidXof = amountXof;
     }
 
     public void publish() {
@@ -59,6 +71,10 @@ public class Event {
     public Status getStatus() { return status; }
 
     public EventDetails getDetails() { return details; }
+
+    public Integer getAcceptedXof() { return acceptedXof; }
+
+    public Integer getPaidXof() { return paidXof; }
 
     public Instant getCreatedAt() { return createdAt; }
 }
