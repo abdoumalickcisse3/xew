@@ -1,5 +1,6 @@
-import { StyleSheet, View } from 'react-native';
-import type { ConversationState } from '@/lib/api';
+import { useEffect, useState } from 'react';
+import { Image, StyleSheet, View } from 'react-native';
+import { type ConversationState, getMap } from '@/lib/api';
 import { longDate } from '@/lib/dates';
 import { colors } from '@/theme';
 import { Icon } from './Icon';
@@ -17,8 +18,21 @@ const included = ({ details }: Sheet) => {
   return [d.includes('VIDEO') && 'Vidéo d’annonce', d.includes('POSTER') && 'Affiche', d.includes('GUEST_PDF') && 'PDF pour les invités'].filter(Boolean).join(' + ');
 };
 
-/** Le plan dessiné du prototype : il montre qu'on parle d'un lieu, pas où il est. */
-const Map = () => (
+/** La carte de Google. En attendant, ou sans elle, le plan dessiné du prototype. */
+function Map({ sheet }: { sheet: Sheet }) {
+  const [picture, setPicture] = useState<string>();
+  const { location } = sheet.details;
+  const where = location ? `${location.lat},${location.lon}` : mainOf(sheet)?.place;
+  useEffect(() => {
+    let current = true;
+    getMap(sheet.id).then((m) => current && setPicture(m.picture), () => current && setPicture(undefined));
+    return () => { current = false; };
+  }, [sheet.id, where]);
+  if (picture) return <Image source={{ uri: picture }} accessibilityLabel="Carte du lieu" style={styles.map} />;
+  return <Drawing />;
+}
+
+const Drawing = () => (
   <View style={styles.map}>
     {[20, 40, 60, 80, 100].map((top) => <View key={top} style={[styles.line, { top, left: 0, right: 0, height: 1 }]} />)}
     {[20, 40, 60, 80].map((left) => <View key={left} style={[styles.line, { left: `${left}%`, top: 0, bottom: 0, width: 1 }]} />)}
@@ -36,7 +50,7 @@ export function FactCard({ fact, sheet, price }: { fact: Fact; sheet: Sheet; pri
   if (fact === 'place') {
     return (
       <View style={styles.place}>
-        <Map />
+        <Map sheet={sheet} />
         <Txt size={15} weight={600} color={colors.petrole} style={{ marginHorizontal: 4 }}>{main?.place}</Txt>
         {main?.landmark && <Txt size={13} color={colors.gris} style={{ marginTop: 5, marginHorizontal: 4 }}>Repère : {main.landmark}</Txt>}
       </View>
@@ -70,7 +84,8 @@ export const Answers = ({ onYes, onChange }: { onYes: () => void; onChange: () =
 const styles = StyleSheet.create({
   date: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 58, paddingHorizontal: 16, borderRadius: 18, backgroundColor: colors.blanc },
   place: { padding: 12, paddingBottom: 18, borderRadius: 22, backgroundColor: colors.blanc },
-  map: { height: 120, marginBottom: 12, borderRadius: 14, overflow: 'hidden', backgroundColor: '#dce7e4', alignItems: 'center', justifyContent: 'center' },
+  // Les mesures de l'image demandée par le serveur : le nom de Google, en bas, reste visible.
+  map: { width: '100%', aspectRatio: 326 / 120, marginBottom: 12, borderRadius: 14, overflow: 'hidden', backgroundColor: '#dce7e4', alignItems: 'center', justifyContent: 'center' },
   line: { position: 'absolute', backgroundColor: '#c5d6d2' },
   road: { position: 'absolute', width: '77%', height: 10, backgroundColor: '#f7f3ea' },
   pin: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.abricot, alignItems: 'center', justifyContent: 'center' },

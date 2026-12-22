@@ -373,6 +373,14 @@
         "required" : [ "expiresAt", "token", "user" ],
         "type" : "object"
       },
+      "MapResponse" : {
+        "properties" : {
+          "picture" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "Moment" : {
         "properties" : {
           "date" : {
@@ -879,6 +887,33 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/EventResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      }
+    },
+    "/api/v1/events/{id}/map" : {
+      "get" : {
+        "operationId" : "map",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MapResponse"
                 }
               }
             },

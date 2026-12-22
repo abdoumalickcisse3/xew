@@ -12,7 +12,7 @@ import { Press } from './Press';
 import { Txt } from './Txt';
 
 /** Écran « Lieu » du prototype. Le lien Google Maps des invités est créé par le site, à partir de la position. */
-export function PlaceStep({ sheet, language, onChange, onDone }: StepProps & { onDone: () => void }) {
+export function PlaceStep({ sheet, language, talking, onChange, tell, onDone }: StepProps & { onDone: () => void }) {
   const [link, setLink] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -24,6 +24,7 @@ export function PlaceStep({ sheet, language, onChange, onDone }: StepProps & { o
     try {
       onChange(await saveLocation(sheet.id, await find()));
       setLink('');
+      tell('La position est arrivée et la carte s’affiche. Demande si c’est bien là. Si oui, il suffit de toucher « C’est bon ».');
       return true;
     } catch (e) {
       setError(e instanceof PositionError ? e.message : messageOf(e));
@@ -40,7 +41,7 @@ export function PlaceStep({ sheet, language, onChange, onDone }: StepProps & { o
 
   return (
     <View style={{ gap: 12 }}>
-      <Prompt clip="lieu" language={language} wolof="Fan la xew mi di am ?" french="Où se passe la fête ?" />
+      {!talking && <Prompt clip="lieu" language={language} wolof="Baax na, paiement bi jàll na ! Fête bi, fan la di am ?" french="Super, le paiement est arrivé ! La fête, ça se passe où ?" />}
       <FactCard fact="place" sheet={sheet} price={0} />
       <View accessibilityLiveRegion="polite" style={styles.state}>
         {known && <Icon name="check" size={18} weight={2.6} color={colors.vert} />}

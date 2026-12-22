@@ -17,7 +17,7 @@ import { Txt } from './Txt';
 const MAX = 40;
 
 /** Écran « Photos » du prototype. Une photo touchée propose de l'enlever. */
-export function PhotosStep({ sheet, language, onChange, onPlace }: StepProps & { onPlace: () => void }) {
+export function PhotosStep({ sheet, language, talking, onChange, tell, onPlace }: StepProps & { onPlace: () => void }) {
   const router = useRouter();
   const [waiting, setWaiting] = useState<string[]>([]);
   const [chosen, setChosen] = useState<string>();
@@ -34,10 +34,12 @@ export function PhotosStep({ sheet, language, onChange, onPlace }: StepProps & {
     setError('');
     setWaiting(uris);
     // L'une après l'autre : le réseau d'un téléphone n'en porte pas plus, et l'ordre choisi est gardé.
+    let arrived = 0;
     for (const [i, uri] of uris.entries()) {
       if (!here.current) return;
       try {
         onChange(await addPhoto(sheet.id, await prepare(uri)));
+        arrived++;
       } catch (e) {
         const lost = uris.length - i;
         setError(`${messageOf(e)} ${lost > 1 ? `${lost} photos ne sont pas parties.` : 'La photo n’est pas partie.'}`);
@@ -46,6 +48,7 @@ export function PhotosStep({ sheet, language, onChange, onPlace }: StepProps & {
       setWaiting(uris.slice(i + 1));
     }
     setWaiting([]);
+    if (arrived) tell(`Photos arrivées : ${arrived}.`);
   };
 
   // Sur un petit téléphone, Android peut fermer Xew pendant que l'appareil photo est ouvert. La photo prise n'est pas perdue.
@@ -81,7 +84,7 @@ export function PhotosStep({ sheet, language, onChange, onPlace }: StepProps & {
   const full = sheet.photos.length >= MAX;
   return (
     <View style={{ gap: 14 }}>
-      <Prompt clip="photos" language={language} wolof="Yónnee ma ay nataal." french="Envoie-moi quelques photos (couple, affiche, lieu)." />
+      {!talking && <Prompt clip="photos" language={language} wolof="Léegi yónnee ma ay photos yu rafet, ngir invitation bi." french="Maintenant, envoie-moi quelques jolies photos (couple, affiche, lieu)." />}
       <View style={styles.grid}>
         {sheet.photos.map((id, i) => (chosen === id ? (
           <Press key={id} label={`Enlever la photo ${i + 1}`} disabled={busy} onPress={() => void remove(id)} style={[styles.photo, styles.remove]}>

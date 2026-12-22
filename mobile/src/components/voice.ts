@@ -17,7 +17,7 @@ const CLIPS = {
 } as const;
 
 /** La durée affichée à côté de la phrase. */
-export const CLIP_SECONDS = { salut: 3, lieu: 2, photos: 2 };
+export const CLIP_SECONDS = { salut: 4, lieu: 5, photos: 5 };
 
 export type Clip = keyof typeof CLIPS;
 

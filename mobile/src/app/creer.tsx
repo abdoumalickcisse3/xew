@@ -25,7 +25,8 @@ import { colors } from '@/theme';
 const YES: Record<Fact, string> = { date: 'La personne a touché Oui : la date est juste.', place: 'La personne a touché Oui : le lieu est juste.', price: 'La personne a touché Oui : elle accepte le prix.' };
 const CHANGE: Record<Fact, string> = { date: 'La personne veut changer la date.', place: 'La personne veut changer le lieu.', price: 'La personne veut changer de formule.' };
 
-function opening(resumed: boolean, picked?: string) {
+function opening(resumed: boolean, picked?: string, paid?: boolean) {
+  if (paid) return '(Le paiement est bien arrivé et la personne est revenue sur cet écran. Réjouis-toi avec elle, puis suis a_demander.)';
   if (resumed) return '(La personne revient. Reprends là où vous en étiez.)';
   if (!picked) return "(La personne vient d'ouvrir l'application. Accueille-la.)";
   if (picked === 'Sur mesure') return "(La personne vient d'ouvrir l'application et a touché « Sur mesure » : sa fête ne ressemble pas aux autres. Accueille-la.)";
@@ -108,12 +109,19 @@ export default function TalkScreen() {
         known.current = c.state;
         setState(c.state);
         return c;
-      }, opening(Boolean(resumed || fete), picked), microphone);
+      }, opening(Boolean(resumed || fete), picked, Boolean(money?.paidXof)), microphone);
     } catch (e) {
       mine.stop();
       setError(e instanceof MicrophoneRefused ? 'Autorise le micro pour parler avec Xew, ou appuie sur le clavier.' : messageOf(e));
     }
   };
+
+  // L'argent vient d'arriver : l'agent reprend la parole lui-même, comme quelqu'un qui attendait au bout du fil.
+  const waiting = useRef(false);
+  useEffect(() => {
+    if (money?.paidXof && waiting.current) void begin();
+    waiting.current = Boolean(money?.acceptedXof && !money.paidXof);
+  });
 
   const answer = (text: string) => {
     setFact(undefined);
@@ -160,7 +168,7 @@ export default function TalkScreen() {
         {fact && sheet && <FactCard fact={fact} sheet={sheet} price={state?.quotedPriceXof ?? 0} />}
         {fact && live && <Answers onYes={() => answer(YES[fact])} onChange={() => answer(CHANGE[fact])} />}
         {!live && money?.acceptedXof && !money.paidXof ? <Payment sheet={money} onReturn={refresh} /> : null}
-        {!live && money?.paidXof ? <AfterPayment sheet={money} language={language} onChange={keep} /> : null}
+        {money?.paidXof ? <AfterPayment sheet={money} language={language} onChange={keep} talking={live || utterances.length > 0} tell={(what) => live && voice.current?.say(`(${what})`)} /> : null}
         {!live && state?.ended && !money?.paidXof ? <PrimaryButton icon="cal" onPress={() => router.dismissTo('/evenements')} style={{ backgroundColor: colors.petrole }}>Voir mes événements</PrimaryButton> : null}
       </ScrollView>
 

@@ -9,7 +9,7 @@ appId: studio.milk4code.xew
 - extendedWaitUntil: { visible: 'Salaam', timeout: 20000 }
 - takeScreenshot: 4-accueil
 - tapOn: 'Appuie et parle, en wolof ou en français'
-- extendedWaitUntil: { visible: 'Naka nga def.*', timeout: 20000 }
+- extendedWaitUntil: { visible: '.*Nettali ma, lan ngay préparer.*', timeout: 20000 }
 - takeScreenshot: 5-xew-ia
 - tapOn: { id: 'micro' }
 - tapOn: { text: 'While using the app', optional: true }

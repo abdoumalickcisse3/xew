@@ -84,6 +84,7 @@ export const updateLanguage = (language: Language) => call<User>('/me', 'PATCH',
 export const getEvents = () => call<EventResponse[]>('/events');
 const event = (id: string) => `/events/${encodeURIComponent(id)}`;
 export const saveLocation = (id: string, body: Schemas['LocationRequest']) => call<EventResponse>(`${event(id)}/location`, 'PUT', body);
+export const getMap = (id: string) => call<Schemas['MapResponse']>(`${event(id)}/map`);
 export const addPhoto = (id: string, body: FormData) => send<EventResponse>(`${event(id)}/photos`, body);
 export const removePhoto = (id: string, photoId: string) => call<EventResponse>(`${event(id)}/photos/${encodeURIComponent(photoId)}`, 'DELETE');
 export const photoUrl = (photoId: string) => `${API_URL}/api/v1/public/photos/${encodeURIComponent(photoId)}`;

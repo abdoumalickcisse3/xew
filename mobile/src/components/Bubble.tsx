@@ -44,7 +44,7 @@ export function Prompt({ clip, language, wolof, french }: PromptProps) {
 
 /** Le premier mot de Xew, avant que la conversation commence. */
 export const Greeting = ({ language }: { language: Language }) => (
-  <Prompt clip="salut" language={language} wolof="Naka nga def ! Lan nga bëgg def ?" french="Bonjour ! Qu’est-ce qu’on prépare ensemble ?" />
+  <Prompt clip="salut" language={language} wolof="Salaam aleekum, nanga def ? Nettali ma, lan ngay préparer ?" french="Bonjour, comment vas-tu ? Raconte-moi, qu’est-ce qu’on prépare ?" />
 );
 
 export function Bubble({ utterance: u, onReplay }: { utterance: Utterance; onReplay: () => void }) {

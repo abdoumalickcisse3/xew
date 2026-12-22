@@ -33,6 +33,10 @@ xew:
   # Les deux secrets ci-dessous n'ont pas de valeur par défaut : l'application refuse de démarrer sans eux.
   admin-token: ${XEW_ADMIN_TOKEN:}
   secret: ${XEW_SECRET:}
+  maps:
+    # Vide : le cadre du lieu garde son dessin.
+    google-key: ${GOOGLE_MAPS_API_KEY:}
+    url: https://maps.googleapis.com
   photos:
     folder: ${XEW_PHOTO_DIR:photos}
   login:

@@ -23,6 +23,7 @@ import studio.milk4code.xew.event.EventDetails;
 import studio.milk4code.xew.event.dto.EventResponse;
 import studio.milk4code.xew.event.dto.GuestReplySummary;
 import studio.milk4code.xew.event.dto.LocationRequest;
+import studio.milk4code.xew.event.dto.MapResponse;
 import studio.milk4code.xew.event.service.EventService;
 import studio.milk4code.xew.event.service.GuestReplyService;
 import studio.milk4code.xew.event.service.LocationService;
@@ -64,6 +65,12 @@ class EventController {
     @PutMapping("/{id}")
     EventResponse update(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @Valid @RequestBody EventDetails details) {
         return events.update(user, id, details);
+    }
+
+    /** La carte du lieu, en image. `picture` est absent tant que Google n'est pas branché ou ne trouve pas le lieu. */
+    @GetMapping("/{id}/map")
+    MapResponse map(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id) {
+        return locations.map(user, id);
     }
 
     @PutMapping("/{id}/location")

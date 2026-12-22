@@ -110,6 +110,7 @@ class ConversationFlowTest {
         assertThat(read(tool(id, "remplir_fiche", "{\"livrables\":[\"site\"]}"), "$.response.erreur")).contains("déjà payée");
         var checked = tool(id, "valider_fiche", "{}");
         assertThat(read(checked, "$.response.paiement")).contains("Déjà payé");
+        assertThat(read(checked, "$.response.a_demander")).as("le lieu exact et les photos viennent après le paiement").contains("position", "photos");
         assertThat(checked).bodyText().doesNotContain("tarif_a_dire");
         assertThat(read(tool(id, "accepter_tarif", "{}"), "$.response.resultat")).isEqualTo("ok");
     }

@@ -8,8 +8,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -121,7 +123,7 @@ public class ConversationService {
             return error("Il manque : " + String.join(", ", missing) + ". Si la personne l'a déjà dit, appelle remplir_fiche tout de suite, sans redemander. Sinon demande-le.");
         }
         if (isPaid(event)) {
-            response.put("paiement", "Déjà payé : n'annonce aucun prix, remercie la personne et appelle terminer.");
+            response.put("paiement", "Déjà payé : n'annonce aucun prix et suis a_demander. S'il est vide, remercie la personne et appelle terminer.");
             return response;
         }
         conversation.quote(event.priceXof());
@@ -175,7 +177,10 @@ public class ConversationService {
         map.put("manque", missing(conversation, event));
         map.put("a_proposer", d.deliverables().contains(Deliverable.SITE) && !conversation.isMemoriesAnswered() ? List.of("souvenirs") : List.of());
         map.put("a_preciser", conversation.getPostponed());
-        if (isPaid(event)) map.put("paiement", "Déjà payé");
+        if (isPaid(event)) {
+            map.put("paiement", "Déjà payé");
+            map.put("a_demander", Stream.of(d.location() == null ? "position" : null, event.photos().isEmpty() ? "photos" : null).filter(Objects::nonNull).toList());
+        }
         map.put("fiche", AgentSheet.describe(d));
         map.put("a_dire", AgentSheet.toSay(d));
         return map;

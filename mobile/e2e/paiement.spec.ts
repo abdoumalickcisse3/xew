@@ -36,7 +36,7 @@ test('une personne paie sa formule, et l’application le sait', async ({ page, 
 
   await page.bringToFront();
   await page.reload();
-  await expect(page.getByText('Fan la xew mi di am ?')).toBeVisible();
+  await expect(page.getByText('Fête bi, fan la di am ?')).toBeVisible();
   await expect(button(page, /^Payer/)).toHaveCount(0);
   await button(page, 'Retour').click();
   await page.getByRole('tab', { name: 'Événements' }).click();

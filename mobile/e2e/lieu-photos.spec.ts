@@ -15,8 +15,12 @@ test('après le paiement, le lieu et les photos arrivent dans l’invitation', a
   const { id, token } = await wedding(page, 'accepted_xof = 60000, paid_xof = 60000');
   const headers = { Authorization: `Bearer ${token}` };
 
+  // La carte vient de Google, avec une clé que les essais n'ont pas.
+  const drawn = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="652" height="240"><rect width="652" height="240" fill="#cfe3dc"/></svg>')}`;
+  await page.route('**/api/v1/events/*/map', (r) => r.fulfill({ json: { picture: drawn } }));
   await page.goto(`/creer?fete=${id}`);
-  await expect(page.getByText('Fan la xew mi di am ?')).toBeVisible();
+  await expect(page.getByLabel('Carte du lieu')).toBeVisible();
+  await expect(page.getByText('Fête bi, fan la di am ?')).toBeVisible();
   await button(page, 'Ma position').click();
   await expect(page.getByText('Ta position n’est pas assez précise.')).toBeVisible();
   await context.setGeolocation({ latitude: 14.7547, longitude: -17.4731, accuracy: 12 });
@@ -30,7 +34,7 @@ test('après le paiement, le lieu et les photos arrivent dans l’invitation', a
   await expect(page.getByText('Je ne trouve pas le lieu dans ce lien.')).toBeVisible();
   await link.fill('https://www.google.com/maps/place/Yoff/@14.1,-17.1,15z/data=!3d14.7601!4d-17.4702');
   await button(page, 'C’est bon').click();
-  await expect(page.getByText('Yónnee ma ay nataal.')).toBeVisible();
+  await expect(page.getByText('yónnee ma ay photos yu rafet')).toBeVisible();
 
   const chooser = page.waitForEvent('filechooser');
   await button(page, 'Galerie').click();

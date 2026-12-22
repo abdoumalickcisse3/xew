@@ -96,6 +96,7 @@ Wave demande `XEW_WAVE_API_KEY` et `XEW_WAVE_WEBHOOK_SECRET`. Orange Money n'est
 Après le paiement, le client donne la position du lieu (son téléphone, ou un lien Google Maps ou Yango), puis ses photos.
 
 - Le serveur ne suit un lien court que chez Google. Si le lieu change ensuite, l'ancienne position tombe.
+- `GOOGLE_MAPS_API_KEY` montre la vraie carte dans l'application. La clé reste sur le serveur, qui demande l'image à Google. Sans elle, le cadre garde un plan dessiné.
 - L'application réduit chaque photo avant de l'envoyer. Le serveur la redessine : ce qui est caché dedans, comme l'endroit où elle a été prise, disparaît.
 - Les fichiers sont dans `XEW_PHOTO_DIR`, sur le disque du serveur. Une photo s'ouvre avec son adresse, impossible à deviner, comme l'invitation.
 - `backup.sh` les copie hors du serveur seulement si `XEW_BACKUP_REMOTE` est rempli. Une photo enlevée par le client reste dans cette copie.
