@@ -1,0 +1,11 @@
+target/
+node_modules/
+.next/
+.env*
+!.env.example
+test-results/
+playwright-report/
+*.log
+.DS_Store
+.idea/
+next-env.d.ts
