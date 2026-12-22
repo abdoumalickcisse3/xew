@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { headers } from 'next/headers';
-import type { components } from './api-schema';
+import type { components } from '@/types/api-schema';
 
 type Schemas = components['schemas'];
 export type Moment = Schemas['Moment'];

@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
-import { submitReply } from '@/app/i/[slug]/actions';
+import { submitReply } from '@/app/(invitation)/i/[slug]/actions';
 
 export function GuestReplyForm({ slug }: { slug: string }) {
   const [result, submit, pending] = useActionState(submitReply.bind(null, slug), null);
