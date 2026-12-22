@@ -24,10 +24,13 @@ import studio.milk4code.xew.event.dto.EventResponse;
 import studio.milk4code.xew.event.dto.GuestReplySummary;
 import studio.milk4code.xew.event.dto.LocationRequest;
 import studio.milk4code.xew.event.dto.MapResponse;
+import studio.milk4code.xew.event.dto.PreviewResponse;
+import studio.milk4code.xew.event.dto.StyleRequest;
 import studio.milk4code.xew.event.service.EventService;
 import studio.milk4code.xew.event.service.GuestReplyService;
 import studio.milk4code.xew.event.service.LocationService;
 import studio.milk4code.xew.event.service.PhotoService;
+import studio.milk4code.xew.event.service.PreviewService;
 import studio.milk4code.xew.identity.CurrentUser;
 
 /** Les fêtes de la personne connectée. L'équipe Xew les voit toutes. */
@@ -38,12 +41,14 @@ class EventController {
     private final GuestReplyService replies;
     private final LocationService locations;
     private final PhotoService photos;
+    private final PreviewService previews;
 
-    EventController(EventService events, GuestReplyService replies, LocationService locations, PhotoService photos) {
+    EventController(EventService events, GuestReplyService replies, LocationService locations, PhotoService photos, PreviewService previews) {
         this.events = events;
         this.replies = replies;
         this.locations = locations;
         this.photos = photos;
+        this.previews = previews;
     }
 
     @GetMapping
@@ -76,6 +81,16 @@ class EventController {
     @PutMapping("/{id}/location")
     EventResponse locate(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @Valid @RequestBody LocationRequest request) {
         return locations.save(user, id, request);
+    }
+
+    @PutMapping("/{id}/style")
+    EventResponse dress(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @Valid @RequestBody StyleRequest request) {
+        return events.dress(user, id, request.style());
+    }
+
+    @GetMapping("/{id}/preview")
+    PreviewResponse preview(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id) {
+        return previews.of(user, id);
     }
 
     /** Une photo par envoi, en JPEG ou PNG, déjà réduite et remise droite par l'application. */

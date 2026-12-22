@@ -23,7 +23,8 @@ public record EventDetails(
         Set<@NotNull Deliverable> deliverables,
         Set<@NotNull Memory> memories,
         @Size(max = 20) List<@NotBlank @Size(max = 200) String> wishes,
-        @Valid Location location) {
+        @Valid Location location,
+        Style style) {
 
     public enum Type { WEDDING, BAPTISM, BIRTHDAY, OTHER }
 
@@ -33,6 +34,9 @@ public record EventDetails(
 
     /** Souvenirs gardés sur le site : avant, pendant, après. */
     public enum Memory { BEFORE, DURING, AFTER }
+
+    /** Les modèles de l'écran « Style ». Leurs couleurs sont dans shared/styles.json. */
+    public enum Style { BISMILLAH_OR, TERANGA_VERT, NUIT_DOREE, ALLIANCE_ROSE, CORNICHE_BLEUE, STUDIO_BLANC }
 
     public record Moment(
             @NotBlank @Size(max = 60) String name,
@@ -55,7 +59,11 @@ public record EventDetails(
     }
 
     public EventDetails at(Location location) {
-        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location);
+        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style);
+    }
+
+    public EventDetails in(Style style) {
+        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style);
     }
 
     public Optional<Moment> mainMoment() {

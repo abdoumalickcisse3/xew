@@ -109,6 +109,18 @@
               },
               "description": "Liste complète des souhaits utiles : couleurs, tenue, ambiance, invités"
             },
+            "style": {
+              "type": "STRING",
+              "enum": [
+                "bismillah_or",
+                "teranga_vert",
+                "nuit_doree",
+                "alliance_rose",
+                "corniche_bleue",
+                "studio_blanc"
+              ],
+              "description": "Modèle choisi par la personne, seulement après le paiement"
+            },
             "a_preciser": {
               "type": "ARRAY",
               "items": {

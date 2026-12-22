@@ -179,7 +179,7 @@ public class ConversationService {
         map.put("a_preciser", conversation.getPostponed());
         if (isPaid(event)) {
             map.put("paiement", "Déjà payé");
-            map.put("a_demander", Stream.of(d.location() == null ? "position" : null, event.photos().isEmpty() ? "photos" : null).filter(Objects::nonNull).toList());
+            map.put("a_demander", Stream.of(d.location() == null ? "position" : null, d.style() == null ? "style" : null, event.photos().isEmpty() ? "photos" : null).filter(Objects::nonNull).toList());
         }
         map.put("fiche", AgentSheet.describe(d));
         map.put("a_dire", AgentSheet.toSay(d));

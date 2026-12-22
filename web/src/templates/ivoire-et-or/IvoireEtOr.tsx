@@ -5,6 +5,7 @@ import { Countdown } from './Countdown';
 import { GuestReplyForm } from './GuestReplyForm';
 import './fonts.css';
 import './style.css';
+import './themes.css';
 
 const IMG = '/templates/ivoire-et-or';
 const VERSES = {
@@ -28,8 +29,8 @@ const Heart = () => (
   </svg>
 );
 
-/** Modèle « Ivoire et or » : le site de Mamadou et Fatou, rempli par la fiche de n'importe quel mariage. */
-export function IvoireEtOr({ event }: { event: PublicEvent }) {
+/** Modèle « Ivoire et or » : le site de Mamadou et Fatou, rempli par la fiche de n'importe quel mariage, dans le style choisi. */
+export function IvoireEtOr({ event, preview = false }: { event: PublicEvent; preview?: boolean }) {
   const moments = [...event.moments].sort((a, b) => `${a.date ?? '9'}${a.time ?? ''}`.localeCompare(`${b.date ?? '9'}${b.time ?? ''}`));
   const main = moments.find((m) => m.main);
   // Le backend ne publie jamais une fiche sans date ni lieu.
@@ -61,7 +62,7 @@ export function IvoireEtOr({ event }: { event: PublicEvent }) {
   );
 
   return (
-    <div className="ivoire">
+    <div className="ivoire" data-style={event.style}>
       <noscript>
         <style>{'.ivoire .intro{display:none}.ivoire .rv{opacity:1!important;transform:none!important}'}</style>
       </noscript>
@@ -83,7 +84,7 @@ export function IvoireEtOr({ event }: { event: PublicEvent }) {
           </span>
           <span className="pocket" />
           <span className="flap">
-            <svg viewBox="0 0 330 141" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H330L165 141Z" fill="#f1e4ca" stroke="#e2d2b0" /></svg>
+            <svg viewBox="0 0 330 141" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H330L165 141Z" style={{ fill: 'var(--flap)', stroke: 'var(--line)' }} /></svg>
           </span>
           <span className="seal">{firstNames.map((p) => p?.[0]).join('')}</span>
         </span>
@@ -214,7 +215,7 @@ export function IvoireEtOr({ event }: { event: PublicEvent }) {
         <div className="rv">
           <div className="caps">Votre réponse</div>
           <h2>Serez-vous là ?</h2>
-          <GuestReplyForm slug={event.slug} />
+          {preview ? <p className="msg">Vos invités répondront ici, dès que l’invitation sera en ligne.</p> : <GuestReplyForm slug={event.slug} />}
         </div>
       </section>
 

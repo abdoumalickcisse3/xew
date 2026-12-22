@@ -45,7 +45,7 @@
     "types": "tsc --noEmit",
     "test": "vitest run src",
     "e2e": "playwright test",
-    "contract": "npx -y openapi-typescript@7.13.0 ../shared/openapi.json -o src/lib/api-schema.ts",
+    "contract": "npx -y openapi-typescript@7.13.0 ../shared/openapi.json -o src/lib/api-schema.ts && cp ../shared/styles.json src/lib/styles.json",
     "export": "EXPO_PUBLIC_API_URL=http://localhost:4000 expo export -p web"
   },
   "private": true

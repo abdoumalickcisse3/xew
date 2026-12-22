@@ -212,6 +212,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/{id}/publish": {
         parameters: {
             query?: never;
@@ -244,6 +260,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/{id}/style": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["dress"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -267,7 +299,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_4"];
+        get: operations["get_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -299,7 +331,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_3"];
+        get: operations["get_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -341,6 +373,22 @@ export interface paths {
         trace?: never;
     };
     "/api/v1/public/photos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/previews/{token}": {
         parameters: {
             query?: never;
             header?: never;
@@ -401,6 +449,8 @@ export interface components {
             names?: string[];
             /** @enum {string} */
             religion?: "MUSLIM" | "CHRISTIAN" | "OTHER";
+            /** @enum {string} */
+            style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC";
             /** @enum {string} */
             type?: "WEDDING" | "BAPTISM" | "BIRTHDAY" | "OTHER";
             wishes?: string[];
@@ -515,6 +565,11 @@ export interface components {
             /** @enum {string} */
             status: "TO_PAY" | "PAID" | "NOT_AGREED";
         };
+        PreviewResponse: {
+            later: ("SITE" | "STORY" | "PRINT" | "VIDEO" | "GUEST_PDF")[];
+            ready: ("SITE" | "STORY" | "PRINT" | "VIDEO" | "GUEST_PDF")[];
+            token: string;
+        };
         ProfileRequest: {
             displayName?: string;
             /** @enum {string} */
@@ -529,7 +584,13 @@ export interface components {
             religion?: "MUSLIM" | "CHRISTIAN" | "OTHER";
             slug: string;
             /** @enum {string} */
+            style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC";
+            /** @enum {string} */
             type: "WEDDING" | "BAPTISM" | "BIRTHDAY" | "OTHER";
+        };
+        StyleRequest: {
+            /** @enum {string} */
+            style: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC";
         };
         ToolRequest: {
             args?: {
@@ -914,6 +975,28 @@ export interface operations {
             };
         };
     };
+    preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PreviewResponse"];
+                };
+            };
+        };
+    };
     publish: {
         parameters: {
             query?: never;
@@ -954,6 +1037,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["GuestReplySummary"];
+                };
+            };
+        };
+    };
+    dress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StyleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EventResponse"];
                 };
             };
         };
@@ -1002,7 +1111,7 @@ export interface operations {
             };
         };
     };
-    get_4: {
+    get_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -1048,7 +1157,7 @@ export interface operations {
             };
         };
     };
-    get_3: {
+    get_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -1118,7 +1227,7 @@ export interface operations {
             };
         };
     };
-    get_2: {
+    get_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -1136,6 +1245,28 @@ export interface operations {
                 };
                 content: {
                     "image/jpeg": string;
+                };
+            };
+        };
+    };
+    get_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublicEventResponse"];
                 };
             };
         };

@@ -21,15 +21,18 @@ import studio.milk4code.xew.event.EventDetails.Deliverable;
 import studio.milk4code.xew.event.EventDetails.Memory;
 import studio.milk4code.xew.event.EventDetails.Moment;
 import studio.milk4code.xew.event.EventDetails.Religion;
+import studio.milk4code.xew.event.EventDetails.Style;
 import studio.milk4code.xew.event.EventDetails.Type;
 
 /** Traduit entre les mots de l'agent, en français, et la fiche. Ce qui est illisible est signalé, jamais deviné. */
 final class AgentSheet {
-    static final EventDetails EMPTY = new EventDetails(null, null, null, null, null, null, null, null, null);
+    static final EventDetails EMPTY = new EventDetails(null, null, null, null, null, null, null, null, null, null);
     private static final Map<String, Type> TYPES = Map.of("mariage", Type.WEDDING, "bapteme", Type.BAPTISM, "anniversaire", Type.BIRTHDAY, "autre", Type.OTHER);
     private static final Map<String, Religion> RELIGIONS = Map.of("musulman", Religion.MUSLIM, "chretien", Religion.CHRISTIAN, "autre", Religion.OTHER);
     private static final Map<String, Deliverable> DELIVERABLES = Map.of("video_annonce", Deliverable.VIDEO, "affiche", Deliverable.POSTER, "pdf_invites", Deliverable.GUEST_PDF, "site", Deliverable.SITE);
     private static final Map<String, Memory> MEMORIES = Map.of("avant", Memory.BEFORE, "pendant", Memory.DURING, "apres", Memory.AFTER);
+    private static final Map<String, Style> STYLES = Map.of("bismillah_or", Style.BISMILLAH_OR, "teranga_vert", Style.TERANGA_VERT, "nuit_doree", Style.NUIT_DOREE,
+            "alliance_rose", Style.ALLIANCE_ROSE, "corniche_bleue", Style.CORNICHE_BLEUE, "studio_blanc", Style.STUDIO_BLANC);
     private static final Map<Deliverable, String> SPOKEN = Map.of(Deliverable.VIDEO, "la vidéo d'annonce", Deliverable.POSTER, "l'affiche", Deliverable.GUEST_PDF, "le PDF pour les invités",
             Deliverable.SITE, "le site complet, avec la vidéo, l'affiche et le PDF");
     /** Champs manquants, du nom de la fiche au mot de l'agent. */
@@ -50,7 +53,7 @@ final class AgentSheet {
                 value(args.get("type"), TYPES, d.type(), errors), value(args.get("religion"), RELIGIONS, d.religion(), errors),
                 names.isEmpty() ? d.names() : names, role == null ? d.customerRole() : role,
                 args.containsKey("moments") ? moments(d.moments(), args.get("moments"), errors) : d.moments(),
-                deliverables, memories, wishes.isEmpty() ? d.wishes() : wishes, d.location());
+                deliverables, memories, wishes.isEmpty() ? d.wishes() : wishes, d.location(), value(args.get("style"), STYLES, d.style(), errors));
     }
 
     static Map<String, Object> describe(EventDetails d) {
@@ -63,6 +66,7 @@ final class AgentSheet {
         put(sheet, "livrables", d.deliverables().stream().map(v -> word(DELIVERABLES, v)).sorted().toList());
         put(sheet, "souvenirs", d.memories().stream().map(v -> word(MEMORIES, v)).sorted().toList());
         put(sheet, "details", d.wishes());
+        put(sheet, "style", word(STYLES, d.style()));
         return sheet;
     }
 

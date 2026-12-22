@@ -50,9 +50,13 @@ export const fetchPhoto = (id: string) => fetch(`${API}/api/v1/public/photos/${e
 
 const publicPath = (slug: string) => `/public/events/${encodeURIComponent(slug)}`;
 
-export async function getPublicEvent(slug: string): Promise<PublicEvent | null> {
+export const getPublicEvent = (slug: string) => findEvent(publicPath(slug));
+/** L'invitation avant sa mise en ligne, avec le lien donné au client. */
+export const getPreview = (token: string) => findEvent(`/public/previews/${encodeURIComponent(token)}`);
+
+async function findEvent(path: string): Promise<PublicEvent | null> {
   try {
-    const event = await call<PublicEvent>(publicPath(slug));
+    const event = await call<PublicEvent>(path);
     return { ...event, photos: event.photos.map((id) => `/photos/${id}`) };
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) return null;

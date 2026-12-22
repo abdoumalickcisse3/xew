@@ -91,6 +91,12 @@ public class EventService {
         return response(event);
     }
 
+    public EventResponse dress(CurrentUser user, UUID id, EventDetails.Style style) {
+        var event = find(user, id);
+        event.update(event.getDetails().in(style), EventRules.priceXof(event.getDetails()));
+        return response(event);
+    }
+
     public EventResponse acceptPrice(CurrentUser user, UUID id, int priceXof) {
         var event = find(user, id);
         if (priceXof <= 0 || EventRules.priceXof(event.getDetails()) != priceXof) throw new BusinessException(HttpStatus.CONFLICT, "Le tarif a changé");
@@ -110,7 +116,16 @@ public class EventService {
 
     @Transactional(readOnly = true)
     public PublicEventResponse publicView(String slug) {
-        var event = findPublished(slug);
+        return guestView(findPublished(slug));
+    }
+
+    /** Ce que verront les invités, même avant la mise en ligne. */
+    @Transactional(readOnly = true)
+    PublicEventResponse guestView(UUID id) {
+        return guestView(find(CurrentUser.XEW_TEAM, id));
+    }
+
+    private PublicEventResponse guestView(Event event) {
         return PublicEventResponse.from(event, photosOf(List.of(event)).getOrDefault(event.getId(), List.of()));
     }
 

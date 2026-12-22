@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-const OR = ['#d9b86a', '#a8823a', '#f6e7c6', '#c9a457', '#ffffff'];
+const OR = ['var(--gold2)', 'var(--gold)', 'var(--on-deep)', 'var(--gold2)', '#ffffff'];
 
 /** Donne vie à la page déjà écrite par le serveur : enveloppe, confettis, apparitions, menu. */
 export function Animations() {
