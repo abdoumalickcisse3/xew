@@ -3,7 +3,7 @@
 Raconte ta fête à la voix, Xew crée l'invitation : site, affiche, PDF et vidéo.
 
 - `backend/` : Spring Boot 4.2, Java 25, PostgreSQL. Garde les fiches des fêtes, calcule ce qui manque et le tarif, reçoit les réponses des invités.
-- `web/` : Next.js 16. Affiche l'invitation d'une fête à partir de sa fiche.
+- `web/` : Next.js 16. L'application (`src/app/(app)`) et l'invitation d'une fête (`src/app/i`), affichée à partir de sa fiche.
 - `shared/openapi.json` : le contrat entre les deux, écrit par le backend. Les types du site en sortent.
 - `infra/` : tout ce qui tourne sur le serveur.
 
@@ -39,8 +39,10 @@ export XEW_LOGIN_SENDER=console                       # le code de connexion s'�
 docker compose exec postgres createdb -U xew xew_test   # une seule fois
 (cd backend && mvn verify)
 (cd web && npm run types && npm test)
-(cd web && npm run e2e)                                # le backend et le site doivent tourner
+(cd web && XEW_LOGS='cat journal-du-backend.log' npm run e2e)   # le backend et le site doivent tourner
 ```
+
+Le test de connexion lit le code dans le journal du backend : `XEW_LOGS` est la commande qui l'affiche.
 
 Quand l'API change :
 
@@ -49,10 +51,17 @@ Quand l'API change :
 (cd web && npm run contract)
 ```
 
+## Écrans
+
+Les écrans suivent le prototype Figma « Xew — Prototype », avec ses mesures et ses couleurs, dans `web/src/app/(app)`. Ceux qui ne sont pas encore codés mènent à `/bientot`.
+
+Les aides vocales sont dans `web/public/voice/`, une par langue (`wo-`, `fr-`).
+
 ## Sécurité
 
 - Un client se connecte avec son numéro et un code de 4 chiffres : 5 essais par code, 5 codes par jour et par numéro.
 - Les codes et les jetons ne sont jamais dans la base, seulement leur empreinte.
+- Dans le navigateur, le jeton est dans un cookie que le JavaScript ne peut pas lire.
 - Un client ne voit que ses fêtes. Celle d'un autre répond « introuvable ».
 - Les actions importantes sont gardées dans `audit_log`.
 
