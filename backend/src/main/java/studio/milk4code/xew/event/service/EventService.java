@@ -11,11 +11,13 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import studio.milk4code.xew.audit.AuditLog;
 import studio.milk4code.xew.common.error.BusinessException;
 import studio.milk4code.xew.event.domain.Event;
 import studio.milk4code.xew.event.domain.EventDetails;
 import studio.milk4code.xew.event.dto.EventResponse;
 import studio.milk4code.xew.event.repository.EventRepository;
+import studio.milk4code.xew.identity.CurrentUser;
 
 @Service
 @Transactional
@@ -23,30 +25,33 @@ public class EventService {
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final String ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789";
     private final EventRepository events;
+    private final AuditLog audit;
     private final Clock clock;
 
-    EventService(EventRepository events, Clock clock) {
+    EventService(EventRepository events, AuditLog audit, Clock clock) {
         this.events = events;
+        this.audit = audit;
         this.clock = clock;
     }
 
     @Transactional(readOnly = true)
-    public List<EventResponse> list() {
-        return events.findTop200ByOrderByCreatedAtDesc().stream().map(EventService::response).toList();
+    public List<EventResponse> list(CurrentUser user) {
+        var found = user.isAdmin() ? events.findTop200ByOrderByCreatedAtDesc() : events.findTop200ByOwnerIdOrderByCreatedAtDesc(user.id());
+        return found.stream().map(EventService::response).toList();
     }
 
     @Transactional(readOnly = true)
-    public EventResponse get(UUID id) {
-        return response(find(id));
+    public EventResponse get(CurrentUser user, UUID id) {
+        return response(find(user, id));
     }
 
-    public EventResponse create(EventDetails details) {
+    public EventResponse create(CurrentUser user, EventDetails details) {
         checkDetails(details);
-        return response(events.saveAndFlush(new Event(slug(details), details)));
+        return response(events.saveAndFlush(new Event(user.id(), slug(details), details)));
     }
 
-    public EventResponse update(UUID id, EventDetails details) {
-        var event = find(id);
+    public EventResponse update(CurrentUser user, UUID id, EventDetails details) {
+        var event = find(user, id);
         checkDetails(details);
         // Un site en ligne ne doit jamais devenir incomplet.
         if (event.isPublished()) checkPublishable(details);
@@ -54,11 +59,12 @@ public class EventService {
         return response(event);
     }
 
-    public EventResponse publish(UUID id) {
-        var event = find(id);
+    public EventResponse publish(CurrentUser user, UUID id) {
+        var event = find(user, id);
         checkDetails(event.getDetails());
         checkPublishable(event.getDetails());
         event.publish();
+        audit.record(user.auditName(), "EVENT_PUBLISHED", id);
         return response(event);
     }
 
@@ -67,8 +73,10 @@ public class EventService {
         return events.findBySlugAndStatus(slug, Event.Status.PUBLISHED).orElseThrow(() -> BusinessException.notFound("Fête introuvable"));
     }
 
-    private Event find(UUID id) {
-        return events.findById(id).orElseThrow(() -> BusinessException.notFound("Fête introuvable"));
+    /** La fête d'une autre personne n'existe pas pour ce client : même réponse que pour une adresse inconnue. */
+    private Event find(CurrentUser user, UUID id) {
+        var event = user.isAdmin() ? events.findById(id) : events.findByIdAndOwnerId(id, user.id());
+        return event.orElseThrow(() -> BusinessException.notFound("Fête introuvable"));
     }
 
     private void checkDetails(EventDetails details) {

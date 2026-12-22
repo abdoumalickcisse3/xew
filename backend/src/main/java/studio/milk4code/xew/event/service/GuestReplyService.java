@@ -9,6 +9,7 @@ import studio.milk4code.xew.event.domain.GuestReply;
 import studio.milk4code.xew.event.dto.GuestReplyRequest;
 import studio.milk4code.xew.event.dto.GuestReplySummary;
 import studio.milk4code.xew.event.repository.GuestReplyRepository;
+import studio.milk4code.xew.identity.CurrentUser;
 
 @Service
 @Transactional
@@ -31,7 +32,7 @@ public class GuestReplyService {
     }
 
     @Transactional(readOnly = true)
-    public GuestReplySummary summary(UUID eventId) {
-        return GuestReplySummary.from(replies.findByEventIdOrderByCreatedAtDesc(events.get(eventId).id()));
+    public GuestReplySummary summary(CurrentUser user, UUID eventId) {
+        return GuestReplySummary.from(replies.findByEventIdOrderByCreatedAtDesc(events.get(user, eventId).id()));
     }
 }

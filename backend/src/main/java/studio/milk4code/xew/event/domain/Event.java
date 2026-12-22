@@ -19,6 +19,7 @@ public class Event {
     public enum Status { DRAFT, PUBLISHED }
 
     @Id private UUID id;
+    private UUID ownerId;
     private String slug;
     @Enumerated(EnumType.STRING) private Status status;
     @JdbcTypeCode(SqlTypes.JSON) private EventDetails details;
@@ -28,8 +29,9 @@ public class Event {
 
     protected Event() {}
 
-    public Event(String slug, EventDetails details) {
+    public Event(UUID ownerId, String slug, EventDetails details) {
         this.id = UUID.randomUUID();
+        this.ownerId = ownerId;
         this.slug = slug;
         this.status = Status.DRAFT;
         this.details = details;
@@ -48,6 +50,8 @@ public class Event {
     }
 
     public UUID getId() { return id; }
+
+    public UUID getOwnerId() { return ownerId; }
 
     public String getSlug() { return slug; }
 

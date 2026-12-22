@@ -10,3 +10,6 @@ playwright-report/
 .idea/
 next-env.d.ts
 *.tsbuildinfo
+infra/backups/
+infra/.version
+infra/.deploy.lock

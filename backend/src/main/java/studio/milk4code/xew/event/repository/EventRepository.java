@@ -9,5 +9,9 @@ import studio.milk4code.xew.event.domain.Event;
 public interface EventRepository extends JpaRepository<Event, UUID> {
     List<Event> findTop200ByOrderByCreatedAtDesc();
 
+    List<Event> findTop200ByOwnerIdOrderByCreatedAtDesc(UUID ownerId);
+
+    Optional<Event> findByIdAndOwnerId(UUID id, UUID ownerId);
+
     Optional<Event> findBySlugAndStatus(String slug, Event.Status status);
 }

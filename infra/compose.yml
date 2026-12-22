@@ -1,0 +1,59 @@
+# Xew en production. Lancé par infra/deploy.sh, jamais à la main.
+name: xew
+x-commun: &commun
+  restart: unless-stopped
+  security_opt: ['no-new-privileges:true']
+  logging: { driver: json-file, options: { max-size: 10m, max-file: '5' } }
+
+services:
+  postgres:
+    <<: *commun
+    image: public.ecr.aws/docker/library/postgres:16
+    environment:
+      POSTGRES_USER: xew
+      POSTGRES_DB: xew
+      POSTGRES_PASSWORD: ${XEW_DB_PASSWORD:?}
+    volumes: ['donnees:/var/lib/postgresql/data']
+    networks: [prive]
+    mem_limit: 512m
+    healthcheck: { test: ['CMD', 'pg_isready', '-U', 'xew', '-d', 'xew'], interval: 5s, retries: 12 }
+
+  backend:
+    <<: *commun
+    image: ghcr.io/abdoumalickcisse3/xew-backend:${XEW_VERSION:?}
+    environment:
+      XEW_BIND_ADDRESS: 0.0.0.0
+      XEW_DB_URL: jdbc:postgresql://postgres:5432/xew
+      XEW_DB_PASSWORD: ${XEW_DB_PASSWORD:?}
+      XEW_ADMIN_TOKEN: ${XEW_ADMIN_TOKEN:?}
+      XEW_SECRET: ${XEW_SECRET:?}
+      XEW_LOGIN_SENDER: ${XEW_LOGIN_SENDER:-none}
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
+    depends_on: { postgres: { condition: service_healthy } }
+    networks: [prive, sortie]
+    mem_limit: 768m
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    stop_grace_period: 30s
+    healthcheck: { test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/actuator/health/readiness'], interval: 5s, start_period: 60s, retries: 6 }
+
+  web:
+    <<: *commun
+    image: ghcr.io/abdoumalickcisse3/xew-web:${XEW_VERSION:?}
+    environment:
+      XEW_API_URL: http://backend:8080
+    depends_on: { backend: { condition: service_healthy } }
+    networks: [prive, sortie]
+    # Seul port ouvert, et seulement sur le serveur lui-même : Caddy s'y connecte et ajoute le HTTPS.
+    ports: ['127.0.0.1:${XEW_WEB_PORT:-3100}:3000']
+    mem_limit: 384m
+    cap_drop: [ALL]
+    healthcheck: { test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/'], interval: 5s, start_period: 20s, retries: 6 }
+
+networks:
+  # La base n'a aucun accès à internet.
+  prive: { internal: true }
+  sortie: {}
+volumes:
+  donnees:

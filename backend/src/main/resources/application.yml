@@ -4,16 +4,31 @@ spring:
     url: ${XEW_DB_URL:jdbc:postgresql://localhost:5432/xew}
     username: ${XEW_DB_USER:xew}
     password: ${XEW_DB_PASSWORD:xew}
+    hikari.maximum-pool-size: 10
   jpa:
     open-in-view: false
     hibernate.ddl-auto: validate
   jackson:
     deserialization:
       fail-on-unknown-properties: true
+  threads.virtual.enabled: true
+  lifecycle.timeout-per-shutdown-phase: 20s
 server:
   port: ${PORT:8080}
   address: ${XEW_BIND_ADDRESS:127.0.0.1}
-management.endpoints.web.exposure.include: health
+  shutdown: graceful
+  # L'adresse de la personne arrive par Caddy puis Next.js, tous deux sur le réseau privé.
+  forward-headers-strategy: native
+management:
+  endpoints.web.exposure.include: health
+  endpoint.health.probes.enabled: true
+springdoc.api-docs.enabled: false
 xew:
-  # Back-office token. The application refuses to start without it.
+  # Les deux secrets ci-dessous n'ont pas de valeur par défaut : l'application refuse de démarrer sans eux.
   admin-token: ${XEW_ADMIN_TOKEN:}
+  secret: ${XEW_SECRET:}
+  login:
+    # console : le code s'écrit dans le journal (développement). none : connexion fermée.
+    sender: ${XEW_LOGIN_SENDER:none}
+    # Plafond pour tout Xew, contre l'envoi massif de messages payants.
+    max-codes-per-hour: ${XEW_LOGIN_MAX_CODES_PER_HOUR:200}

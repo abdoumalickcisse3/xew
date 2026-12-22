@@ -4,24 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.http.HttpMethod.PUT;
-import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static studio.milk4code.xew.TestApi.read;
 
-import com.jayway.jsonpath.JsonPath;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpMethod;
-import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import studio.milk4code.xew.IntegrationTest;
+import studio.milk4code.xew.TestApi;
 
-/** Parcours complet sur une vraie base PostgreSQL. */
-@SpringBootTest(properties = {
-    "xew.admin-token=jeton-de-test-de-vingt-quatre-caracteres",
-    "spring.datasource.url=${XEW_DB_URL_TEST:jdbc:postgresql://localhost:5432/xew_test}"
-})
-@AutoConfigureMockMvc
+@IntegrationTest
 class EventFlowTest {
     static final String EVENTS = "/api/v1/events";
     static final String DETAILS = """
@@ -30,22 +23,18 @@ class EventFlowTest {
              "deliverables":["SITE"],"memories":["BEFORE"],"wishes":["drone le jour J"],"location":{"lat":14.7215,"lon":-17.4634}}"""
             .formatted(LocalDate.now().plusMonths(2));
 
-    @Autowired MockMvcTester mvc;
+    @Autowired TestApi api;
 
     MvcTestResult admin(HttpMethod method, String url, String body) {
-        return mvc.method(method).uri(url).header("Authorization", "Bearer jeton-de-test-de-vingt-quatre-caracteres").contentType(APPLICATION_JSON).content(body).exchange();
+        return api.call(method, url, IntegrationTest.ADMIN_TOKEN, body);
     }
 
     MvcTestResult guest(HttpMethod method, String url, String body) {
-        return mvc.method(method).uri(url).contentType(APPLICATION_JSON).content(body).exchange();
-    }
-
-    static String read(MvcTestResult r, String path) throws Exception {
-        return JsonPath.read(r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8), path).toString();
+        return api.call(method, url, null, body);
     }
 
     @Test
-    void fromTheDetailsToTheGuestReplies() throws Exception {
+    void fromTheDetailsToTheGuestReplies() {
         var created = admin(POST, EVENTS, DETAILS);
         assertThat(created).hasStatus(201);
         assertThat(read(created, "$.priceXof")).isEqualTo("75000");
@@ -76,6 +65,21 @@ class EventFlowTest {
         assertThat(read(incomplete, "$.detail")).isEqualTo("Il manque : time");
         assertThat(admin(PUT, event, DETAILS.replace("17:00", "16:30"))).hasStatusOk();
         assertThat(read(guest(GET, page, ""), "$.moments[0].time")).isEqualTo("16:30");
+    }
+
+    @Test
+    void aCustomerOnlySeesTheirOwnEvents() {
+        String awa = api.newCustomer(), moussa = api.newCustomer();
+        String event = EVENTS + "/" + read(api.call(POST, EVENTS, awa, DETAILS), "$.id");
+
+        assertThat(api.call(GET, event, awa, "")).hasStatusOk();
+        assertThat(read(api.call(GET, EVENTS, awa, ""), "$.length()")).isEqualTo("1");
+        assertThat(read(api.call(GET, EVENTS, moussa, ""), "$.length()")).isEqualTo("0");
+        assertThat(api.call(GET, event, moussa, "")).hasStatus(404);
+        assertThat(api.call(PUT, event, moussa, DETAILS)).hasStatus(404);
+        assertThat(api.call(POST, event + "/publish", moussa, "")).hasStatus(404);
+        assertThat(api.call(GET, event + "/replies", moussa, "")).hasStatus(404);
+        assertThat(admin(GET, event, "")).as("l'équipe Xew peut aider").hasStatusOk();
     }
 
     @Test
