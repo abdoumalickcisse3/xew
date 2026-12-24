@@ -38,8 +38,8 @@ export async function windowOf(screen: string, { x, y, width, height }: typeof F
 }
 
 /** L'espace d'Aref Ruqaa est trop étroite dans une image : on écarte les mots nous-mêmes. */
-export const spaced = (text: string, gap: number, justifyContent = 'center') => (
-  <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent, columnGap: gap }}>{text.split(' ').map((word, i) => <div key={i}>{word}</div>)}</div>
+export const spaced = (text: string, gap: number, justifyContent = 'center', flexWrap: 'wrap' | 'nowrap' = 'wrap') => (
+  <div style={{ display: 'flex', flexWrap, justifyContent, columnGap: gap }}>{text.split(' ').map((word, i) => <div key={i}>{word}</div>)}</div>
 );
 
 /** Ce que l'affiche et la vidéo partagent : le mur de nuit, l'arche, la plaque de zellige, et les morceaux remplis par la fiche. */
@@ -69,7 +69,7 @@ export async function loadKit(event: PublicEvent, width: number, photo?: string)
     plate: (node: string, size: number) => (
       <div style={{ display: 'flex', padding: u(5), borderRadius: u(26), background: line, boxShadow: `0 ${u(14)}px ${u(30)}px #000000a0` }}>
         <div style={{ display: 'flex', padding: u(6), borderRadius: u(22), background: '#0f1d63' }}>
-          <div style={{ display: 'flex', padding: `${u(size * 0.26)}px ${u(size * 0.8)}px ${u(size * 0.36)}px`, border: `${u(2)}px solid ${gold}`, borderRadius: u(17), backgroundImage: `url(${tiles})`, backgroundSize: `${u(120)}px ${u(120)}px`, fontFamily: 'Aref Ruqaa', fontSize: u(size), lineHeight: 1.25, color: '#fff3d2' }}>{spaced(node, u(size * 0.27))}</div>
+          <div style={{ display: 'flex', padding: `${u(size * 0.26)}px ${u(size * 0.8)}px ${u(size * 0.36)}px`, border: `${u(2)}px solid ${gold}`, borderRadius: u(17), backgroundImage: `url(${tiles})`, backgroundSize: `${u(120)}px ${u(120)}px`, fontFamily: 'Aref Ruqaa', fontSize: u(size), lineHeight: 1.25, color: '#fff3d2' }}>{spaced(node, u(size * 0.27), 'center', 'nowrap')}</div>
         </div>
       </div>
     ),

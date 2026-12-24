@@ -57,7 +57,7 @@ export async function drawInvitation(event: PublicEvent, { width, height }: { wi
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: u(36), marginTop: gap(30) }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: u(4), alignItems: code ? 'flex-start' : 'center', textAlign: code ? 'left' : 'center', maxWidth: u(code ? 520 : 820) }}>
-            <div style={{ fontFamily: 'Aref Ruqaa', fontSize: u(place.length > 34 ? 32 : 38), lineHeight: 1.25, color: gold }}>{spaced(atPlace(place), u(place.length > 34 ? 9 : 11), code ? 'flex-start' : 'center')}</div>
+            <div style={{ display: 'flex', fontFamily: 'Aref Ruqaa', fontSize: u(place.length > 34 ? 32 : 38), lineHeight: 1.25, color: gold }}>{spaced(atPlace(place), u(place.length > 34 ? 9 : 11), code ? 'flex-start' : 'center')}</div>
             {main.landmark && <div style={{ fontSize: u(25), lineClamp: 2 }}>{main.landmark}</div>}
           </div>
           {code && (
