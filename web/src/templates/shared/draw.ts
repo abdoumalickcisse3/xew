@@ -17,6 +17,8 @@ const FONTS = [
   ['Gilda Display', 'gilda-display-latin-400-normal.woff', 400, 'normal'],
   ['Luxurious Script', 'luxurious-script-latin-400-normal.woff', 400, 'normal'],
   ['Bodoni Moda', 'bodoni-moda-latin-400-normal.woff', 400, 'normal'],
+  ['Ephesis', 'ephesis-latin-400-normal.woff', 400, 'normal'],
+  ['Aref Ruqaa', 'aref-ruqaa-latin-400-normal.woff', 400, 'normal'],
   ['Jost', 'jost-latin-400-normal.woff', 400, 'normal'],
   ['Jost', 'jost-latin-500-normal.woff', 500, 'normal'],
   ['Jost', 'jost-latin-600-normal.woff', 600, 'normal'],

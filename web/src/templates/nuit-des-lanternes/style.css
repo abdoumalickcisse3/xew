@@ -1,0 +1,179 @@
+/* La nuit et l'or : un mur bleu nuit gravé d'étoiles, des lanternes, des feuilles crème pour bien lire. */
+.lanternes{
+  color-scheme:light;--w:min(100vw,600px);--night:#0b1440;--deep:#060c2a;--blue:#1b2f86;--cream:#fbf3df;--ink:#17205a;--soft:#4d5484;--gold:#f1cf86;--brass:#8a5d14;--line:#d9a94e;--pale:#dfe3f7;
+  min-height:100svh;background:var(--deep) url(/templates/nuit-des-lanternes/motif.svg) center top/130px;color:var(--pale);font:400 17px/1.6 Jost,sans-serif;overflow-wrap:anywhere;
+
+  *{box-sizing:border-box;min-width:0}
+  img{display:block;max-width:100%}
+  p{margin:0 0 12px}
+  main{position:relative;width:var(--w);margin:auto;overflow:clip;box-shadow:0 0 70px #000a;background:linear-gradient(#0b1440d9,#0b1440d9),var(--night) url(/templates/nuit-des-lanternes/motif.svg) center top/128px}
+  section{position:relative;padding:58px 24px;text-align:center}
+  h1,h2,h3{margin:0;font-weight:400}
+  .script{font-family:Ephesis,cursive;font-weight:400}
+  .caps{font:500 13.5px/1.6 Jost,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:var(--pale)}
+  .soft{font-size:15px}
+  .line{display:inline-flex;align-items:center;min-height:46px;padding:8px 24px;border:1.5px solid var(--line);border-radius:23px;background:none;color:var(--gold);font:500 15px Jost;text-decoration:none;cursor:pointer}
+  :is(a,button,input,select,textarea):focus-visible{outline:3px solid var(--line);outline-offset:3px}
+  .names i{font-style:normal}
+  .title{margin-bottom:24px}
+  .title img{width:min(92%,400px);margin:0 auto 2px;aspect-ratio:1000/260}
+  h2{font:400 clamp(33px,calc(var(--w)*.094),52px)/1.2 'Aref Ruqaa',serif;color:var(--gold);text-wrap:balance}
+
+  .paper{position:relative;max-width:440px;margin:auto;padding:28px 20px;border-radius:18px;background:var(--cream);color:var(--ink);box-shadow:inset 0 0 0 6px var(--cream),inset 0 0 0 7.5px var(--line),0 18px 34px -10px #0009}
+  .paper :is(.caps,.soft){color:var(--soft)}
+
+  /* L'entrée. Le mur et le fond ont la même taille, calés en haut : les prénoms ne sont jamais coupés. */
+  .gift{--g:max(var(--w),45.1svh);position:fixed;inset:0;z-index:60;width:var(--w);margin:auto;padding:0;border:0;background:var(--deep);overflow:hidden;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+  .gift>*{position:absolute}
+  .gift>.far,.wall{left:50%;top:0;width:var(--g);max-width:none;height:calc(var(--g)*2.2222);margin-left:calc(var(--g)*-.5);transform-origin:52% 47%;will-change:transform}
+  .wall>*{position:absolute;left:0;top:0;width:100%;height:100%}
+  .lights{visibility:hidden}
+  .label{height:20%;top:5.2%;padding:0 max(15%,calc(50% - var(--w)*.37));display:grid;align-content:center;justify-items:center}
+  .label .caps{font-size:min(calc(var(--w)*.031),14.5px);line-height:1.45;letter-spacing:.12em;text-wrap:balance}
+  .names{display:grid;font-size:min(calc(var(--w)*.2),10.5svh,calc(var(--w)*.86/var(--letters)));line-height:1.02;color:var(--gold);outline:0}
+  .names i{font-size:.6em;line-height:.85;color:var(--line)}
+  .names.together{display:block;white-space:nowrap;line-height:1.25;font-size:min(calc(var(--w)*.17),11svh,calc(var(--w)*.84/var(--all)))}
+  .names.together i{font-size:.8em;padding:0 .06em}
+  .label .names{font-size:min(calc(var(--w)*.13),calc(var(--w)*.62/var(--letters)));line-height:.98}
+  .label .names i{line-height:.7}
+  .label .names.together{font-size:min(calc(var(--w)*.15),calc(var(--w)*.6/var(--all)));line-height:1.3}
+  .wall .spot{left:31%;top:43.5%;width:0;height:0}
+  .hint{left:0;right:0;bottom:max(5svh,24px);width:max-content;margin:auto;padding:9px 22px;border-radius:22px;background:var(--gold);color:var(--deep)!important;box-shadow:0 5px 18px #0008;animation:ln-breathe 2.6s ease-in-out infinite}
+  .wind{position:fixed;inset:0;z-index:61;width:var(--w);height:100%;margin:auto;pointer-events:none}
+
+  /* L'accueil : les mariés sous l'arche */
+  .hero{min-height:100svh;padding:0 0 26px;display:grid;align-content:start;justify-items:center;overflow:hidden;background:radial-gradient(90% 50% at 50% 30%,#2a49a8aa,#0000)}
+  .scene{position:relative;width:min(100%,58svh);aspect-ratio:1200/1400}
+  .hero:has(.names:not(.together)) .scene{width:min(100%,50svh)}
+  .scene>img:last-child,.hole{position:absolute;inset:0;width:100%;height:100%}
+  /* L'ouverture : la photo est découpée à sa forme exacte. */
+  .hole{-webkit-mask:url(/templates/nuit-des-lanternes/masque.webp) 0 0/100% 100%;mask:url(/templates/nuit-des-lanternes/masque.webp) 0 0/100% 100%}
+  .view{position:absolute;left:16.7%;top:10.7%;width:66.6%;height:76%;object-fit:cover;object-position:50% 25%}
+  .view.initials{height:42%;display:grid;grid-auto-flow:column;place-content:center;align-items:center;color:var(--gold);font-size:min(calc(var(--w)*.17),10svh);line-height:1.2;text-shadow:0 2px 14px #060c2a}
+  .view:has(+.initials){object-position:50% 24%}
+  .view i{font-size:.6em;font-style:normal;padding:0 .14em;color:var(--line)}
+  .words{position:relative;width:100%;margin-top:-4px;padding:0 14px;display:grid;justify-items:center}
+  .bism{width:min(38%,190px);aspect-ratio:3.1;margin-bottom:6px;background:var(--gold);-webkit-mask:url(/templates/ivoire-et-or/bism.png) center/contain no-repeat;mask:url(/templates/ivoire-et-or/bism.png) center/contain no-repeat}
+  .families{margin:0;font-size:16px}
+  .families:first-child{margin-top:22px}
+  .invite{margin:4px 0 0;font-size:17px}
+  .down{width:44px;height:44px;margin-top:2px;display:grid;place-items:center}
+  .down svg{width:24px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:ln-down 2s ease-in-out infinite}
+
+  .verse{padding-block:36px;background:linear-gradient(#0000,#060c2acc 18% 82%,#0000)}
+  .verse .ar{font:400 27px/2 Amiri,serif;direction:rtl;margin-bottom:16px;color:var(--gold)}
+  .verse .fr{font:italic 500 21px/1.6 'Cormorant Garamond',serif;max-width:440px;margin:0 auto 16px;color:#fff}
+
+  /* La date dans la lumière d'une lanterne */
+  .day{padding-bottom:40px}
+  .beam{position:relative;max-width:440px;margin:auto}
+  .light{position:relative;z-index:1;display:block;width:min(calc(var(--w)*.4),210px);aspect-ratio:700/1100;margin:-14px auto 0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .light>img{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 0;animation:ln-sway 5s ease-in-out infinite}
+  .lit{opacity:0;transition:opacity .9s}
+  .done .lit{opacity:1;filter:drop-shadow(0 0 22px #ffb84d99)}
+  .done .light{cursor:default}
+  .halo{position:absolute;left:50%;top:-20px;width:150%;height:min(calc(var(--w)*1.12),590px);transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity 1.4s .2s;background:radial-gradient(44% 34% at 50% 42%,#ffc35a66,#0000),radial-gradient(38% 20% at 50% 84%,#ffcf7a59,#0000)}
+  .done .halo{opacity:1}
+  .pool{position:relative;min-height:138px;display:grid;place-items:center;margin-top:-4px}
+  .pool>*{grid-area:1/1}
+  .hidden-date{visibility:hidden;opacity:0;font:400 clamp(38px,calc(var(--w)*.115),62px)/1.1 'Aref Ruqaa',serif;color:#ffe9b8;text-shadow:0 0 26px #ffb23f}
+  .hidden-date b{display:block;font-weight:400;font-size:1.1em;color:var(--gold)}
+  .done .hidden-date{visibility:visible;opacity:1;transition:opacity 1.2s .5s;}
+  .after{visibility:hidden;opacity:0;height:0;overflow:hidden}
+  .done .after{visibility:visible;height:auto;opacity:1;animation:ln-rise 1s .9s both}
+  .full{margin:0;font-size:clamp(46px,calc(var(--w)*.13),70px);line-height:1.2;color:var(--gold);text-transform:capitalize}
+  .cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px;margin:12px auto 24px}
+  .cd>div{padding:10px 0 8px;border-radius:12px;background:#13205f;box-shadow:inset 0 0 0 1px #d9a94e88}
+  .cd b{display:block;font:400 30px/1.15 'Aref Ruqaa',serif;color:var(--gold)}
+  .cd small{font:400 13px Jost;color:var(--pale)}
+
+  /* Le programme : une lanterne s'allume à chaque moment */
+  .steps{position:relative;max-width:480px;margin:auto}
+  .cord{--grown:0px;position:absolute;left:25px;top:-24px;bottom:-20px;width:2px;background:linear-gradient(var(--line) var(--grown),#d9a94e40 var(--grown))}
+  .program ol{list-style:none;margin:0;padding:0;display:grid;gap:30px}
+  .program li{position:relative;padding-left:66px}
+  .lantern{position:absolute;left:-9px;top:4px;width:70px;aspect-ratio:700/1100;background:radial-gradient(closest-side,#0b1440 60%,#0000)}
+  .lantern img{position:absolute;inset:0}
+  .now .lit{opacity:1;filter:drop-shadow(0 0 12px #ffb84dcc)}
+  .tag{padding:22px 16px 20px}
+  .disc svg{display:block;width:44px;margin:0 auto 4px;fill:none;stroke:var(--brass);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .tag h3{font:400 clamp(26px,calc(var(--w)*.072),35px)/1.2 'Aref Ruqaa',serif;color:var(--blue)}
+  .tag .caps{color:var(--brass)}
+  .tag .time{font:400 30px/1.3 'Aref Ruqaa',serif}
+  .tag p{margin:2px 0 0;line-height:1.4}
+
+  .album{padding-inline:0}
+  .gal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 14% 34px;scrollbar-width:none}
+  .gal::-webkit-scrollbar{display:none}
+  .gal figure{flex:0 0 100%;margin:0;padding:12px;scroll-snap-align:center;border-radius:200px 200px 18px 18px;background:var(--cream);box-shadow:inset 0 0 0 5px var(--cream),inset 0 0 0 6.5px var(--line),0 20px 30px -8px #000a;transform:scale(.92);transition:transform .5s}
+  .gal figure.cur{transform:none}
+  .gal figure button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+  .gal img{border-radius:190px 190px 10px 10px;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 25%}
+  .galnav{display:flex;justify-content:center;align-items:center;gap:18px}
+  .galnav button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--gold);font-size:24px;line-height:1;cursor:pointer}
+  .lb{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:20px;border:0;background:#04081df5}
+  .lb[open]{display:grid;place-items:center}
+  .lb::backdrop{background:none}
+  .lb img{max-height:86vh;border-radius:10px}
+  .lb button{position:absolute;z-index:1;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:var(--cream);color:var(--ink);font-size:28px;line-height:1;cursor:pointer}
+
+  /* Le lieu, sur une plaque de zellige bleu */
+  .plaque{position:relative;z-index:1;width:fit-content;max-width:min(94%,420px);margin:0 auto -24px;padding:20px 30px;border-radius:14px;color:#fff6dd;background:linear-gradient(#16298099,#16298099),#1c3490 url(/templates/nuit-des-lanternes/motif.svg) center/52px;box-shadow:inset 0 0 0 3px var(--line),inset 0 0 0 6px #0f1d63,inset 0 0 0 7px #f1cf86aa,0 14px 22px -6px #000b}
+  .plaque h3{font:400 25px/1.25 'Aref Ruqaa',serif;text-wrap:balance}
+  .venue .paper{padding:44px 20px 14px}
+  .venue .caps{letter-spacing:.1em;text-wrap:balance}
+  .map{height:220px;margin-top:14px;background:#e4e6d6;border-radius:10px;overflow:hidden}
+  .map iframe{width:100%;height:100%;border:0}
+  .ways{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+  .ways a{display:grid;place-items:center;min-height:50px;border-radius:25px;background:var(--ink);color:#fff;font-weight:500;font-size:16px;text-decoration:none}
+  .ways a+a{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+  .ghost{min-height:46px;border:0;background:none;color:var(--soft);font:500 15px Jost;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+  .copied{display:block;min-height:20px;font-size:14px;color:var(--brass)}
+
+  /* La réponse : le croissant suspendu */
+  .seal{width:min(calc(var(--w)*.62),310px);aspect-ratio:1;object-fit:contain;margin:-22px auto -8px}
+  .press{display:block;margin:auto;padding:0;border:0;background:none;cursor:pointer;color:inherit}
+  .press:not(:disabled) .seal{transform-origin:46% 0;animation:ln-sway 5s ease-in-out infinite}
+  .open .seal{width:min(calc(var(--w)*.4),200px);transition:width .6s;filter:drop-shadow(0 0 20px #ffc35a88)}
+  .press .caps{display:block;color:var(--gold)}
+  .open .press .caps{display:none}
+  .unfold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .9s cubic-bezier(.3,.9,.3,1),visibility .9s}
+  .unfold>div{overflow:hidden}
+  .open .unfold{grid-template-rows:1fr;visibility:visible}
+  .reply form,.unfold .msg:only-child{max-width:440px;margin:0 auto 34px;padding:24px 18px;border-radius:14px;background:var(--cream);color:var(--ink)}
+  .reply form{display:grid;gap:14px;text-align:left}
+  .reply label{display:grid;gap:6px;font-size:16px}
+  .reply :is(input:not([type=radio]),select,textarea){width:100%;min-height:50px;padding:12px 14px;border:1px solid #a9a79f;border-radius:10px;background:#fff;color:var(--ink);font:400 17px/1.4 Jost}
+  .choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .choice label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:8px;border:1px solid #a9a79f;border-radius:10px;background:#fff;cursor:pointer;line-height:1.25}
+  .choice label:has(:checked){background:#fdebc3;border-color:var(--brass)}
+  .choice input{flex:none;accent-color:var(--ink)}
+  .send{min-height:56px;border:0;border-radius:28px;background:var(--ink);color:#fff;font:500 17px Jost;cursor:pointer}
+  .send:disabled{opacity:.6;cursor:wait}
+  .msg{margin:0;text-align:center}
+  .msg.erreur{color:#a01f1f}
+
+  /* Les mercis, devant la mosquée ou la ville au clair de lune */
+  .thanks{padding:64px 26px calc(var(--w)*1.72);overflow:hidden}
+  .thanks .rv{position:relative;z-index:1}
+  .honor{font:400 clamp(29px,calc(var(--w)*.082),44px)/1.2 'Aref Ruqaa',serif;color:var(--gold)}
+  .thanks .sign{margin:12px 0 6px}
+  .thanks .far{position:absolute;left:0;bottom:calc(var(--w)*-.2);width:100%;max-width:none;-webkit-mask:linear-gradient(#0000 14%,#000 34%);mask:linear-gradient(#0000 14%,#000 34%)}
+  .bunch{position:absolute;left:0;bottom:calc(var(--w)*-.04);width:100%;aspect-ratio:1100/900;pointer-events:none}
+
+  nav{position:fixed;z-index:40;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 24px);margin:auto;padding:5px;display:flex;gap:2px;border-radius:28px;background:#fbf3dff5;box-shadow:0 0 0 1px var(--line),0 12px 28px #000a;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .4s,transform .4s,visibility .4s}
+  nav.ready:not(.hide){opacity:1;visibility:visible;transform:none}
+  nav a{display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:22px;color:var(--ink);font:500 15px Jost;text-decoration:none}
+  nav a.yes{background:var(--ink);color:#fff}
+  .rv{opacity:0;transform:translateY(24px);transition:opacity .9s,transform .9s}
+  .rv.on{opacity:1;transform:none}
+}
+@keyframes ln-breathe{50%{transform:translateY(3px)}}
+@keyframes ln-down{50%{transform:translateY(5px)}}
+@keyframes ln-rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes ln-sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+html:has(.lanternes){scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html:has(.lanternes){scroll-behavior:auto}
+  .lanternes :is(.rv,.down svg,.light>img,.lit,.halo,.hidden-date,.done .after,.hint,.unfold,.seal){transition:none;animation:none!important}
+}

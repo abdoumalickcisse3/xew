@@ -450,7 +450,7 @@ export interface components {
             /** @enum {string} */
             religion?: "MUSLIM" | "CHRISTIAN" | "OTHER";
             /** @enum {string} */
-            style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE";
+            style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES";
             /** @enum {string} */
             type?: "WEDDING" | "BAPTISM" | "BIRTHDAY" | "OTHER";
             wishes?: string[];
@@ -585,13 +585,13 @@ export interface components {
             site: boolean;
             slug: string;
             /** @enum {string} */
-            style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE";
+            style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES";
             /** @enum {string} */
             type: "WEDDING" | "BAPTISM" | "BIRTHDAY" | "OTHER";
         };
         StyleRequest: {
             /** @enum {string} */
-            style: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE";
+            style: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES";
         };
         ToolRequest: {
             args?: {

@@ -14,6 +14,9 @@ import { filmAnnouncement as ivoireFilm } from './ivoire-et-or/video';
 import { NoeudEmeraude } from './noeud-emeraude/NoeudEmeraude';
 import { drawInvitation as noeudPoster } from './noeud-emeraude/poster';
 import { filmAnnouncement as noeudFilm } from './noeud-emeraude/video';
+import { NuitDesLanternes } from './nuit-des-lanternes/NuitDesLanternes';
+import { drawInvitation as nuitPoster } from './nuit-des-lanternes/poster';
+import { filmAnnouncement as nuitFilm } from './nuit-des-lanternes/video';
 import { PortailBougainvilliers } from './portail-bougainvilliers/PortailBougainvilliers';
 import { drawInvitation as portailPoster } from './portail-bougainvilliers/poster';
 import { filmAnnouncement as portailFilm } from './portail-bougainvilliers/video';
@@ -37,6 +40,7 @@ const TEMPLATES: Partial<Record<NonNullable<PublicEvent['style']>, Template>> = 
   NOEUD_EMERAUDE: { Site: NoeudEmeraude, drawInvitation: noeudPoster, filmAnnouncement: noeudFilm, photoInVideo: true },
   PORTAIL_BOUGAINVILLIERS: { Site: PortailBougainvilliers, drawInvitation: portailPoster, filmAnnouncement: portailFilm, photoInVideo: true },
   COFFRET_NACRE: { Site: CoffretNacre, drawInvitation: coffretPoster, filmAnnouncement: coffretFilm, photoInVideo: true },
+  NUIT_LANTERNES: { Site: NuitDesLanternes, drawInvitation: nuitPoster, filmAnnouncement: nuitFilm, photoInVideo: true },
 };
 
 /** Le modèle du style choisi. Les styles qui ne sont que des couleurs prennent « Ivoire et or ». */

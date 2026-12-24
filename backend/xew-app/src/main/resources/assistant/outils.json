@@ -122,7 +122,8 @@
                 "enveloppe_lumiere",
                 "noeud_emeraude",
                 "portail_bougainvilliers",
-                "coffret_nacre"
+                "coffret_nacre",
+                "nuit_lanternes"
               ],
               "description": "Modèle choisi par la personne, seulement après le paiement"
             },

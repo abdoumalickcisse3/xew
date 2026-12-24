@@ -16,6 +16,14 @@ const FONTS = {
       f: 0.19, i: 0.17, j: 0.17, l: 0.16, m: 0.43, p: 0.38, t: 0.17, w: 0.44, ' ': 0.16,
     } as Record<string, number>,
   },
+  Ephesis: {
+    average: 0.32,
+    widths: {
+      A: 1.06, B: 0.9, C: 0.74, D: 0.82, E: 0.84, F: 0.76, G: 0.81, H: 0.87, I: 0.52, J: 0.48, K: 0.8, L: 0.69, M: 1.07,
+      N: 0.86, O: 0.93, P: 0.71, Q: 0.94, R: 0.72, S: 0.66, T: 0.76, U: 0.9, V: 0.76, W: 1.08, X: 0.78, Y: 0.73, Z: 0.6,
+      e: 0.25, f: 0.23, i: 0.23, j: 0.21, l: 0.2, m: 0.53, t: 0.22, w: 0.48, ' ': 0.19,
+    } as Record<string, number>,
+  },
 };
 
 /** Largeur des prénoms à la taille de police 1 : le plus long seul, et tous sur une ligne avec leur « & ». Trop longs pour une ligne, ils s'empilent. */
