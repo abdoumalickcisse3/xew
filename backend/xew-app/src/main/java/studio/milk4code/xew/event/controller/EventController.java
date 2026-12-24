@@ -15,20 +15,26 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import studio.milk4code.xew.event.api.EventDetails;
 import studio.milk4code.xew.event.dto.request.LocationRequest;
+import studio.milk4code.xew.event.dto.request.SectionsRequest;
 import studio.milk4code.xew.event.dto.request.StyleRequest;
 import studio.milk4code.xew.event.dto.response.EventResponse;
 import studio.milk4code.xew.event.dto.response.GuestReplySummary;
+import studio.milk4code.xew.event.dto.response.GuestWordResponse;
 import studio.milk4code.xew.event.dto.response.MapResponse;
+import studio.milk4code.xew.event.dto.response.MemoryPhotoResponse;
 import studio.milk4code.xew.event.dto.response.PreviewResponse;
 import studio.milk4code.xew.event.service.EventService;
 import studio.milk4code.xew.event.service.GuestReplyService;
+import studio.milk4code.xew.event.service.GuestWordService;
 import studio.milk4code.xew.event.service.LocationService;
+import studio.milk4code.xew.event.service.MemoryService;
 import studio.milk4code.xew.event.service.PhotoService;
 import studio.milk4code.xew.event.service.PreviewService;
 import studio.milk4code.xew.identity.api.CurrentUser;
@@ -42,13 +48,17 @@ class EventController {
     private final LocationService locations;
     private final PhotoService photos;
     private final PreviewService previews;
+    private final MemoryService memories;
+    private final GuestWordService words;
 
-    EventController(EventService events, GuestReplyService replies, LocationService locations, PhotoService photos, PreviewService previews) {
+    EventController(EventService events, GuestReplyService replies, LocationService locations, PhotoService photos, PreviewService previews, MemoryService memories, GuestWordService words) {
         this.events = events;
         this.replies = replies;
         this.locations = locations;
         this.photos = photos;
         this.previews = previews;
+        this.memories = memories;
+        this.words = words;
     }
 
     @GetMapping
@@ -88,6 +98,12 @@ class EventController {
         return events.dress(user, id, request.style());
     }
 
+    /** « Notre histoire » et « Tenue conseillée », deux sections que le client remplit s'il veut. */
+    @PutMapping("/{id}/sections")
+    EventResponse tell(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @Valid @RequestBody SectionsRequest request) {
+        return events.tell(user, id, request);
+    }
+
     @GetMapping("/{id}/preview")
     PreviewResponse preview(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id) {
         return previews.of(user, id);
@@ -103,6 +119,48 @@ class EventController {
     @DeleteMapping("/{id}/photos/{photoId}")
     EventResponse removePhoto(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @PathVariable UUID photoId) {
         return photos.remove(user, id, photoId);
+    }
+
+    @GetMapping("/{id}/memories")
+    List<MemoryPhotoResponse> memories(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id) {
+        return memories.list(user, id);
+    }
+
+    /** Une photo souvenir par envoi, comme pour l'invitation. Elle paraît aussitôt sur le site. */
+    @PostMapping(value = "/{id}/memories", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    MemoryPhotoResponse addMemory(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @RequestParam EventDetails.Memory moment, @RequestPart MultipartFile photo) throws IOException {
+        return memories.add(user, id, moment, photo.getBytes());
+    }
+
+    @DeleteMapping("/{id}/memories/{photoId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void removeMemory(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @PathVariable UUID photoId) {
+        memories.remove(user, id, photoId);
+    }
+
+    /** Le client accepte la photo d'un invité : elle paraît sur le site. */
+    @PutMapping("/{id}/memories/{photoId}/approval")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void approveMemory(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @PathVariable UUID photoId) {
+        memories.approve(user, id, photoId);
+    }
+
+    @GetMapping("/{id}/words")
+    List<GuestWordResponse> words(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id) {
+        return words.list(user, id);
+    }
+
+    @PutMapping("/{id}/words/{wordId}/approval")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void approveWord(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @PathVariable UUID wordId) {
+        words.approve(user, id, wordId);
+    }
+
+    @DeleteMapping("/{id}/words/{wordId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void removeWord(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @PathVariable UUID wordId) {
+        words.remove(user, id, wordId);
     }
 
     @PostMapping("/{id}/publish")

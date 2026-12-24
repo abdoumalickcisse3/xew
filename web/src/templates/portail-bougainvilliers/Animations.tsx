@@ -60,9 +60,10 @@ export function Animations() {
     page.querySelectorAll('.rv').forEach((e) => seen.observe(e));
 
     // La branche fleurit vers le bas à mesure que l'invité lit le programme.
-    const branch = one<HTMLElement>('.vine');
+    const branch = page.querySelector<HTMLElement>('.vine');
     const steps = [...page.querySelectorAll<HTMLElement>('.program li')];
     const follow = () => {
+      if (!branch) return; // Le jour de la fête et après, il n'y a plus de programme.
       const { top, height } = branch.getBoundingClientRect();
       const grown = Math.min(height, Math.max(0, innerHeight * 0.68 - top));
       branch.style.setProperty('--grown', `${grown}px`);

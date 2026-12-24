@@ -4,6 +4,7 @@ import java.security.SecureRandom;
 import java.text.Normalizer;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -15,14 +16,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import studio.milk4code.xew.audit.api.AuditLog;
 import studio.milk4code.xew.common.error.BusinessException;
-import studio.milk4code.xew.event.api.EventDetails;
 import studio.milk4code.xew.event.api.EventDetails.Location;
+import studio.milk4code.xew.event.api.EventDetails;
 import studio.milk4code.xew.event.domain.Event;
 import studio.milk4code.xew.event.domain.EventPhoto;
+import studio.milk4code.xew.event.dto.request.SectionsRequest;
 import studio.milk4code.xew.event.dto.response.EventResponse;
+import studio.milk4code.xew.event.dto.response.GuestWordResponse;
+import studio.milk4code.xew.event.dto.response.MemoryPhotoResponse;
 import studio.milk4code.xew.event.dto.response.PublicEventResponse;
 import studio.milk4code.xew.event.repository.EventPhotoRepository;
 import studio.milk4code.xew.event.repository.EventRepository;
+import studio.milk4code.xew.event.repository.GuestWordRepository;
 import studio.milk4code.xew.identity.api.CurrentUser;
 
 @Service
@@ -32,12 +37,14 @@ public class EventService {
     private static final String ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789";
     private final EventRepository events;
     private final EventPhotoRepository photos;
+    private final GuestWordRepository words;
     private final AuditLog audit;
     private final Clock clock;
 
-    EventService(EventRepository events, EventPhotoRepository photos, AuditLog audit, Clock clock) {
+    EventService(EventRepository events, EventPhotoRepository photos, GuestWordRepository words, AuditLog audit, Clock clock) {
         this.events = events;
         this.photos = photos;
+        this.words = words;
         this.audit = audit;
         this.clock = clock;
     }
@@ -97,6 +104,13 @@ public class EventService {
         return response(event);
     }
 
+    /** « Notre histoire » et « Tenue conseillée » se changent même après la fête : rien d'autre n'est vérifié. */
+    public EventResponse tell(CurrentUser user, UUID id, SectionsRequest sections) {
+        var event = find(user, id);
+        event.update(event.getDetails().telling(sections.story(), sections.dress()), EventRules.priceXof(event.getDetails()));
+        return response(event);
+    }
+
     public EventResponse acceptPrice(CurrentUser user, UUID id, int priceXof) {
         var event = find(user, id);
         if (priceXof <= 0 || EventRules.priceXof(event.getDetails()) != priceXof) throw new BusinessException(HttpStatus.CONFLICT, "Le tarif a changé");
@@ -114,6 +128,19 @@ public class EventService {
         return events.findBySlugAndStatus(slug, Event.Status.PUBLISHED).orElseThrow(() -> BusinessException.notFound("Fête introuvable"));
     }
 
+    /** La fête, si ses invités peuvent y laisser une photo ou un mot aujourd'hui. */
+    @Transactional(readOnly = true)
+    public Event openToGuests(String slug) {
+        var event = findPublished(slug);
+        if (!EventRules.openToGuests(event.getDetails(), partyDay())) throw BusinessException.invalid("Les photos et les mots ne sont pas ouverts en ce moment.");
+        return event;
+    }
+
+    /** À 3 heures du matin, la fête de la veille n'est pas finie. */
+    private LocalDate partyDay() {
+        return LocalDateTime.now(clock).minusHours(5).toLocalDate();
+    }
+
     @Transactional(readOnly = true)
     public PublicEventResponse publicView(String slug) {
         return guestView(findPublished(slug));
@@ -126,7 +153,11 @@ public class EventService {
     }
 
     private PublicEventResponse guestView(Event event) {
-        return PublicEventResponse.from(event, photosOf(List.of(event)).getOrDefault(event.getId(), List.of()));
+        var today = partyDay();
+        var memories = photos.findByEventIdAndMomentIsNotNullAndApprovedTrueOrderByCreatedAtAscIdAsc(event.getId()).stream().map(MemoryPhotoResponse::from).toList();
+        return PublicEventResponse.from(event, photosOf(List.of(event)).getOrDefault(event.getId(), List.of()), memories,
+                words.findByEventIdAndApprovedTrueOrderByCreatedAtAscIdAsc(event.getId()).stream().map(GuestWordResponse::from).toList(),
+                EventRules.phase(event.getDetails(), today), EventRules.openToGuests(event.getDetails(), today));
     }
 
     /** La fête d'une autre personne n'existe pas pour ce client : même réponse que pour une adresse inconnue. */
@@ -163,7 +194,7 @@ public class EventService {
     }
 
     private Map<UUID, List<UUID>> photosOf(List<Event> found) {
-        return photos.findByEventIdInOrderByCreatedAtAscIdAsc(found.stream().map(Event::getId).toList()).stream()
+        return photos.findByEventIdInAndMomentIsNullOrderByCreatedAtAscIdAsc(found.stream().map(Event::getId).toList()).stream()
                 .collect(Collectors.groupingBy(EventPhoto::getEventId, Collectors.mapping(EventPhoto::getId, Collectors.toList())));
     }
 

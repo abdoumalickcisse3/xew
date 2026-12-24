@@ -58,17 +58,18 @@ export function Animations() {
     page.querySelectorAll('.rv').forEach((e) => seen.observe(e));
 
     // Le chemin avance et les étoiles se posent à mesure que l'invité lit le programme ; le soleil tourne avec lui.
-    const path = one<HTMLElement>('.path');
+    const path = page.querySelector<HTMLElement>('.path');
     const suns = [...page.querySelectorAll<HTMLElement>('.sun')];
     const steps = [...page.querySelectorAll<HTMLElement>('.program li')];
     const follow = () => {
-      const { top, height } = path.getBoundingClientRect();
-      const grown = Math.min(height, Math.max(0, innerHeight * 0.68 - top));
-      path.style.setProperty('--grown', `${grown}px`);
       if (!reduced) suns.forEach((s) => {
         const { top: at } = s.parentElement!.getBoundingClientRect();
         if (Math.abs(at) < 2 * innerHeight) s.style.setProperty('--turn', `${Math.max(-1, Math.min(1, at / innerHeight))}`);
       });
+      if (!path) return; // Le jour de la fête et après, il n'y a plus de programme.
+      const { top, height } = path.getBoundingClientRect();
+      const grown = Math.min(height, Math.max(0, innerHeight * 0.68 - top));
+      path.style.setProperty('--grown', `${grown}px`);
       steps.forEach((s) => s.classList.toggle('now', s.offsetTop + 60 <= grown));
     };
     addEventListener('scroll', follow, { passive: true, signal });

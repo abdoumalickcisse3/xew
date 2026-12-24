@@ -32,14 +32,18 @@ const SQL = process.env.XEW_SQL ?? 'docker exec -i xew-postgres-1 psql -U xew -d
 const API = process.env.XEW_API_URL ?? 'http://localhost:8080';
 
 /** Un mariage à cet état. L'accord se donne à l'agent vocal, fermé ici sans clé Google : on l'écrit donc dans la base. */
-export async function wedding(page: Page, state: string) {
+export async function wedding(page: Page, state: string, memories: string[] = []) {
   const token = await page.evaluate(() => sessionStorage.getItem('xew_token'));
   const r = await page.request.post(`${API}/api/v1/events`, {
     headers: { Authorization: `Bearer ${token}` },
-    data: { type: 'WEDDING', religion: 'MUSLIM', names: ['Khady Sarr', 'Ibrahima Ba'], moments: [{ name: 'Mariage', main: true, date: `${new Date().getFullYear() + 1}-06-12`, time: '17:00', place: 'Yoff' }], deliverables: ['SITE'] },
+    data: { type: 'WEDDING', religion: 'MUSLIM', names: ['Khady Sarr', 'Ibrahima Ba'], moments: [{ name: 'Mariage', main: true, date: `${new Date().getFullYear() + 1}-06-12`, time: '17:00', place: 'Yoff' }], deliverables: ['SITE'], memories },
   });
   expect(r.status()).toBe(201);
   const { id } = await r.json();
   execSync(SQL, { input: `UPDATE events SET ${state} WHERE id = '${id}';` });
   return { id, token };
 }
+
+/** La fête tombe aujourd'hui. Le serveur refuse de passer une fête à une date déjà là, on l'écrit donc dans la base. */
+export const partyToday = (id: string) =>
+  execSync(SQL, { input: `UPDATE events SET details = jsonb_set(details, '{moments,0,date}', to_jsonb(ARRAY[${new Date().toISOString().slice(0, 10).split('-').map(Number).join(', ')}])) WHERE id = '${id}';` });

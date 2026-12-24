@@ -1,7 +1,6 @@
 import { type Href, useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Linking, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { WEB_URL } from '@/config/urls';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { EventCard } from '@/event/events';
 import { colors } from '@/theme';
 import { Press } from '@/components/ui/Press';
@@ -14,10 +13,10 @@ const THUMBS = {
   OTHER: { back: '#fbf7ee', ink: '#8a6a35' },
 };
 
-/** Une fête en ligne ouvre son invitation, un brouillon reprend la conversation. */
+/** Une fête en ligne ouvre son espace, un brouillon reprend la conversation. */
 export function EventLink({ event, style, children }: { event: EventCard; style: StyleProp<ViewStyle>; children: ReactNode }) {
   const router = useRouter();
-  const open = () => (event.published ? Linking.openURL(`${WEB_URL}/i/${event.slug}`) : router.push(`/creer?fete=${event.id}` as Href));
+  const open = () => router.push(`/${event.published ? 'espace' : 'creer'}?fete=${event.id}` as Href);
   return <Press accessibilityRole="link" onPress={open} style={style}>{children}</Press>;
 }
 

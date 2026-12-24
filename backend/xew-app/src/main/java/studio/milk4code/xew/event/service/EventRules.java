@@ -7,11 +7,14 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import studio.milk4code.xew.event.api.EventDetails;
+import studio.milk4code.xew.event.api.EventDetails.Memory;
 import studio.milk4code.xew.event.api.EventDetails.Moment;
 import studio.milk4code.xew.event.api.EventDetails.Type;
 
 /** Ce que le code décide à la place de l'IA : ce qui manque, ce qui est faux, combien ça coûte. */
 final class EventRules {
+    private static final int GUEST_DAYS = 7;
+
     private EventRules() {}
 
     /** Champs encore nécessaires pour créer ce que le client a demandé. */
@@ -37,6 +40,23 @@ final class EventRules {
         for (var m : d.moments()) if (m.date() != null && m.date().isBefore(today)) errors.add(m.name() + " : cette date est déjà passée");
         if (!d.memories().isEmpty() && !d.deliverables().contains(SITE)) errors.add("Les souvenirs demandent le site complet");
         return errors;
+    }
+
+    /** Avant, pendant ou après la fête. Elle commence le jour du moment principal et finit avec le dernier moment. */
+    static Memory phase(EventDetails d, LocalDate today) {
+        var start = d.mainMoment().map(Moment::date).orElse(null);
+        if (start == null || today.isBefore(start)) return Memory.BEFORE;
+        return today.isAfter(lastDay(d, start)) ? Memory.AFTER : Memory.DURING;
+    }
+
+    /** Les invités ajoutent photos et mots pendant la fête, et une semaine après. */
+    static boolean openToGuests(EventDetails d, LocalDate today) {
+        return !d.memories().isEmpty() && phase(d, today) != Memory.BEFORE
+                && !today.isAfter(lastDay(d, d.mainMoment().orElseThrow().date()).plusDays(GUEST_DAYS));
+    }
+
+    private static LocalDate lastDay(EventDetails d, LocalDate start) {
+        return d.moments().stream().map(Moment::date).filter(day -> day != null && day.isAfter(start)).max(LocalDate::compareTo).orElse(start);
     }
 
     /** Une position ne vaut que pour le lieu où elle a été prise : si le lieu change, elle tombe. */

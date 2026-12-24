@@ -78,9 +78,10 @@ export function Animations() {
     page.querySelectorAll('.rv').forEach((e) => seen.observe(e));
 
     // Le cordon descend et les lanternes s'allument à mesure que l'invité lit le programme.
-    const cord = one<HTMLElement>('.cord');
+    const cord = page.querySelector<HTMLElement>('.cord');
     const steps = [...page.querySelectorAll<HTMLElement>('.program li')];
     const follow = () => {
+      if (!cord) return; // Le jour de la fête et après, il n'y a plus de programme.
       const { top, height } = cord.getBoundingClientRect();
       const grown = Math.min(height, Math.max(0, innerHeight * 0.68 - top));
       cord.style.setProperty('--grown', `${grown}px`);

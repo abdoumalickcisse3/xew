@@ -8,10 +8,19 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import studio.milk4code.xew.event.domain.EventPhoto;
 
 public interface EventPhotoRepository extends JpaRepository<EventPhoto, UUID> {
-    /** Dans l'ordre d'arrivée : la première est la couverture. */
-    List<EventPhoto> findByEventIdInOrderByCreatedAtAscIdAsc(Collection<UUID> eventIds);
+    /** Les photos de l'invitation, dans l'ordre d'arrivée : la première est la couverture. */
+    List<EventPhoto> findByEventIdInAndMomentIsNullOrderByCreatedAtAscIdAsc(Collection<UUID> eventIds);
 
-    int countByEventId(UUID eventId);
+    int countByEventIdAndMomentIsNull(UUID eventId);
 
-    Optional<EventPhoto> findByIdAndEventId(UUID id, UUID eventId);
+    Optional<EventPhoto> findByIdAndEventIdAndMomentIsNull(UUID id, UUID eventId);
+
+    /** L'album souvenir. */
+    List<EventPhoto> findByEventIdAndMomentIsNotNullOrderByCreatedAtAscIdAsc(UUID eventId);
+
+    List<EventPhoto> findByEventIdAndMomentIsNotNullAndApprovedTrueOrderByCreatedAtAscIdAsc(UUID eventId);
+
+    int countByEventIdAndMomentIsNotNull(UUID eventId);
+
+    Optional<EventPhoto> findByIdAndEventIdAndMomentIsNotNull(UUID id, UUID eventId);
 }

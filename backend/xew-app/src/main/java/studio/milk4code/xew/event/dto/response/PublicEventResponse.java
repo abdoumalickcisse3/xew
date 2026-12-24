@@ -16,11 +16,23 @@ public record PublicEventResponse(
         EventDetails.Location location,
         EventDetails.Style style,
         @NotNull List<UUID> photos,
+        /** L'album souvenir, vide sans la formule « site et souvenirs ». */
+        @NotNull List<MemoryPhotoResponse> memories,
+        /** Vrai avec la formule « site et souvenirs ». */
+        @NotNull Boolean keepsMemories,
+        @NotNull List<GuestWordResponse> words,
+        @NotNull List<EventDetails.StoryDate> story,
+        @NotNull List<EventDetails.Outfit> dress,
+        /** Où en est la fête : l'invitation change toute seule le jour venu. */
+        @NotNull EventDetails.Memory phase,
+        /** Vrai quand les invités peuvent ajouter des photos et des mots. */
+        @NotNull Boolean openToGuests,
         /** Faux quand le client n'a pris que des affiches : elles ne doivent alors mener à aucune page. */
         @NotNull Boolean site) {
 
-    public static PublicEventResponse from(Event event, List<UUID> photos) {
+    public static PublicEventResponse from(Event event, List<UUID> photos, List<MemoryPhotoResponse> memories, List<GuestWordResponse> words, EventDetails.Memory phase, boolean openToGuests) {
         var d = event.getDetails();
-        return new PublicEventResponse(event.getSlug(), d.type(), d.religion(), d.names(), d.moments(), d.location(), d.style(), photos, d.deliverables().contains(EventDetails.Deliverable.SITE));
+        return new PublicEventResponse(event.getSlug(), d.type(), d.religion(), d.names(), d.moments(), d.location(), d.style(), photos, memories, !d.memories().isEmpty(), words,
+                d.story(), d.dress(), phase, openToGuests, d.deliverables().contains(EventDetails.Deliverable.SITE));
     }
 }

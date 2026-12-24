@@ -11,6 +11,10 @@ export default function ClientLayout() {
       <Stack.Screen name="creer" />
       <Stack.Screen name="generation" options={{ animation: 'fade' }} />
       <Stack.Screen name="apercu" />
+      <Stack.Screen name="en-ligne" options={{ animation: 'fade' }} />
+      <Stack.Screen name="invites" />
+      <Stack.Screen name="recus" />
+      <Stack.Screen name="histoire" />
       <Stack.Screen name="ma-langue" />
       <Stack.Screen name="bientot" />
     </Stack>

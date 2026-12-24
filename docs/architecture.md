@@ -46,9 +46,14 @@ Le back-office viendra dans `(admin)`. L'IA remplit une fiche, elle n'écrit jam
 
 1. Un dossier `web/src/templates/<modele>/` avec le site (`<Modele>.tsx`), l'affiche (`poster.tsx`, qui sert aussi au PDF) et la vidéo (`video.tsx`). Ils lisent la fiche avec `invitationFacts` et ne contiennent jamais le nom, la date ou la photo de quelqu'un.
 2. Une ligne dans `web/src/templates/index.ts`, qui relie le style au modèle.
-3. Le style dans `EventDetails.Style`, `AgentSheet`, `assistant/outils.json`, `assistant/consigne.md` et `shared/styles.json`, puis `make contract`.
+3. Les sections communes de `shared/souvenirs/sections.tsx` (histoire, tenue, préparatifs, jour J, album), avec un objet `LOOK` : le titre du modèle et la sorte d'album. Ses couleurs vont en tête de `souvenirs.css`.
+4. Le style dans `EventDetails.Style`, `AgentSheet`, `assistant/outils.json`, `assistant/consigne.md` et `shared/styles.json`, puis `make contract`.
 
 Essayer avec un à quatre moments, des prénoms longs, sans photo, et un mariage chrétien. Le décor d'une vidéo se filme une seule fois, sans rien du client (`assets/portes-bordeaux/decor.webm`) ; ffmpeg pose ensuite les prénoms, la date et la photo.
+
+### Les albums
+
+Chaque modèle a son objet, choisi par `LOOK.album` : cadres (`frames`), livre (`book`), enveloppe (`letters`), dépliant (`folding`), corde (`line`), médaillon (`lockets`), lanterne (`lanterns`), volets (`shutters`), rouleau (`scroll`). `Album.tsx` tient ce qui est commun : chapitres, flèches, clavier, photo en grand, mosaïque. L'objet ne reçoit que les pages et la page ouverte.
 
 ## Contrat
 

@@ -11,6 +11,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="evenements" />
       <Tabs.Screen name="albums" />
       <Tabs.Screen name="profil" />
+      <Tabs.Screen name="espace" />
     </Tabs>
   );
 }

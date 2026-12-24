@@ -26,7 +26,7 @@ import studio.milk4code.xew.event.api.EventDetails.Type;
 
 /** Traduit entre les mots de l'agent, en français, et la fiche. Ce qui est illisible est signalé, jamais deviné. */
 final class AgentSheet {
-    static final EventDetails EMPTY = new EventDetails(null, null, null, null, null, null, null, null, null, null);
+    static final EventDetails EMPTY = new EventDetails(null, null, null, null, null, null, null, null, null, null, null, null);
     private static final Map<String, Type> TYPES = Map.of("mariage", Type.WEDDING, "bapteme", Type.BAPTISM, "anniversaire", Type.BIRTHDAY, "autre", Type.OTHER);
     private static final Map<String, Religion> RELIGIONS = Map.of("musulman", Religion.MUSLIM, "chretien", Religion.CHRISTIAN, "autre", Religion.OTHER);
     private static final Map<String, Deliverable> DELIVERABLES = Map.of("video_annonce", Deliverable.VIDEO, "affiche", Deliverable.POSTER, "pdf_invites", Deliverable.GUEST_PDF, "site", Deliverable.SITE);
@@ -52,7 +52,7 @@ final class AgentSheet {
                 value(args.get("type"), TYPES, d.type(), errors), value(args.get("religion"), RELIGIONS, d.religion(), errors),
                 names.isEmpty() ? d.names() : names, role == null ? d.customerRole() : role,
                 args.containsKey("moments") ? moments(d.moments(), args.get("moments"), errors) : d.moments(),
-                deliverables, memories, wishes.isEmpty() ? d.wishes() : wishes, d.location(), value(args.get("style"), STYLES, d.style(), errors));
+                deliverables, memories, wishes.isEmpty() ? d.wishes() : wishes, d.location(), value(args.get("style"), STYLES, d.style(), errors), d.story(), d.dress());
     }
 
     static Map<String, Object> describe(EventDetails d) {

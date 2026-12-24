@@ -101,6 +101,14 @@
             "type" : "array",
             "uniqueItems" : true
           },
+          "dress" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Outfit"
+            },
+            "maxItems" : 2,
+            "minItems" : 0,
+            "type" : "array"
+          },
           "location" : {
             "$ref" : "#/components/schemas/Location"
           },
@@ -133,6 +141,14 @@
           "religion" : {
             "enum" : [ "MUSLIM", "CHRISTIAN", "OTHER" ],
             "type" : "string"
+          },
+          "story" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StoryDate"
+            },
+            "maxItems" : 5,
+            "minItems" : 0,
+            "type" : "array"
           },
           "style" : {
             "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE", "PORTAIL_BOUGAINVILLIERS", "COFFRET_NACRE", "NUIT_LANTERNES", "MOUCHARABIEH", "MANUSCRIT_ENLUMINE" ],
@@ -288,6 +304,29 @@
             "type" : "integer"
           }
         },
+        "required" : [ "attending", "people", "replies", "total" ],
+        "type" : "object"
+      },
+      "GuestWordResponse" : {
+        "properties" : {
+          "approved" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "voice" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "approved", "id", "message", "name", "voice" ],
         "type" : "object"
       },
       "Item" : {
@@ -310,6 +349,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "attending", "createdAt", "message", "name", "partySize" ],
         "type" : "object"
       },
       "Location" : {
@@ -385,6 +425,26 @@
         },
         "type" : "object"
       },
+      "MemoryPhotoResponse" : {
+        "properties" : {
+          "approved" : {
+            "type" : "boolean"
+          },
+          "guestName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "moment" : {
+            "enum" : [ "BEFORE", "DURING", "AFTER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "approved", "id", "moment" ],
+        "type" : "object"
+      },
       "Moment" : {
         "properties" : {
           "date" : {
@@ -428,6 +488,31 @@
           }
         },
         "required" : [ "launchUrl", "method" ],
+        "type" : "object"
+      },
+      "Outfit" : {
+        "properties" : {
+          "colors" : {
+            "items" : {
+              "pattern" : "#[0-9a-f]{6}",
+              "type" : "string"
+            },
+            "maxItems" : 4,
+            "minItems" : 1,
+            "type" : "array"
+          },
+          "name" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "text" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "colors", "name", "text" ],
         "type" : "object"
       },
       "PaymentLinkResponse" : {
@@ -517,8 +602,23 @@
       },
       "PublicEventResponse" : {
         "properties" : {
+          "dress" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Outfit"
+            },
+            "type" : "array"
+          },
+          "keepsMemories" : {
+            "type" : "boolean"
+          },
           "location" : {
             "$ref" : "#/components/schemas/Location"
+          },
+          "memories" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MemoryPhotoResponse"
+            },
+            "type" : "array"
           },
           "moments" : {
             "items" : {
@@ -531,6 +631,13 @@
               "type" : "string"
             },
             "type" : "array"
+          },
+          "openToGuests" : {
+            "type" : "boolean"
+          },
+          "phase" : {
+            "enum" : [ "BEFORE", "DURING", "AFTER" ],
+            "type" : "string"
           },
           "photos" : {
             "items" : {
@@ -549,6 +656,12 @@
           "slug" : {
             "type" : "string"
           },
+          "story" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StoryDate"
+            },
+            "type" : "array"
+          },
           "style" : {
             "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE", "PORTAIL_BOUGAINVILLIERS", "COFFRET_NACRE", "NUIT_LANTERNES", "MOUCHARABIEH", "MANUSCRIT_ENLUMINE" ],
             "type" : "string"
@@ -556,9 +669,58 @@
           "type" : {
             "enum" : [ "WEDDING", "BAPTISM", "BIRTHDAY", "OTHER" ],
             "type" : "string"
+          },
+          "words" : {
+            "items" : {
+              "$ref" : "#/components/schemas/GuestWordResponse"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "moments", "names", "photos", "site", "slug", "type" ],
+        "required" : [ "dress", "keepsMemories", "memories", "moments", "names", "openToGuests", "phase", "photos", "site", "slug", "story", "type", "words" ],
+        "type" : "object"
+      },
+      "SectionsRequest" : {
+        "properties" : {
+          "dress" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Outfit"
+            },
+            "maxItems" : 2,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "story" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StoryDate"
+            },
+            "maxItems" : 5,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "dress", "story" ],
+        "type" : "object"
+      },
+      "StoryDate" : {
+        "properties" : {
+          "text" : {
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "title" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "when" : {
+            "maxLength" : 16,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "title", "when" ],
         "type" : "object"
       },
       "StyleRequest" : {
@@ -967,6 +1129,141 @@
         "tags" : [ "event-controller" ]
       }
     },
+    "/api/v1/events/{id}/memories" : {
+      "get" : {
+        "operationId" : "memories",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/MemoryPhotoResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      },
+      "post" : {
+        "operationId" : "addMemory_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "moment",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "BEFORE", "DURING", "AFTER" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "photo" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "photo" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoryPhotoResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      }
+    },
+    "/api/v1/events/{id}/memories/{photoId}" : {
+      "delete" : {
+        "operationId" : "removeMemory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "photoId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      }
+    },
+    "/api/v1/events/{id}/memories/{photoId}/approval" : {
+      "put" : {
+        "operationId" : "approveMemory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "photoId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      }
+    },
     "/api/v1/events/{id}/payment" : {
       "post" : {
         "operationId" : "link",
@@ -1153,6 +1450,43 @@
         "tags" : [ "event-controller" ]
       }
     },
+    "/api/v1/events/{id}/sections" : {
+      "put" : {
+        "operationId" : "tell",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SectionsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EventResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      }
+    },
     "/api/v1/events/{id}/style" : {
       "put" : {
         "operationId" : "dress",
@@ -1185,6 +1519,92 @@
               }
             },
             "description" : "OK"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      }
+    },
+    "/api/v1/events/{id}/words" : {
+      "get" : {
+        "operationId" : "words",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/GuestWordResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      }
+    },
+    "/api/v1/events/{id}/words/{wordId}" : {
+      "delete" : {
+        "operationId" : "removeWord",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "wordId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      }
+    },
+    "/api/v1/events/{id}/words/{wordId}/approval" : {
+      "put" : {
+        "operationId" : "approveWord",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "wordId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
           }
         },
         "tags" : [ "event-controller" ]
@@ -1260,6 +1680,67 @@
         "tags" : [ "public-event-controller" ]
       }
     },
+    "/api/v1/public/events/{slug}/album" : {
+      "get" : {
+        "operationId" : "album",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "public-event-controller" ]
+      }
+    },
+    "/api/v1/public/events/{slug}/memories" : {
+      "post" : {
+        "operationId" : "addMemory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "name",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "photo" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "photo" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "public-event-controller" ]
+      }
+    },
     "/api/v1/public/events/{slug}/replies" : {
       "post" : {
         "operationId" : "reply",
@@ -1280,6 +1761,54 @@
             }
           },
           "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "public-event-controller" ]
+      }
+    },
+    "/api/v1/public/events/{slug}/words" : {
+      "post" : {
+        "operationId" : "leaveWord",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "name",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "message",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "voice" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "type" : "object"
+              }
+            }
+          }
         },
         "responses" : {
           "201" : {
@@ -1388,6 +1917,14 @@
             "format" : "uuid",
             "type" : "string"
           }
+        }, {
+          "in" : "query",
+          "name" : "small",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -1429,6 +1966,34 @@
           }
         },
         "tags" : [ "public-preview-controller" ]
+      }
+    },
+    "/api/v1/public/words/{id}" : {
+      "get" : {
+        "operationId" : "listen",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "public-photo-controller" ]
       }
     }
   },

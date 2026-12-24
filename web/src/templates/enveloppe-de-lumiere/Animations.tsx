@@ -61,9 +61,10 @@ export function Animations() {
     page.querySelectorAll('.rv').forEach((e) => seen.observe(e));
 
     // La lumière descend le long du fil à mesure que l'invité lit le programme.
-    const thread = one<HTMLElement>('.thread');
+    const thread = page.querySelector<HTMLElement>('.thread');
     const steps = [...page.querySelectorAll<HTMLElement>('.program li')];
     const follow = () => {
+      if (!thread) return; // Le jour de la fête et après, il n'y a plus de programme.
       const { top, height } = thread.getBoundingClientRect();
       const reached = Math.min(height, Math.max(0, innerHeight * 0.62 - top));
       thread.style.setProperty('--lit', String(reached / height));

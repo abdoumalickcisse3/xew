@@ -33,15 +33,15 @@ export function stopVoice() {
   last?.stopped();
 }
 
-/** Lit une aide enregistrée dans la langue choisie. Un second appui l'arrête. */
-export function useVoice(clip: Clip, language: Language) {
+/** Lit un son, de l'application ou d'internet. Un second appui l'arrête. */
+export function useSound(source: number | { uri: string }) {
   const [playing, setPlaying] = useState(false);
   useEffect(() => stopVoice, []);
 
   const toggle = () => {
     stopVoice();
     if (playing) return;
-    const mine = { player: createAudioPlayer(CLIPS[clip][language]), stopped: () => setPlaying(false) };
+    const mine = { player: createAudioPlayer(source), stopped: () => setPlaying(false) };
     current = mine;
     setPlaying(true);
     mine.player.addListener('playbackStatusUpdate', (s) => s.didJustFinish && current === mine && stopVoice());
@@ -49,3 +49,6 @@ export function useVoice(clip: Clip, language: Language) {
   };
   return { playing, toggle };
 }
+
+/** L'aide enregistrée dans la langue choisie. */
+export const useVoice = (clip: Clip, language: Language) => useSound(CLIPS[clip][language]);

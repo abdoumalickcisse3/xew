@@ -6,6 +6,7 @@ import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -24,7 +25,9 @@ public record EventDetails(
         Set<@NotNull Memory> memories,
         @Size(max = 20) List<@NotBlank @Size(max = 200) String> wishes,
         @Valid Location location,
-        Style style) {
+        Style style,
+        @Size(max = 5) List<@NotNull @Valid StoryDate> story,
+        @Size(max = 2) List<@NotNull @Valid Outfit> dress) {
 
     public enum Type { WEDDING, BAPTISM, BIRTHDAY, OTHER }
 
@@ -46,6 +49,22 @@ public record EventDetails(
             @Size(max = 120) String place,
             @Size(max = 200) String landmark) {}
 
+    /** Une date de « Notre histoire » : la rencontre, la demande, les fiançailles... `when` est libre, comme « 2023 ». */
+    public record StoryDate(
+            @NotBlank @Size(max = 16) String when,
+            @NotBlank @Size(max = 40) String title,
+            @Size(max = 160) String text) {}
+
+    /** Une tenue conseillée, avec les couleurs à porter : « Le soir », « Bordeaux et or ». */
+    public record Outfit(
+            @NotBlank @Size(max = 30) String name,
+            @NotBlank @Size(max = 60) String text,
+            @NotNull @Size(min = 1, max = 4) List<@NotNull @Pattern(regexp = "#[0-9a-f]{6}") String> colors) {
+        public Outfit {
+            colors = colors == null ? null : List.copyOf(colors);
+        }
+    }
+
     public record Location(
             @DecimalMin("-90") @DecimalMax("90") double lat,
             @DecimalMin("-180") @DecimalMax("180") double lon) {}
@@ -56,14 +75,20 @@ public record EventDetails(
         deliverables = deliverables == null ? Set.of() : Set.copyOf(deliverables);
         memories = memories == null ? Set.of() : Set.copyOf(memories);
         wishes = wishes == null ? List.of() : List.copyOf(wishes);
+        story = story == null ? List.of() : List.copyOf(story);
+        dress = dress == null ? List.of() : List.copyOf(dress);
     }
 
     public EventDetails at(Location location) {
-        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style);
+        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress);
     }
 
     public EventDetails in(Style style) {
-        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style);
+        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress);
+    }
+
+    public EventDetails telling(List<StoryDate> story, List<Outfit> dress) {
+        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress);
     }
 
     public Optional<Moment> mainMoment() {
