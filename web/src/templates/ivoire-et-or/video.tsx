@@ -1,24 +1,18 @@
 import 'server-only';
 
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ImageResponse } from 'next/og';
 import type { ReactNode } from 'react';
 import sharp from 'sharp';
 import type { PublicEvent } from '@/lib/api';
 import { ffmpeg } from '@/lib/ffmpeg';
+import { appear, FPS, H, type Layer, still, studio, W } from '../shared/film';
 import { loadKit, ornament } from './kit';
-import { VERSES } from './verses';
+import { VERSES } from '../shared/verses';
 
-const W = 1080;
-const H = 1920;
-const FPS = 30;
 
 /** Un élément de la vidéo, et le moment où il arrive dans sa scène. `write` le découvre de gauche à droite, comme une plume. */
 type Item = { at: number; top?: number; node: ReactNode; write?: boolean };
 type Scene = { start: number; end: number; items: Item[] };
-type Layer = { file: string; x: number; y: number; from: number; to: number; write?: boolean };
 
 /** L'annonce animée de Mamadou et Fatou, remplie par la fiche : le verset, l'invitation, puis les prénoms seuls. */
 export async function filmAnnouncement(event: PublicEvent, output: string) {
@@ -62,32 +56,20 @@ export async function filmAnnouncement(event: PublicEvent, output: string) {
     muslim && { at: 1.3, top: 10, node: kit.godWilling },
   ]);
 
-  const folder = await mkdtemp(join(tmpdir(), 'xew-video-'));
-  try {
-    const save = async (name: string, node: ReactNode) => {
-      const image = new ImageResponse(<div style={{ width: W, height: H, display: 'flex', position: 'relative', fontFamily: 'Jost', fontWeight: 400 }}>{node}</div>, { width: W, height: H, fonts: kit.fonts });
-      const file = join(folder, name);
-      const bytes = Buffer.from(await image.arrayBuffer());
-      await writeFile(file, bytes);
-      return { file, bytes };
-    };
-    const paper = (await save('paper.png', kit.paper(H))).file;
-    const frame = (await save('frame.png', kit.frame)).file;
+  await studio(kit.fonts, async ({ folder, save, cut }) => {
+    const paper = await save('paper.png', kit.paper(H));
+    const frame = await save('frame.png', kit.frame);
 
     const layers: Layer[] = [];
     for (const [s, { start, end, items }] of scenes.entries()) {
       for (const [i, item] of items.entries()) {
         // La scène entière est mise en page à chaque fois, avec un seul élément visible : chacun tombe à sa place exacte.
-        const { bytes } = await save('scene.png', (
+        const piece = await cut(`${s}-${i}.png`, (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: W, height: H, padding: '150px 80px', textAlign: 'center' }}>
             {items.map(({ node, top = 0 }, j) => <div key={j} style={{ display: 'flex', marginTop: top, opacity: i === j ? 1 : 0 }}>{node}</div>)}
           </div>
         ));
-        // Une image réduite à son dessin coûte bien moins cher à animer qu'un écran entier.
-        const { data, info } = await sharp(bytes).trim({ background: '#00000000', threshold: 1 }).png().toBuffer({ resolveWithObject: true });
-        const file = join(folder, `${s}-${i}.png`);
-        await writeFile(file, data);
-        layers.push({ file, x: -(info.trimOffsetLeft ?? 0), y: -(info.trimOffsetTop ?? 0), from: start + item.at, to: end, write: item.write });
+        layers.push({ ...piece, from: start + item.at, to: end, write: item.write });
       }
     }
 
@@ -96,9 +78,7 @@ export async function filmAnnouncement(event: PublicEvent, output: string) {
     const shine = join(folder, 'shine.png');
     await sharp(Buffer.from(SHINE)).png().toFile(shine);
     await ffmpeg(film({ paper, frame, dust, shine, layers, closing, shineAt: scenes.at(-2)!.start + 9.5, lasts: clock }, output));
-  } finally {
-    await rm(folder, { recursive: true, force: true });
-  }
+  });
 }
 
 /** De la poussière d'or, toujours placée pareil : deux fabrications de la même vidéo donnent la même image. */
@@ -117,7 +97,6 @@ type Film = { paper: string; frame: string; dust: string; shine: string; layers:
 function film({ paper, frame, dust, shine, layers, closing, shineAt, lasts }: Film, output: string) {
   // Chaque image est lue une fois puis répétée en mémoire : la relire à chaque trame doublait le temps.
   const inputs = [paper, dust, frame, shine, ...layers.map((l) => l.file)].flatMap((file) => ['-i', file]);
-  const still = (seconds: number, format = 'rgba') => `format=${format},loop=loop=${Math.round(seconds * FPS) - 1}:size=1,setpts=N/${FPS}/TB,fps=${FPS}`;
   const steps = [
     `[0]${still(lasts, 'yuv420p')}[paper]`,
     `[1]${still(lasts, 'yuva420p')}[dust]`,
@@ -125,17 +104,7 @@ function film({ paper, frame, dust, shine, layers, closing, shineAt, lasts }: Fi
     `[2]${still(closing + 0.8)},fade=in:st=0:d=0.6:alpha=1,fade=out:st=${closing.toFixed(2)}:d=0.8:alpha=1[frame]`,
     `[a][frame]overlay=eof_action=pass[v0]`,
   ];
-  layers.forEach(({ x, y, from, to, write }, i) => {
-    const length = to - from;
-    const appear = write
-      ? `split[on${i}][off${i}];[off${i}]colorchannelmixer=aa=0[none${i}];[none${i}][on${i}]xfade=transition=smoothright:duration=1.4:offset=0`
-      : 'fade=in:st=0:d=0.7:alpha=1';
-    const rise = write ? `${y}` : `'${y}+18*pow(max(0,1-(t-${from.toFixed(2)})/0.9),2)'`;
-    steps.push(
-      `[${i + 4}]${still(length)},${appear},fade=out:st=${(length - 0.5).toFixed(2)}:d=0.5:alpha=1,setpts=PTS+${from.toFixed(2)}/TB[l${i}]`,
-      `[v${i}][l${i}]overlay=x=${x}:y=${rise}:eof_action=pass[v${i + 1}]`,
-    );
-  });
+  steps.push(...appear(layers, 4));
   steps.push(
     `[3]${still(2.4, 'yuva420p')},setpts=PTS+${shineAt.toFixed(2)}/TB[shine]`,
     `[v${layers.length}][shine]overlay=x='-900+(t-${shineAt.toFixed(2)})*850':y=0:eof_action=pass,fade=out:st=${(lasts - 0.5).toFixed(2)}:d=0.5:color=white,format=yuv420p[film]`,

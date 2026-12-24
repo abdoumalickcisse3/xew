@@ -13,8 +13,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
     case 'annonce.mp4':
     case 'annonce.jpg': {
       if (event.type !== 'WEDDING') return missing();
-      const { film, cover } = await announcementVideo(event);
-      return file === 'annonce.jpg' ? send(cover, 'image/jpeg') : sendVideo(film, request.headers.get('range'));
+      const { film, cover: still } = await announcementVideo(event, await cover(event));
+      return file === 'annonce.jpg' ? send(still, 'image/jpeg') : sendVideo(film, request.headers.get('range'));
     }
     case 'invitation.pdf':
     case 'invitation.jpg': {

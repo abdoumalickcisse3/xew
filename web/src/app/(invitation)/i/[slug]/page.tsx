@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { getPublicEvent } from '@/lib/api';
 import { longDate } from '@/lib/dates';
-import { IvoireEtOr } from '@/templates/ivoire-et-or/IvoireEtOr';
+import { templateOf } from '@/templates';
 
 type Props = { params: Promise<{ slug: string }> };
 const event = cache(getPublicEvent);
@@ -25,5 +25,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PageInvitation({ params }: Props) {
   const e = await event((await params).slug);
   if (!e) notFound();
-  return <IvoireEtOr event={e} />;
+  const { Site } = templateOf(e);
+  return <Site event={e} />;
 }

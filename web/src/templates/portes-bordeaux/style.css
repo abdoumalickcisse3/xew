@@ -1,0 +1,167 @@
+/* Une seule colonne, comme un faire-part. Sur grand écran, le mur sculpté reste visible de chaque côté. */
+.portes{
+  color-scheme:light;--w:min(100vw,600px);--wine:#74172c;--deep:#4a0d1c;--night:#2a0812;--gold:#8f6426;--gold2:#d9b062;--paper:#fbf5e8;--paper2:#f3e8d3;--line:#dcc08a;--ink:#3f2b20;--soft:#6b5644;--cream:#f7e8cf;
+  min-height:100svh;background:linear-gradient(#2a081299,#2a081299),url(/templates/portes-bordeaux/motif.webp) center/82px,var(--deep);color:var(--ink);font:400 17px/1.6 Jost,sans-serif;overflow-wrap:anywhere;
+
+  *{box-sizing:border-box;min-width:0}
+  img{display:block;max-width:100%}
+  p{margin:0 0 12px}
+  main{width:var(--w);margin:auto;overflow:clip;box-shadow:0 0 80px #0009;background:var(--paper)}
+  section{position:relative;padding:64px 26px;text-align:center}
+  h1,h2,h3{margin:0;font-weight:400}
+  h2{font:400 clamp(42px,calc(var(--w)*.125),64px)/1.15 'Great Vibes',cursive;color:var(--wine);margin:4px 0 22px}
+  .script{font-family:'Great Vibes',cursive;font-weight:400}
+  .caps{font:500 12px/1.6 Cinzel,serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+  .soft{color:var(--soft);font-size:15px}
+  .paper{background:radial-gradient(75% 60% at 50% 42%,#fffcf4,var(--paper2))}
+  .carved{background:radial-gradient(90% 70% at 50% 40%,#74172cd9,#3a0916f2),url(/templates/portes-bordeaux/motif.webp) center/82px;color:var(--cream);box-shadow:inset 0 0 0 1px #0003,inset 0 12px 30px #1a020988,inset 0 -12px 30px #1a020988;border-block:3px solid var(--gold2)}
+  .carved h2{color:var(--cream)}
+  .carved .caps{color:var(--gold2)}
+  .carved .soft{color:#e2c8ad}
+  .line{display:inline-flex;align-items:center;min-height:46px;padding:8px 22px;border:1px solid var(--gold);border-radius:999px;background:none;color:var(--gold);font:500 14px Jost;letter-spacing:.04em;text-decoration:none;cursor:pointer}
+  :is(a,button,input,select,textarea):focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+  .corner{position:absolute;width:34%;pointer-events:none}
+  .corner.bl{left:14px;bottom:14px}.corner.br{right:14px;bottom:14px;transform:scaleX(-1)}
+  .corner.tl{left:14px;top:14px;transform:scaleY(-1)}.corner.tr{right:14px;top:14px;transform:scale(-1)}
+
+  /* Les portes */
+  .doors{position:fixed;inset:0;z-index:60;width:var(--w);margin:auto;padding:0;border:0;background:none;overflow:hidden;perspective:calc(var(--w)*2.13);perspective-origin:50% 48%;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+  .leaf{position:absolute;top:0;width:50.1%;height:100%;backface-visibility:hidden;background:url(/templates/portes-bordeaux/door.webp) 0 0/100% 100%,var(--wine);will-change:transform}
+  .leaf.left{left:0;transform-origin:0 50%;box-shadow:inset -3px 0 0 #c08f3a}
+  .leaf.right{right:0;transform-origin:100% 50%;box-shadow:inset 3px 0 0 #c08f3a;background:none}
+  .leaf.right:before{content:"";position:absolute;inset:0;transform:scaleX(-1);background:url(/templates/portes-bordeaux/door.webp) 0 0/100% 100%;box-shadow:inset -3px 0 0 #c08f3a}
+  .handle{position:absolute;top:43%;width:17%;filter:drop-shadow(3px 6px 5px #1a0209bb)}
+  .left .handle{right:5%}.right .handle{left:5%}
+  .shade{position:absolute;inset:0;background:#1a0209;opacity:0}
+  .light{position:absolute;inset:0;opacity:0;background:radial-gradient(60% 45% at 50% 48%,#fff8e2,#ffe2a0bf 45%,#ffd28200)}
+  .plate{position:absolute;left:50%;top:66%;width:min(270px,72%);margin-left:calc(min(270px,72%)/-2);padding:14px 18px 16px;display:grid;gap:4px;border:1px solid #7a4e15;border-radius:14px;background:linear-gradient(115deg,#b17f31,#f7e0a4 35%,#cf9f4b 60%,#f3d590 85%,#a87729);color:var(--deep);box-shadow:0 14px 30px #1a0209aa,inset 0 0 0 3px #fff3,inset 0 0 0 4px #7a4e1566}
+  .plate .script{font-size:40px;line-height:1.1}
+  .plate i{font-style:normal;font-size:.6em;padding:0 .12em}
+  .plate .caps{color:var(--deep);font-weight:600}
+  .petals{position:fixed;inset:0;z-index:55;width:var(--w);height:100%;margin:auto;pointer-events:none}
+
+  /* L'accueil : le faire-part derrière les portes */
+  .hero{min-height:100svh;display:grid;place-items:center;padding:clamp(40px,7svh,76px) 30px 64px;overflow:hidden}
+  .frame{position:absolute;inset:14px;border:1.5px solid #c79a4b}
+  .frame:after{content:"";position:absolute;inset:4px;border:1px solid var(--line)}
+  .hero .corner{width:31%}
+  .hero .corner.tl,.hero .corner.tr{top:18px}.hero .corner.bl,.hero .corner.br{bottom:18px}
+  .hero .corner.tl,.hero .corner.bl{left:18px}.hero .corner.tr,.hero .corner.br{right:18px}
+  .inside{position:relative;z-index:1;width:100%;display:grid;justify-items:center}
+  .bism{width:min(32%,170px);height:auto;margin-bottom:clamp(12px,2.4svh,24px)}
+  .arch{width:min(calc(var(--w)*.48),33svh);aspect-ratio:25/32;border-radius:999px 999px 8px 8px;overflow:hidden;background:radial-gradient(circle at 50% 38%,#8d2139,var(--deep));box-shadow:0 0 0 5px var(--paper),0 0 0 7px #c79a4b,0 18px 36px #501e1450;display:grid;place-items:center}
+  .arch img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+  .monogram{font-size:min(calc(var(--w)*.145),10svh);line-height:1.2;white-space:nowrap;color:var(--gold2)}
+  .monogram i{font-style:normal;font-size:.55em;padding:0 .1em}
+  .families{margin:clamp(18px,3svh,30px) 0 4px;font-size:15px;color:var(--soft)}
+  .names{display:grid;font-size:min(calc(var(--w)*.15),9svh,calc(var(--w)*1.5/var(--letters)));line-height:1.12;color:var(--wine);outline:0}
+  .names i{font-style:normal;font-size:.55em;line-height:.9;color:#b5832f}
+  .invite{margin:10px 0 0;max-width:260px;font-size:17px;line-height:1.45;text-wrap:balance;color:var(--soft)}
+  .down{position:absolute;z-index:1;bottom:22px;left:50%;width:44px;height:44px;margin-left:-22px;display:grid;place-items:center}
+  .down svg{width:24px;fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;animation:pb-down 2s ease-in-out infinite}
+
+  .verse{padding-block:64px}
+  .verse .ar{font:400 25px/2 Amiri,serif;direction:rtl;margin-bottom:18px}
+  .verse .fr{font:italic 500 20px/1.6 'Cormorant Garamond',serif;max-width:430px;margin:0 auto 16px}
+
+  /* La date à gratter, sous l'arche dorée */
+  .day{padding:27% 13% 72px}
+  .mihrab{position:absolute;pointer-events:none;inset:22px 18px;width:calc(100% - 36px);height:calc(100% - 44px);fill:none;stroke:#c08f3a;stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2s ease-in-out}
+  .mihrab.on{stroke-dashoffset:0}
+  .tiles{user-select:none;-webkit-user-select:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;margin:auto}
+  .tile{position:relative;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;background:#fffaf0;box-shadow:inset 0 0 0 1.5px #c79a4b,0 8px 18px #501e1426}
+  .tile b{font:600 min(calc(var(--w)*.098),42px)/1 'Cormorant Garamond',serif;color:var(--wine)}
+  .tile b.long{font-size:min(calc(var(--w)*.044),21px);line-height:1.5}
+  .tile small{font:500 9px Cinzel;letter-spacing:.14em;color:var(--gold);text-transform:uppercase}
+  .tile canvas,.tile:before{content:"";position:absolute;inset:0;width:100%;height:100%;border-radius:50%;touch-action:none;cursor:grab;transition:opacity .7s,transform .7s}
+  /* La dorure couvre déjà la date avant que le téléphone ne l'ait peinte. */
+  .tile:before{background:#c8963f;pointer-events:none}
+  .tile:has(canvas[data-ready]):before{opacity:0;transition:none}
+  .tile.clear:before{opacity:0}
+  .tile.clear canvas{opacity:0;transform:scale(1.15);pointer-events:none}
+  .reveal{margin-top:22px}
+  .reveal p{font-size:15px;color:var(--soft)}
+  .after{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;height:0;overflow:hidden}
+  .done .after{display:block;visibility:visible;height:auto;opacity:1;margin-top:24px;animation:pb-rise 1s both}
+  .full{font-size:clamp(30px,calc(var(--w)*.09),46px);line-height:1.2;color:var(--wine)}
+  .cd{display:grid;grid-template-columns:repeat(4,1fr);max-width:340px;margin:18px auto 24px}
+  .cd div+div:not([style]){border-left:1px solid var(--line)}
+  .cd b{display:block;font:600 32px/1.1 'Cormorant Garamond',serif;color:var(--ink)}
+  .cd small{font:500 11px Jost;color:var(--soft)}
+
+  /* Le programme : une arche d'ivoire par moment */
+  .program ol{list-style:none;margin:0;padding:0;display:grid;gap:52px}
+  .program h2{margin-bottom:44px}
+  .program li{position:relative;width:min(100%,360px);margin:auto;padding:52px 24px 26px;color:var(--ink);background:radial-gradient(80% 70% at 50% 35%,#fffcf4,var(--paper2));border-radius:180px 180px 10px 10px;box-shadow:0 0 0 5px #4a0d1c,0 0 0 6.5px var(--gold2),0 22px 40px #1a020999}
+  .program li+li:before{content:"";position:absolute;left:50%;top:-51px;height:18px;width:1.5px;background:var(--gold2)}
+  .medal{position:absolute;top:-28px;left:50%;width:62px;height:62px;margin-left:-31px;border-radius:50%;display:grid;place-items:center;background:var(--wine);box-shadow:0 0 0 2px var(--gold2),0 0 0 6px #4a0d1c,0 8px 16px #1a0209aa}
+  .medal svg{width:36px;fill:none;stroke:#f3d590;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .program h3{font-size:clamp(34px,calc(var(--w)*.1),44px);line-height:1.15;color:var(--wine);padding:0 22px}
+  .program li .caps{color:var(--gold);margin-top:6px}
+  .program .time{font:600 46px/1.15 'Cormorant Garamond',serif;color:var(--wine)}
+  .program li p{margin:2px 0 0;font-size:18px;line-height:1.4}
+  .program li .soft{font-size:15px;color:var(--soft)}
+
+  /* Les photos */
+  .album{padding-inline:0}
+  .gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 18% 26px;scrollbar-width:none}
+  .gal::-webkit-scrollbar{display:none}
+  .gal figure{flex:0 0 100%;margin:0;scroll-snap-align:center;border-radius:999px 999px 8px 8px;overflow:hidden;box-shadow:0 0 0 4px var(--paper),0 0 0 5.5px #c79a4b,0 18px 30px #501e1440;transform:scale(.88);opacity:.6;transition:transform .5s,opacity .5s}
+  .gal figure.cur{transform:none;opacity:1}
+  .gal figure button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+  .gal img{width:100%;aspect-ratio:25/34;object-fit:cover;object-position:50% 25%}
+  .galnav{display:flex;justify-content:center;align-items:center;gap:18px}
+  .galnav button{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);background:none;color:var(--gold);font-size:24px;line-height:1;cursor:pointer}
+  .lb{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:20px;border:0;background:#2a0812f5}
+  .lb[open]{display:grid;place-items:center}
+  .lb::backdrop{background:none}
+  .lb img{max-height:86vh;border-radius:8px}
+  .lb button{position:absolute;z-index:1;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold2);background:var(--deep);color:var(--gold2);font-size:28px;line-height:1;cursor:pointer}
+
+  /* Le lieu */
+  .card{max-width:440px;margin:auto;padding:28px 18px 18px;background:#fffaf0;border:1px solid var(--line);box-shadow:0 0 0 5px #fffaf0,0 0 0 6px #c79a4b,0 20px 36px #501e1426}
+  .card h3{font:600 28px/1.2 'Cormorant Garamond',serif;color:var(--wine);margin-bottom:6px}
+  .map{height:220px;margin-top:16px;background:var(--paper2)}
+  .map iframe{width:100%;height:100%;border:0}
+  .ways{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+  .ways a{display:grid;place-items:center;min-height:50px;border-radius:999px;background:var(--wine);color:var(--cream);font-weight:500;font-size:15px;text-decoration:none}
+  .ways a+a{background:#8f6426;color:#fffaf0}
+  .ghost{min-height:46px;border:0;background:none;color:var(--gold);font:500 14px Jost;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+  .copied{display:block;min-height:20px;font-size:14px;color:var(--gold)}
+
+  /* La réponse */
+  .reply{padding-bottom:calc(var(--w)*.4)}
+  .reply form{position:relative;z-index:1;max-width:420px;margin:auto;display:grid;gap:14px;text-align:left}
+  .reply label{display:grid;gap:6px;font-size:15px;color:var(--soft)}
+  .reply :is(input:not([type=radio]),select,textarea){width:100%;min-height:50px;padding:12px 14px;border:1px solid #c9ab74;border-radius:10px;background:#fffdf8;color:var(--ink);font:400 17px/1.4 Jost}
+  .choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .choice label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:8px;border:1px solid #c9ab74;border-radius:10px;background:#fffdf8;color:var(--ink);cursor:pointer;line-height:1.25}
+  .choice label:has(:checked){background:var(--wine);border-color:var(--wine);color:var(--cream)}
+  .choice input{flex:none;accent-color:var(--gold2)}
+  .send{min-height:56px;border:0;border-radius:999px;background:var(--wine);color:var(--cream);font:500 17px Jost;cursor:pointer;box-shadow:0 0 0 3px var(--paper),0 0 0 4.5px #c79a4b}
+  .send:disabled{opacity:.6;cursor:wait}
+  .msg{margin:0;text-align:center;color:var(--soft)}
+  .msg.erreur{color:#a01f1f}
+
+  .thanks{padding-bottom:130px;border-bottom:0}
+  .thanks .arch{margin:0 auto 34px;width:calc(var(--w)*.5);box-shadow:0 0 0 5px var(--deep),0 0 0 7px var(--gold2),0 20px 40px #1a0209aa}
+  .thanks .sign{font-size:clamp(34px,calc(var(--w)*.1),52px);line-height:1.2;color:var(--gold2);margin:18px 0 8px}
+
+  nav{position:fixed;z-index:40;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 24px);margin:auto;padding:5px;display:flex;gap:2px;border-radius:999px;background:#fffaf0f2;box-shadow:0 0 0 1px #c79a4b,0 10px 26px #2a081266;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .4s,transform .4s,visibility .4s}
+  nav.ready:not(.hide){opacity:1;visibility:visible;transform:none}
+  nav a{display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:999px;color:var(--ink);font:500 15px Jost;text-decoration:none}
+  nav a.yes{background:var(--wine);color:var(--cream)}
+
+  /* « !important » : la compression du CSS replace « font » après, ce qui remettrait les chiffres anciens. */
+  :is(.tile b,.cd b,.time){font-feature-settings:'lnum'!important}
+
+  .rv{opacity:0;transform:translateY(24px);transition:opacity .9s,transform .9s}
+  .rv.on{opacity:1;transform:none}
+}
+@keyframes pb-down{50%{transform:translateY(5px)}}
+@keyframes pb-rise{from{opacity:0;transform:translateY(16px)}}
+html:has(.portes){scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html:has(.portes){scroll-behavior:auto}
+  .portes :is(.rv,.mihrab,.tile canvas,.down svg,.done .after){transition:none;animation:none}
+}
