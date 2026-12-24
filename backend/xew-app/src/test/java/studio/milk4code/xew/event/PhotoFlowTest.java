@@ -42,7 +42,11 @@ class PhotoFlowTest {
     }
 
     MvcTestResult send(String token, byte[] photo) {
-        return mvc.post().uri(EventFlowTest.EVENTS + "/" + event + "/photos").multipart().file(new MockMultipartFile("photo", "photo.jpg", "image/jpeg", photo)).header("Authorization", "Bearer " + token).exchange();
+        return send(token, "/photos", photo);
+    }
+
+    MvcTestResult send(String token, String path, byte[] photo) {
+        return mvc.post().uri(EventFlowTest.EVENTS + "/" + event + path).multipart().file(new MockMultipartFile("photo", "photo.jpg", "image/jpeg", photo)).header("Authorization", "Bearer " + token).exchange();
     }
 
     static byte[] picture(int width, int height, String format) throws Exception {
@@ -83,6 +87,42 @@ class PhotoFlowTest {
 
         assertThat(read(api.call(DELETE, EventFlowTest.EVENTS + "/" + event + "/photos/" + first, awa, ""), "$.photos")).isEqualTo("[\"" + second + "\"]");
         assertThat(api.call(GET, "/api/v1/public/photos/" + first, null, "")).hasStatus(404);
+    }
+
+    @Test
+    void memoriesMakeAnAlbumApartFromTheInvitation() throws Exception {
+        String album = EventFlowTest.EVENTS + "/" + event + "/memories";
+        assertThat(send(awa, "/memories?moment=BEFORE", picture(40, 30, "jpeg"))).as("d'abord le paiement").hasStatus(402);
+        paid();
+        String cover = read(send(awa, picture(40, 30, "jpeg")), "$.photos[0]");
+        String before = read(send(awa, "/memories?moment=BEFORE", picture(1600, 800, "jpeg")), "$.id");
+        String after = read(send(awa, "/memories?moment=AFTER", picture(40, 30, "jpeg")), "$.id");
+        assertThat(send(awa, "/memories?moment=SOMEDAY", picture(40, 30, "jpeg"))).hasStatus(400);
+
+        assertThat(read(api.call(GET, album, awa, ""), "$[*].moment")).isEqualTo("[\"BEFORE\",\"AFTER\"]");
+        assertThat(read(api.call(GET, EventFlowTest.EVENTS + "/" + event, awa, ""), "$.photos")).isEqualTo("[\"" + cover + "\"]");
+        var small = ImageIO.read(new ByteArrayInputStream(api.call(GET, "/api/v1/public/photos/" + before + "?small=true", null, "").getResponse().getContentAsByteArray()));
+        assertThat(small.getWidth()).isEqualTo(480);
+
+        String page = "/api/v1/public/events/" + read(api.call(POST, EventFlowTest.EVENTS + "/" + event + "/publish", awa, ""), "$.slug");
+        assertThat(read(api.call(GET, page, null, ""), "$.memories[*].id")).isEqualTo("[\"%s\",\"%s\"]".formatted(before, after));
+
+        String moussa = api.newCustomer();
+        assertThat(api.call(GET, album, moussa, "")).hasStatus(404);
+        assertThat(send(moussa, "/memories?moment=AFTER", picture(40, 30, "jpeg"))).hasStatus(404);
+        assertThat(api.call(DELETE, album + "/" + before, moussa, "")).hasStatus(404);
+        assertThat(api.call(DELETE, album + "/" + cover, awa, "")).as("une photo de l'invitation ne s'enlève pas d'ici").hasStatus(204);
+        assertThat(api.call(GET, "/api/v1/public/photos/" + cover, null, "")).hasStatusOk();
+        assertThat(api.call(DELETE, album + "/" + before, awa, "")).hasStatus(204);
+        assertThat(api.call(GET, "/api/v1/public/photos/" + before + "?small=true", null, "")).hasStatus(404);
+        assertThat(read(api.call(GET, page, null, ""), "$.memories[*].id")).isEqualTo("[\"" + after + "\"]");
+    }
+
+    @Test
+    void memoriesNeedTheirFormula() throws Exception {
+        event = read(api.call(POST, EventFlowTest.EVENTS, awa, EventFlowTest.DETAILS.replace("[\"BEFORE\"]", "[]")), "$.id");
+        events.markPaid(UUID.fromString(event), 60_000);
+        assertThat(send(awa, "/memories?moment=BEFORE", picture(40, 30, "jpeg"))).hasStatus(422);
     }
 
     @Test

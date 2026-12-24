@@ -164,6 +164,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/{id}/memories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["memories"];
+        put?: never;
+        post: operations["addMemory_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/memories/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["removeMemory"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/memories/{photoId}/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["approveMemory"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/{id}/payment": {
         parameters: {
             query?: never;
@@ -260,6 +308,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/{id}/sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["tell"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/{id}/style": {
         parameters: {
             query?: never;
@@ -269,6 +333,54 @@ export interface paths {
         };
         get?: never;
         put: operations["dress"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["words"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/words/{wordId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["removeWord"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/words/{wordId}/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["approveWord"];
         post?: never;
         delete?: never;
         options?: never;
@@ -308,6 +420,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/events/{slug}/album": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["album"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/events/{slug}/memories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["addMemory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/events/{slug}/replies": {
         parameters: {
             query?: never;
@@ -318,6 +462,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["reply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/events/{slug}/words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["leaveWord"];
         delete?: never;
         options?: never;
         head?: never;
@@ -404,6 +564,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/words/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -443,12 +619,14 @@ export interface components {
         EventDetails: {
             customerRole?: string;
             deliverables?: ("VIDEO" | "POSTER" | "GUEST_PDF" | "SITE")[];
+            dress?: components["schemas"]["Outfit"][];
             location?: components["schemas"]["Location"];
             memories?: ("BEFORE" | "DURING" | "AFTER")[];
             moments?: components["schemas"]["Moment"][];
             names?: string[];
             /** @enum {string} */
             religion?: "MUSLIM" | "CHRISTIAN" | "OTHER";
+            story?: components["schemas"]["StoryDate"][];
             /** @enum {string} */
             style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE";
             /** @enum {string} */
@@ -495,21 +673,29 @@ export interface components {
         };
         GuestReplySummary: {
             /** Format: int64 */
-            attending?: number;
+            attending: number;
             /** Format: int32 */
-            people?: number;
-            replies?: components["schemas"]["Item"][];
+            people: number;
+            replies: components["schemas"]["Item"][];
             /** Format: int64 */
-            total?: number;
+            total: number;
+        };
+        GuestWordResponse: {
+            approved: boolean;
+            /** Format: uuid */
+            id: string;
+            message: string;
+            name: string;
+            voice: boolean;
         };
         Item: {
-            attending?: boolean;
+            attending: boolean;
             /** Format: date-time */
-            createdAt?: string;
-            message?: string;
-            name?: string;
+            createdAt: string;
+            message: string;
+            name: string;
             /** Format: int32 */
-            partySize?: number;
+            partySize: number;
         };
         Location: {
             /** Format: double */
@@ -536,6 +722,14 @@ export interface components {
         MapResponse: {
             picture?: string;
         };
+        MemoryPhotoResponse: {
+            approved: boolean;
+            guestName?: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            moment: "BEFORE" | "DURING" | "AFTER";
+        };
         Moment: {
             /** Format: date */
             date?: string;
@@ -550,6 +744,11 @@ export interface components {
             launchUrl: string;
             /** @enum {string} */
             method: "WAVE" | "ORANGE_MONEY";
+        };
+        Outfit: {
+            colors: string[];
+            name: string;
+            text: string;
         };
         PaymentLinkResponse: {
             token: string;
@@ -576,18 +775,35 @@ export interface components {
             language?: "WO" | "FR";
         };
         PublicEventResponse: {
+            dress: components["schemas"]["Outfit"][];
+            keepsMemories: boolean;
             location?: components["schemas"]["Location"];
+            memories: components["schemas"]["MemoryPhotoResponse"][];
             moments: components["schemas"]["Moment"][];
             names: string[];
+            openToGuests: boolean;
+            /** @enum {string} */
+            phase: "BEFORE" | "DURING" | "AFTER";
             photos: string[];
             /** @enum {string} */
             religion?: "MUSLIM" | "CHRISTIAN" | "OTHER";
             site: boolean;
             slug: string;
+            story: components["schemas"]["StoryDate"][];
             /** @enum {string} */
             style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE";
             /** @enum {string} */
             type: "WEDDING" | "BAPTISM" | "BIRTHDAY" | "OTHER";
+            words: components["schemas"]["GuestWordResponse"][];
+        };
+        SectionsRequest: {
+            dress: components["schemas"]["Outfit"][];
+            story: components["schemas"]["StoryDate"][];
+        };
+        StoryDate: {
+            text?: string;
+            title: string;
+            when: string;
         };
         StyleRequest: {
             /** @enum {string} */
@@ -902,6 +1118,101 @@ export interface operations {
             };
         };
     };
+    memories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MemoryPhotoResponse"][];
+                };
+            };
+        };
+    };
+    addMemory_1: {
+        parameters: {
+            query: {
+                moment: "BEFORE" | "DURING" | "AFTER";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    photo: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MemoryPhotoResponse"];
+                };
+            };
+        };
+    };
+    removeMemory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    approveMemory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     link: {
         parameters: {
             query?: never;
@@ -1042,6 +1353,32 @@ export interface operations {
             };
         };
     };
+    tell: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectionsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EventResponse"];
+                };
+            };
+        };
+    };
     dress: {
         parameters: {
             query?: never;
@@ -1065,6 +1402,70 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["EventResponse"];
                 };
+            };
+        };
+    };
+    words: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GuestWordResponse"][];
+                };
+            };
+        };
+    };
+    removeWord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                wordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    approveWord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                wordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1134,6 +1535,55 @@ export interface operations {
             };
         };
     };
+    album: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    addMemory: {
+        parameters: {
+            query?: {
+                name?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    photo: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     reply: {
         parameters: {
             query?: never;
@@ -1146,6 +1596,36 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["GuestReplyRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    leaveWord: {
+        parameters: {
+            query: {
+                name: string;
+                message?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    voice?: string;
+                };
             };
         };
         responses: {
@@ -1230,7 +1710,9 @@ export interface operations {
     };
     get_3: {
         parameters: {
-            query?: never;
+            query?: {
+                small?: boolean;
+            };
             header?: never;
             path: {
                 id: string;
@@ -1268,6 +1750,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PublicEventResponse"];
+                };
+            };
+        };
+    };
+    listen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
                 };
             };
         };

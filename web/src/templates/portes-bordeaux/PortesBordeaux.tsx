@@ -8,6 +8,7 @@ import { Gallery } from '../shared/Gallery';
 import { GuestReplyForm } from '../shared/GuestReplyForm';
 import { MOMENT_PATHS, momentKind } from '../shared/moments';
 import { ScratchDate } from '../shared/ScratchDate';
+import { About, Dress, Feast, type Look, Preparations, Shortcuts, Story, thanks, welcome } from '../shared/souvenirs/sections';
 import { VERSES } from '../shared/verses';
 import { Animations } from './Animations';
 import '../shared/fonts.css';
@@ -39,9 +40,12 @@ const Corners = ({ only }: { only?: 'top' | 'bottom' }) => (
 /** L'arche dorée à festons, comme les portes d'une mosquée. */
 const MIHRAB = 'M120 1790V640q0-70 60-92 10-120 120-140 34-100 130-112 60-62 110-96 50 34 110 96 96 12 130 112 110 20 120 140 60 22 60 92V1790Z';
 
+const LOOK: Look = { title: (small, text) => <div className="rv"><div className="caps">{small}</div><h2>{text}</h2></div>, album: 'book', plain: 'paper', strong: 'carved' };
+
 /** Modèle « Portes bordeaux » : deux portes sculptées qui s'ouvrent sur les mariés. Tout vient de la fiche. */
 export function PortesBordeaux({ event, preview = false }: { event: PublicEvent; preview?: boolean }) {
   const { moments, main, date, place, firstNames, title, religion, cover, gallery, location, maps, yango } = invitationFacts(event);
+  const party = welcome(event);
   const verse = religion === 'OTHER' ? null : VERSES[religion];
   const initials = firstNames.map((n) => n[0]);
   const longest = Math.max(...firstNames.map((n) => n.length));
@@ -71,94 +75,105 @@ export function PortesBordeaux({ event, preview = false }: { event: PublicEvent;
           <div className="inside">
             {religion === 'MUSLIM' && <img className="bism" src={`${ORNAMENTS}/bism.png`} alt="Bismillah" />}
             <div className="arch">{cover ? <img src={cover} alt={title} /> : <span className="script monogram">{initials[0]}{initials[1] && <><i>&amp;</i>{initials[1]}</>}</span>}</div>
-            <p className="families">Avec la bénédiction de leurs familles</p>
+            <p className="families">{party?.families ?? 'Avec la bénédiction de leurs familles'}</p>
             <h1 className="script names">{firstNames[0]}{firstNames[1] && <> <i>&amp;</i> {firstNames[1]}</>}</h1>
-            <p className="invite">ont la joie de vous inviter à leur mariage</p>
+            <p className="invite">{party?.invite ?? 'ont la joie de vous inviter à leur mariage'}</p>
           </div>
-          <a className="down" href="#date" aria-label="Continuer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg></a>
+          <a className="down" href={party?.next ?? '#date'} aria-label="Continuer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg></a>
         </section>
 
-        {verse && (
-          <section className="verse carved" id="verset">
+        {event.phase !== 'BEFORE' ? <Feast event={event} look={LOOK} preview={preview} /> : (
+          <>
+          {verse && (
+            <section className="verse carved" id="verset">
+              <div className="rv">
+                {verse.arabic && <p className="ar" lang="ar">{verse.arabic}</p>}
+                <p className="fr">« {verse.text} »</p>
+                <div className="caps">{verse.source}</div>
+              </div>
+            </section>
+          )}
+
+          <Story event={event} look={LOOK} />
+
+          <section className="day paper" id="date">
+            <svg className="mihrab" viewBox="112 190 856 1610" preserveAspectRatio="none" aria-hidden="true"><path d={MIHRAB} pathLength="1" vectorEffect="non-scaling-stroke" /></svg>
             <div className="rv">
-              {verse.arabic && <p className="ar" lang="ar">{verse.arabic}</p>}
-              <p className="fr">« {verse.text} »</p>
-              <div className="caps">{verse.source}</div>
+              <div className="caps">Le grand jour</div>
+              <h2>Notre date</h2>
+              <ScratchDate day={String(Number(dayNumber(date)))} month={monthName(date).split(' ')[0]!} year={date.slice(0, 4)}>
+                <p className="script full">{longDate(date)}</p>
+                <Countdown until={`${date}T${main.time ?? '00:00'}:00Z`} />
+                <a className="line" href={calendarLink(`Mariage de ${title}`, date, main.time, place)} target="_blank" rel="noopener">Ajouter à mon agenda</a>
+              </ScratchDate>
             </div>
           </section>
-        )}
 
-        <section className="day paper" id="date">
-          <svg className="mihrab" viewBox="112 190 856 1610" preserveAspectRatio="none" aria-hidden="true"><path d={MIHRAB} pathLength="1" vectorEffect="non-scaling-stroke" /></svg>
-          <div className="rv">
-            <div className="caps">Le grand jour</div>
-            <h2>Notre date</h2>
-            <ScratchDate day={String(Number(dayNumber(date)))} month={monthName(date).split(' ')[0]!} year={date.slice(0, 4)}>
-              <p className="script full">{longDate(date)}</p>
-              <Countdown until={`${date}T${main.time ?? '00:00'}:00Z`} />
-              <a className="line" href={calendarLink(`Mariage de ${title}`, date, main.time, place)} target="_blank" rel="noopener">Ajouter à mon agenda</a>
-            </ScratchDate>
-          </div>
-        </section>
-
-        <section className="program carved" id="programme">
-          <div className="rv"><div className="caps">{moments.length > 1 ? 'Nos moments' : 'Notre moment'}</div><h2>Le programme</h2></div>
-          <ol>
-            {moments.map((m, i) => (
-              <li className="rv" key={i}>
-                <span className="medal"><svg viewBox="0 0 48 48" aria-hidden="true"><path d={MOMENT_PATHS[momentKind(m.name, religion)]} /></svg></span>
-                <h3 className="script">{m.name}</h3>
-                <div className="caps">{m.date ? `${weekday(m.date)} ${shortDate(m.date)}` : 'Date communiquée bientôt'}</div>
-                {m.time && <div className="time">{readableTime(m.time)}</div>}
-                {m.place && <p>{m.place}</p>}
-                {m.landmark && <p className="soft">{m.landmark}</p>}
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {gallery.length > 0 && (
-          <section className="album paper" id="photos">
-            <div className="rv"><div className="caps">Avant le grand jour</div><h2>Nos souvenirs</h2></div>
-            <Gallery photos={gallery} title={title} />
+          <section className="program carved" id="programme">
+            <div className="rv"><div className="caps">{moments.length > 1 ? 'Nos moments' : 'Notre moment'}</div><h2>Le programme</h2></div>
+            <ol>
+              {moments.map((m, i) => (
+                <li className="rv" key={i}>
+                  <span className="medal"><svg viewBox="0 0 48 48" aria-hidden="true"><path d={MOMENT_PATHS[momentKind(m.name, religion)]} /></svg></span>
+                  <h3 className="script">{m.name}</h3>
+                  <div className="caps">{m.date ? `${weekday(m.date)} ${shortDate(m.date)}` : 'Date communiquée bientôt'}</div>
+                  {m.time && <div className="time">{readableTime(m.time)}</div>}
+                  {m.place && <p>{m.place}</p>}
+                  {m.landmark && <p className="soft">{m.landmark}</p>}
+                  <About name={m.name} religion={religion} />
+                </li>
+              ))}
+            </ol>
           </section>
-        )}
 
-        <section className="venue paper" id="lieu">
-          <div className="rv">
-            <div className="caps">Comment nous rejoindre</div>
-            <h2>Le lieu</h2>
-            <div className="card">
-              <h3>{place}</h3>
-              {main.landmark && <p className="soft">Repère : {main.landmark}</p>}
-              <p className="caps">{when(main)}</p>
-              {location && maps && yango && (
-                <>
-                  <div className="map"><iframe loading="lazy" title="Carte du lieu" src={`https://maps.google.com/maps?q=${location.lat},${location.lon}&z=16&output=embed`} /></div>
-                  <div className="ways">
-                    <a href={maps} target="_blank" rel="noopener">Google Maps</a>
-                    <a href={yango} target="_blank" rel="noopener">Yango</a>
-                  </div>
-                </>
-              )}
-              <CopyAddress address={[place, main.landmark, maps].filter(Boolean).join(' · ')} />
+          <Dress event={event} look={LOOK} />
+
+          {gallery.length > 0 && (
+            <section className="album paper" id="photos">
+              <div className="rv"><div className="caps">Avant le grand jour</div><h2>Nos souvenirs</h2></div>
+              <Gallery photos={gallery} title={title} />
+            </section>
+          )}
+
+          <Preparations event={event} look={LOOK} />
+
+          <section className="venue paper" id="lieu">
+            <div className="rv">
+              <div className="caps">Comment nous rejoindre</div>
+              <h2>Le lieu</h2>
+              <div className="card">
+                <h3>{place}</h3>
+                {main.landmark && <p className="soft">Repère : {main.landmark}</p>}
+                <p className="caps">{when(main)}</p>
+                {location && maps && yango && (
+                  <>
+                    <div className="map"><iframe loading="lazy" title="Carte du lieu" src={`https://maps.google.com/maps?q=${location.lat},${location.lon}&z=16&output=embed`} /></div>
+                    <div className="ways">
+                      <a href={maps} target="_blank" rel="noopener">Google Maps</a>
+                      <a href={yango} target="_blank" rel="noopener">Yango</a>
+                    </div>
+                  </>
+                )}
+                <CopyAddress address={[place, main.landmark, maps].filter(Boolean).join(' · ')} />
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section className="reply paper" id="reponse">
-          <Corners only="bottom" />
-          <div className="rv">
-            <div className="caps">Votre réponse</div>
-            <h2>Serez-vous là ?</h2>
-            {preview ? <p className="msg">Vos invités répondront ici, dès que l’invitation sera en ligne.</p> : <GuestReplyForm slug={event.slug} />}
-          </div>
-        </section>
+          <section className="reply paper" id="reponse">
+            <Corners only="bottom" />
+            <div className="rv">
+              <div className="caps">Votre réponse</div>
+              <h2>Serez-vous là ?</h2>
+              {preview ? <p className="msg">Vos invités répondront ici, dès que l’invitation sera en ligne.</p> : <GuestReplyForm slug={event.slug} />}
+            </div>
+          </section>
+          </>
+        )}
 
         <section className="thanks carved" id="merci">
           <div className="rv">
             {last && <div className="arch"><img src={last} alt="" loading="lazy" /></div>}
-            <h2>Vous nous ferez honneur</h2>
+            <h2>{thanks(event) ?? 'Vous nous ferez honneur'}</h2>
             <p>Votre présence à nos côtés est le plus beau des cadeaux.</p>
             <div className="script sign">{title}</div>
             <div className="caps">{shortDate(date)} · {place}</div>
@@ -166,11 +181,13 @@ export function PortesBordeaux({ event, preview = false }: { event: PublicEvent;
         </section>
       </main>
 
-      <nav aria-label="Raccourcis">
-        <a href="#programme">Programme</a>
-        <a href="#lieu">Lieu</a>
-        <a href="#reponse" className="yes">Je viens</a>
-      </nav>
+      {event.phase !== 'BEFORE' ? <Shortcuts event={event} /> : (
+        <nav aria-label="Raccourcis">
+          <a href="#programme">Programme</a>
+          <a href="#lieu">Lieu</a>
+          <a href="#reponse" className="yes">Je viens</a>
+        </nav>
+      )}
     </div>
   );
 }

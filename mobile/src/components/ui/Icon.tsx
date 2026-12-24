@@ -26,6 +26,11 @@ const PATHS = {
   lock: <><Rect x="5" y="11" width="14" height="10" rx="2" /><Path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
   sparkle: <><Path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /><Path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" /></>,
   close: <Path d="M6 6l12 12M18 6L6 18" />,
+  globe: <><Circle cx="12" cy="12" r="9" /><Path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></>,
+  page: <><Rect x="5" y="3" width="14" height="18" rx="2" /><Path d="M9 8h6M9 12h6M9 16h4" /></>,
+  users: <><Circle cx="9" cy="8" r="3.5" /><Path d="M3 20a6 6 0 0 1 12 0M16 4.8a3.5 3.5 0 0 1 0 6.4M17.5 14.5A6 6 0 0 1 21 20" /></>,
+  link: <><Path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1" /><Path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1" /></>,
+  download: <Path d="M12 4v11M7 11l5 5 5-5M5 20h14" />,
   whatsapp: <><Path d="M4 20l1.3-4A8 8 0 1 1 8 19z" /><Path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.4-1.8-1.2-2.2-2.2l1-1-1-2z" /></>,
 };
 

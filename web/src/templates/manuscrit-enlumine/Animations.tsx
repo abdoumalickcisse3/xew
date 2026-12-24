@@ -56,14 +56,15 @@ export function Animations() {
     page.querySelectorAll('.rv').forEach((e) => seen.observe(e));
 
     // La marge se dore et les rosaces prennent leurs couleurs à mesure que l'invité lit ; tout en bas, le livre se referme.
-    const path = one<HTMLElement>('.path');
-    const closing = one<HTMLElement>('.closing');
+    const path = page.querySelector<HTMLElement>('.path');
+    const closing = page.querySelector<HTMLElement>('.closing');
     const steps = [...page.querySelectorAll<HTMLElement>('.program li')];
     const follow = () => {
+      closing?.classList.toggle('on', reduced || closing.getBoundingClientRect().top < innerHeight * 0.45);
+      if (!path) return; // Le jour de la fête et après, il n'y a plus de programme.
       const { top, height } = path.getBoundingClientRect();
       const grown = Math.min(height, Math.max(0, innerHeight * 0.68 - top));
       path.style.setProperty('--grown', `${grown}px`);
-      closing.classList.toggle('on', reduced || closing.getBoundingClientRect().top < innerHeight * 0.45);
       steps.forEach((s) => s.classList.toggle('now', s.offsetTop + 60 <= grown));
     };
     addEventListener('scroll', follow, { passive: true, signal });

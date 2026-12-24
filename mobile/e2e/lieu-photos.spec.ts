@@ -84,7 +84,7 @@ test('après le paiement, le lieu et les photos arrivent dans l’invitation', a
   await preview.close();
 
   await button(page, 'Publier mon invitation').click();
-  await expect(page.getByText('Ton invitation est en ligne.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Invitation bi pare na !' })).toBeVisible();
   const events: { id: string; slug: string }[] = await (await page.request.get(`${API}/api/v1/events`, { headers })).json();
   const site = await context.newPage();
   await site.goto(`${WEB}/i/${events.find((e) => e.id === id)!.slug}`);

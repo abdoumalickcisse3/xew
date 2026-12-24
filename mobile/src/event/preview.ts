@@ -5,6 +5,10 @@ export type Piece = Preview['ready'][number];
 
 /** La page d'aperçu, puis ce que le client reçoit en fichier. `version` change quand la fiche a pu changer : le téléphone redemande alors l'image. */
 export const previewUrl = (token: string) => `${WEB_URL}/apercu/${token}`;
+/** L'invitation en ligne, telle que les invités la reçoivent. */
+export const invitationUrl = (slug: string) => `${WEB_URL}/i/${slug}`;
+/** Ouvre WhatsApp avec le message déjà écrit. La personne choisit elle-même à qui l'envoyer. */
+export const whatsappUrl = (message: string) => `https://wa.me/?text=${encodeURIComponent(message)}`;
 const FILES = { STORY: 'story.png', PRINT: 'imprimee.png', VIDEO: 'annonce.mp4', GUEST_PDF: 'invitation.pdf' };
 export type FilePiece = keyof typeof FILES;
 export const isFile = (piece?: string): piece is FilePiece => piece !== undefined && Object.hasOwn(FILES, piece);

@@ -77,9 +77,10 @@ export function Animations() {
     page.querySelectorAll('.rv').forEach((e) => seen.observe(e));
 
     // Le rang de perles descend à mesure que l'invité lit le programme.
-    const strand = one<HTMLElement>('.strand');
+    const strand = page.querySelector<HTMLElement>('.strand');
     const steps = [...page.querySelectorAll<HTMLElement>('.program li')];
     const follow = () => {
+      if (!strand) return; // Le jour de la fête et après, il n'y a plus de programme.
       const { top, height } = strand.getBoundingClientRect();
       const grown = Math.min(height, Math.max(0, innerHeight * 0.68 - top));
       strand.style.setProperty('--grown', `${grown}px`);

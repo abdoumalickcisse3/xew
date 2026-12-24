@@ -34,6 +34,15 @@ Après le paiement, le client donne la position du lieu (son téléphone, ou un 
 - Les fichiers sont dans `XEW_PHOTO_DIR`, sur le disque du serveur. Une photo s'ouvre avec son adresse, impossible à deviner, comme l'invitation.
 - `backup.sh` les copie hors du serveur seulement si `XEW_BACKUP_REMOTE` est rempli. Une photo enlevée par le client reste dans cette copie.
 
+## Espace de la fête
+
+Une fête en ligne s'ouvre sur son espace : le lien à partager, les affiches, les réponses des invités et l'album.
+
+- Les réponses viennent du site. Il n'y a pas de liste d'invités à remplir : « Relancer » ouvre WhatsApp avec un message prêt, et la personne choisit à qui l'envoyer.
+- L'album (avant, pendant, après) vient avec la formule « site et souvenirs ». Une photo ajoutée paraît aussitôt sur le site. Au plus 200 par fête.
+- Les photos de l'album et celles de l'invitation sont dans la même table : `event_photos.moment` est vide pour l'invitation.
+- Chaque photo est gardée en deux tailles. Les grilles demandent la petite (`?small=true`), la grande s'ouvre quand on la touche.
+
 ## Sécurité
 
 - Un client se connecte avec son numéro et un code de 4 chiffres : 5 essais par code, 5 codes par jour et par numéro.

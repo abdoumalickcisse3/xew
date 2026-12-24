@@ -86,9 +86,10 @@ export function Animations() {
     page.querySelectorAll('.rv').forEach((e) => seen.observe(e));
 
     // Le bijou descend le long du ruban à mesure que l'invité lit le programme.
-    const ribbon = one<HTMLElement>('.fall');
+    const ribbon = page.querySelector<HTMLElement>('.fall');
     const steps = [...page.querySelectorAll<HTMLElement>('.program li')];
     const follow = () => {
+      if (!ribbon) return; // Le jour de la fête et après, il n'y a plus de programme.
       const { top, height } = ribbon.getBoundingClientRect();
       const reached = Math.min(height, Math.max(0, innerHeight * 0.55 - top));
       ribbon.style.setProperty('--slid', `${reached}px`);

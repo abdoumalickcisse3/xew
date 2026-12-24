@@ -10,6 +10,17 @@ export function momentKind(name: string, religion?: string | null): MomentKind {
   return 'rings';
 }
 
+/** Ce qui se passe à un moment que tous les invités ne connaissent pas. Rien quand le nom ne dit pas lequel c'est. */
+export function momentText(name: string, religion?: string | null): string | undefined {
+  if (/c[ée]{2}t/i.test(name)) return 'Les femmes de la famille accompagnent la mariée dans sa maison.';
+  if (/takk|nikk?ah?/i.test(name)) return 'Les pères et les témoins scellent l’union.';
+  if (/fian[çc]ailles/i.test(name)) return 'Les deux familles se rencontrent et donnent leur bénédiction.';
+  if (/mairie|civil/i.test(name)) return 'Le oui devant la loi, entouré des proches.';
+  if (/messe/i.test(name)) return 'Les consentements, les alliances et la bénédiction.';
+  if (/henn/i.test(name)) return religion === 'CHRISTIAN' ? undefined : 'Les mains se parent, entre chansons et rires.';
+  return undefined;
+}
+
 /** Tracés dans un carré de 48, au trait. Le site, l'affiche et la vidéo dessinent les mêmes. */
 export const MOMENT_PATHS: Record<MomentKind, string> = {
   eve: 'M24 5v5M17 14h14M19 14c-5 5-7 9-7 13s2 7 6 10h12c4-3 6-6 6-10s-2-8-7-13M17 41h14M24 21c-4 4-5 6-5 8a5 5 0 0 0 10 0c0-2-1-4-5-8Z',

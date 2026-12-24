@@ -203,3 +203,5 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .lb img{max-width:100%;max-height:88vh;border-radius:12px;box-shadow:0 20px 60px #000a}
 .lb button{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold2);background:none;color:var(--gold2);font-size:28px;cursor:pointer}
 .copied{order:1;flex-basis:100%;min-height:20px;text-align:center;color:var(--gold);font-size:14px}
+.line{display:inline-flex;align-items:center;min-height:46px;padding:8px 24px;border:1.5px solid var(--gold);border-radius:23px;background:none;color:var(--gold);font:500 15px Jost;text-decoration:none;cursor:pointer}
+.seal .guide-finger{top:58%;left:56%}

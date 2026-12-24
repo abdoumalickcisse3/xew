@@ -15,7 +15,7 @@ class EventRulesTest {
     static final LocalDate TODAY = LocalDate.of(2026, 12, 21);
 
     static EventDetails wedding(Set<Deliverable> deliverables, Set<Memory> memories, Moment... moments) {
-        return new EventDetails(Type.WEDDING, Religion.MUSLIM, List.of("Khady Sarr", "Ibrahima Ba"), null, List.of(moments), deliverables, memories, null, null, null);
+        return new EventDetails(Type.WEDDING, Religion.MUSLIM, List.of("Khady Sarr", "Ibrahima Ba"), null, List.of(moments), deliverables, memories, null, null, null, null, null);
     }
 
     static Moment ceremony(LocalDate date, LocalTime time, String place) {
@@ -40,7 +40,7 @@ class EventRulesTest {
 
     @Test
     void aWeddingNeedsTwoNamesAndAReligion() {
-        var details = new EventDetails(Type.WEDDING, null, List.of("Khady"), null, null, null, null, null, null, null);
+        var details = new EventDetails(Type.WEDDING, null, List.of("Khady"), null, null, null, null, null, null, null, null, null);
         assertThat(EventRules.missing(details)).containsExactly("names", "religion", "date", "deliverables");
     }
 

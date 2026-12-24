@@ -9,11 +9,10 @@ import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { Screen } from '@/components/ui/Screen';
 import { SiteCard } from '@/components/event/SiteCard';
 import { Heading, Txt } from '@/components/ui/Txt';
-import { type EventResponse, getEvents, getPreview, messageOf, publish } from '@/api';
-import { WEB_URL } from '@/config/urls';
+import { getEvent, getPreview, messageOf, publish } from '@/api';
 import { todayInDakar } from '@/lib/dates';
 import { toCard } from '@/event/events';
-import { comingSoon, fileUrl, imageUrl, isFile, type Piece, previewUrl } from '@/event/preview';
+import { comingSoon, fileUrl, imageUrl, invitationUrl, isFile, type Piece, previewUrl } from '@/event/preview';
 import { useLoad } from '@/hooks/useLoad';
 import { colors } from '@/theme';
 
@@ -28,20 +27,17 @@ export default function PreviewScreen() {
   const { fete, v } = useLocalSearchParams<{ fete: string; v?: string }>();
   const [opened] = useState(() => String(Date.now()));
   const [tab, setTab] = useState<Piece>();
-  const [online, setOnline] = useState<EventResponse>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
-    const [all, preview] = await Promise.all([getEvents(), getPreview(fete)]);
-    const event = all.find((e) => e.id === fete);
-    if (!event) throw new Error('Fête introuvable');
+    const [event, preview] = await Promise.all([getEvent(fete), getPreview(fete)]);
     return { event, preview };
   }, [fete]);
   const { data, error: missed, reload } = useLoad(load);
-  const back = () => router.dismissTo(`/creer?fete=${fete}` as Href);
+  const change = () => router.dismissTo(`/creer?fete=${fete}` as Href);
 
-  const event = online ?? data?.event;
+  const event = data?.event;
   const preview = data?.preview;
   const site = preview?.ready.includes('SITE') ?? false;
   // Sans site, c'est un fichier que le client envoie : son affiche, ou sa vidéo s'il n'a qu'elle.
@@ -49,12 +45,13 @@ export default function PreviewScreen() {
   const shown = tab ?? preview?.ready[0];
   const published = event?.status === 'PUBLISHED';
   const version = v ?? opened;
+  const back = published ? () => router.dismissTo(`/espace?fete=${fete}` as Href) : change;
 
   const open = (url: string) => void Linking.openURL(url).catch(() => setError('Je n’arrive pas à ouvrir le navigateur.'));
   const share = () => {
     if (!preview || !event) return;
     // Avant la mise en ligne, c'est l'aperçu qui part : un proche peut donner son avis.
-    const url = !site ? file && fileUrl(preview.token, file, version) : published ? `${WEB_URL}/i/${event.slug}` : previewUrl(preview.token);
+    const url = !site ? file && fileUrl(preview.token, file, version) : published ? invitationUrl(event.slug) : previewUrl(preview.token);
     if (!url) return;
     Share.share({ message: `${published || !site ? 'Vous êtes invités !' : 'Regarde mon invitation et dis-moi ce que tu en penses :'} ${url}` }).catch(() => {});
   };
@@ -62,7 +59,8 @@ export default function PreviewScreen() {
     setBusy(true);
     setError('');
     try {
-      setOnline(await publish(fete));
+      await publish(fete);
+      router.replace(`/en-ligne?fete=${fete}` as Href);
     } catch (e) {
       setError(messageOf(e));
     } finally {
@@ -93,7 +91,7 @@ export default function PreviewScreen() {
               </Press>
             ))}
           </View>
-          {shown === 'SITE' && <SiteCard details={event.details} onOpen={() => open(published ? `${WEB_URL}/i/${event.slug}` : previewUrl(preview.token))} />}
+          {shown === 'SITE' && <SiteCard details={event.details} onOpen={() => open(published ? invitationUrl(event.slug) : previewUrl(preview.token))} />}
           {isFile(shown) && (
             <Press key={shown} label={shown === 'VIDEO' ? 'Lire la vidéo' : `${TABS[shown]} : ouvrir en grand`} onPress={() => open(fileUrl(preview.token, shown, version))} style={[styles.poster, { aspectRatio: SHAPES[shown] }]}>
               <ActivityIndicator color={colors.petrole} style={StyleSheet.absoluteFill} />
@@ -109,7 +107,7 @@ export default function PreviewScreen() {
             {site && !published
               ? <PrimaryButton icon="send" disabled={busy} onPress={() => void goOnline()}>Publier mon invitation</PrimaryButton>
               : <PrimaryButton icon="send" onPress={share}>{site ? 'Envoyer à mes invités' : SEND[file ?? 'STORY']}</PrimaryButton>}
-            <Press label="Modifier à la voix" disabled={busy} onPress={back} style={styles.change}>
+            <Press label="Modifier à la voix" disabled={busy} onPress={change} style={styles.change}>
               <View style={styles.changeIcon}><Icon name="mic" /></View><Txt size={17} weight={600} color={colors.petrole}>Modifier à la voix</Txt>
             </Press>
           </View>

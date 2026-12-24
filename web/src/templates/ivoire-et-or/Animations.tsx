@@ -42,6 +42,8 @@ export function Animations() {
       return spark;
     }));
 
+    // Le jour de la fête et après, il n'y a plus de réponse à donner : pas de boutons rapides.
+    const quick = page.querySelector<HTMLElement>('.quick');
     const intro = one<HTMLButtonElement>('.intro');
     document.body.style.overflow = 'hidden';
     intro.addEventListener('click', () => {
@@ -53,7 +55,7 @@ export function Animations() {
         intro.inert = true;
         document.body.style.overflow = '';
         confetti(90);
-        one('.quick').classList.add('on');
+        quick?.classList.add('on');
         // Une pluie très légère continue, sauf quand l'onglet est caché.
         rain = window.setInterval(() => document.hidden || confetti(6), 2500);
       }, reduced ? 0 : 2200));
@@ -66,16 +68,15 @@ export function Animations() {
     watch(all('section[id]'), { rootMargin: '-45% 0px -50% 0px' }, (e) => {
       if (e.isIntersecting) links.forEach((a) => a.classList.toggle('act', a.getAttribute('href') === `#${e.target.id}`));
     });
-    const quick = one('.quick');
     watch([one('.hero')], { threshold: 0.35 }, (e) => {
       one('nav').classList.toggle('on', !e.isIntersecting);
-      quick.classList.toggle('hero', e.isIntersecting);
+      quick?.classList.toggle('hero', e.isIntersecting);
     });
     // Les boutons rapides s'effacent quand l'invité est déjà sur le lieu ou la réponse, et devant le mot de la fin.
     const reached = new Set<Element>();
     watch(all('#lieux, #reponse, #merci'), { threshold: 0.2 }, (e) => {
       if (e.isIntersecting) reached.add(e.target); else reached.delete(e.target);
-      quick.classList.toggle('hide', reached.size > 0);
+      quick?.classList.toggle('hide', reached.size > 0);
     });
 
     return () => {
