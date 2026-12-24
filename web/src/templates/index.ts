@@ -2,6 +2,9 @@ import 'server-only';
 
 import type { ReactNode } from 'react';
 import type { PublicEvent } from '@/lib/api';
+import { CoffretNacre } from './coffret-nacre/CoffretNacre';
+import { drawInvitation as coffretPoster } from './coffret-nacre/poster';
+import { filmAnnouncement as coffretFilm } from './coffret-nacre/video';
 import { EnveloppeDeLumiere } from './enveloppe-de-lumiere/EnveloppeDeLumiere';
 import { drawInvitation as enveloppePoster } from './enveloppe-de-lumiere/poster';
 import { filmAnnouncement as enveloppeFilm } from './enveloppe-de-lumiere/video';
@@ -33,6 +36,7 @@ const TEMPLATES: Partial<Record<NonNullable<PublicEvent['style']>, Template>> = 
   ENVELOPPE_LUMIERE: { Site: EnveloppeDeLumiere, drawInvitation: enveloppePoster, filmAnnouncement: enveloppeFilm, photoInVideo: true },
   NOEUD_EMERAUDE: { Site: NoeudEmeraude, drawInvitation: noeudPoster, filmAnnouncement: noeudFilm, photoInVideo: true },
   PORTAIL_BOUGAINVILLIERS: { Site: PortailBougainvilliers, drawInvitation: portailPoster, filmAnnouncement: portailFilm, photoInVideo: true },
+  COFFRET_NACRE: { Site: CoffretNacre, drawInvitation: coffretPoster, filmAnnouncement: coffretFilm, photoInVideo: true },
 };
 
 /** Le modèle du style choisi. Les styles qui ne sont que des couleurs prennent « Ivoire et or ». */

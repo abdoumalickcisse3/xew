@@ -8,7 +8,7 @@ import { siteUrl } from '@/lib/links';
 import { atPlace } from '../shared/draw';
 import { qrPath } from '../shared/qr';
 import { COLORS, loadKit } from './kit';
-import { lettersOf } from './letters';
+import { lettersOf } from '../shared/letters';
 
 const { gold, pink, paper, ink, soft, leaf } = COLORS;
 
@@ -20,7 +20,7 @@ export async function drawInvitation(event: PublicEvent, { width, height }: { wi
   const code = event.site ? encode(siteUrl(event), { ecc: 'M', border: 0 }) : undefined;
   const action = button ?? (tall && code ? 'Itinéraire & confirmer ma présence' : undefined);
   // Deux prénoms courts tiennent sur une ligne ; deux longs passent l'un sous l'autre.
-  const { widest, all, stacked } = lettersOf(firstNames);
+  const { widest, all, stacked } = lettersOf(firstNames, 'Imperial Script');
   const size = stacked ? Math.min(tall ? 158 : 122, 940 / widest) : Math.min(tall ? 186 : 150, 960 / all);
   // La feuille à imprimer est moins haute : tout se resserre.
   const gap = (n: number) => u(tall ? n : n * 0.55);

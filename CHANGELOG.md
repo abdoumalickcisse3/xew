@@ -13,4 +13,5 @@
 - Modèle de mariage n°3, « Enveloppe de lumière » : enveloppe gaufrée à sceau de cire, arche et fleurs de papier, en site, affiche, PDF et vidéo.
 - Modèle de mariage n°4, « Le nœud d'émeraude » : écrin de soie verte, nœud de satin en 3D qui se défait, date sous un ruban à tirer, en site, affiche, PDF et vidéo.
 - Modèle de mariage n°5, « Le portail aux bougainvilliers » : mur de Gorée et portail en fer forgé en 3D, date sous les pétales à balayer, cloche à sonner pour répondre, en site, affiche, PDF et vidéo.
+- Modèle de mariage n°6, « Le coffret » : coffret de nacre en 3D qui s'ouvre sur les alliances, date dans un médaillon, perle à toucher pour répondre, en site, affiche, PDF et vidéo.
 - L'agent vocal ne s'entend plus parler.

@@ -1,7 +1,7 @@
 'use client';
 
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
-import { loadPetals } from './petals';
+import { loadPetals } from '../shared/petals';
 
 type Petal = { image: HTMLImageElement; x: number; y: number; vx: number; vy: number; size: number; turn: number; spin: number; swept: boolean };
 /** Dès que la moitié des pétales est balayée, le vent emporte les autres. */
@@ -23,14 +23,14 @@ export function PetalDate({ date, children }: { date: string; children: ReactNod
     const [w, h] = [c.clientWidth, c.clientHeight];
     [c.width, c.height] = [w * ratio, h * ratio];
     g.scale(ratio, ratio);
-    const images = loadPetals();
+    const images = loadPetals('portail-bougainvilliers', 6);
     const size = h * 0.4;
     // Un semis en quinconce, un peu bousculé : aucun trou ne laisse lire la date.
     const step = size * 0.4;
     const petals: Petal[] = [];
     for (let y = -step / 2, row = 0; y < h + step; y += step, row++) {
       for (let x = (row % 2) * step * 0.5 - step / 2; x < w + step; x += step) {
-        petals.push({ image: images[Math.floor(Math.random() * 6)]!, x: x + (Math.random() - 0.5) * step * 0.7, y: y + (Math.random() - 0.5) * step * 0.7, vx: 0, vy: 0, size: size * (0.75 + Math.random() * 0.5), turn: Math.random() * 6.3, spin: 0, swept: false });
+        petals.push({ image: images[Math.floor(Math.random() * images.length)]!, x: x + (Math.random() - 0.5) * step * 0.7, y: y + (Math.random() - 0.5) * step * 0.7, vx: 0, vy: 0, size: size * (0.75 + Math.random() * 0.5), turn: Math.random() * 6.3, spin: 0, swept: false });
       }
     }
     petals.sort(() => Math.random() - 0.5);

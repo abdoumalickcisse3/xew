@@ -8,7 +8,7 @@ import { ffmpeg } from '@/lib/ffmpeg';
 import { cropPhoto, ornament } from '../shared/draw';
 import { appear, FPS, H, type Layer, still, studio, W } from '../shared/film';
 import { asset, COLORS, FRAME, loadKit, windowOf } from './kit';
-import { lettersOf } from './letters';
+import { lettersOf } from '../shared/letters';
 
 const { gold, pink, paper, ink, soft, leaf } = COLORS;
 const LASTS = 17;
@@ -36,7 +36,7 @@ export async function filmAnnouncement(event: PublicEvent, output: string, photo
   type Item = Omit<Layer, 'file' | 'x' | 'y'> & { node: ReactNode };
   const item = (from: number, to: number, node: ReactNode, write = false): Item => ({ from, to, node, write });
   // Deux prénoms courts tiennent sur une ligne, écrits d'un seul trait ; deux longs passent l'un sous l'autre.
-  const { widest, all, stacked } = lettersOf(firstNames);
+  const { widest, all, stacked } = lettersOf(firstNames, 'Imperial Script');
   const size = stacked ? Math.min(168, 940 / widest) : Math.min(190, 960 / all);
   const names = (
     <div style={{ display: 'flex', alignItems: 'center' }}>

@@ -10,7 +10,7 @@ import { MOMENT_PATHS, momentKind } from '../shared/moments';
 import { SealedReply } from '../shared/SealedReply';
 import { VERSES } from '../shared/verses';
 import { Animations } from './Animations';
-import { lettersOf } from './letters';
+import { lettersOf } from '../shared/letters';
 import { PetalDate } from './PetalDate';
 import '../shared/fonts.css';
 import './fonts.css';
@@ -34,7 +34,7 @@ export function PortailBougainvilliers({ event, preview = false }: { event: Publ
   const { moments, main, date, place, firstNames, title, religion, cover, gallery, location, maps, yango } = invitationFacts(event);
   const verse = religion === 'OTHER' ? null : VERSES[religion];
   const names = <>{firstNames[0]}{firstNames[1] && <> <i>&amp;</i> {firstNames[1]}</>}</>;
-  const { widest, all, stacked } = lettersOf(firstNames);
+  const { widest, all, stacked } = lettersOf(firstNames, 'Imperial Script');
   const shape = stacked ? 'script names' : 'script names together';
 
   return (

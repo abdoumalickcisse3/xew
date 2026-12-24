@@ -1,18 +1,15 @@
-const IMG = '/templates/portail-bougainvilliers';
-
-/** Les pétales, rendus en 3D d'avance. */
-export const loadPetals = () => Array.from({ length: 6 }, (_, i) => {
+/** Les pétales d'un modèle, rendus en 3D d'avance : `petale-0.webp` et les suivants. */
+export const loadPetals = (folder: string, count: number) => Array.from({ length: count }, (_, i) => {
   const image = new Image();
-  image.src = `${IMG}/petale-${i}.webp`;
+  image.src = `/templates/${folder}/petale-${i}.webp`;
   return image;
 });
 
 type Petal = { image: HTMLImageElement; x: number; y: number; vx: number; vy: number; size: number; turn: number; spin: number; phase: number; born: number; life: number };
 
 /** Des pétales que le vent soulève, puis qui retombent en se balançant. La boucle s'arrête d'elle-même. */
-export function petalWind(canvas: HTMLCanvasElement) {
+export function petalWind(canvas: HTMLCanvasElement, images: HTMLImageElement[]) {
   const g = canvas.getContext('2d')!;
-  const images = loadPetals();
   let frame = 0;
   let all: Petal[] = [];
   let last = 0;

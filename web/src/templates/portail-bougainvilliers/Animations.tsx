@@ -2,7 +2,7 @@
 
 import gsap from 'gsap';
 import { useEffect, useRef } from 'react';
-import { petalWind } from './petals';
+import { loadPetals, petalWind } from '../shared/petals';
 
 /** Donne vie à la page déjà écrite par le serveur : le portail, les pétales, les apparitions, la branche du programme. */
 export function Animations() {
@@ -14,7 +14,7 @@ export function Animations() {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const abort = new AbortController();
     const { signal } = abort;
-    const blow = petalWind(one<HTMLCanvasElement>('.wind'));
+    const blow = petalWind(one<HTMLCanvasElement>('.wind'), loadPetals('portail-bougainvilliers', 6));
     const gate = one<HTMLButtonElement>('.gate');
     const root = document.documentElement;
     root.style.overflow = 'hidden';
