@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, rename, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { filmAnnouncement } from '@/templates/ivoire-et-or/video';
+import { templateOf } from '@/templates';
 import type { PublicEvent } from './api';
 import { ffmpeg } from './ffmpeg';
 
@@ -18,18 +18,20 @@ const making = new Map<string, Promise<Video>>();
 let queue: Promise<unknown> = Promise.resolve();
 
 /** La vidéo d'annonce de cette fiche et son image de couverture. Fabriquée une fois, puis gardée ; une fiche modifiée en donne une nouvelle. */
-export function announcementVideo(event: PublicEvent): Promise<Video> {
+export function announcementVideo(event: PublicEvent, photo?: string): Promise<Video> {
+  const template = templateOf(event);
+  const shown = template.photoInVideo ? photo : undefined;
   const { names, moments, religion, style } = event;
-  const key = createHash('sha256').update(JSON.stringify([VERSION, names, moments, religion, style])).digest('hex');
+  const key = createHash('sha256').update(JSON.stringify([VERSION, names, moments, religion, style, shown])).digest('hex');
   let video = making.get(key);
   if (!video) {
-    video = make(key, event).finally(() => making.delete(key));
+    video = make(key, () => template.filmAnnouncement(event, join(FOLDER, `${key}.mp4.part`), shown)).finally(() => making.delete(key));
     making.set(key, video);
   }
   return video;
 }
 
-async function make(key: string, event: PublicEvent) {
+async function make(key: string, film: () => Promise<void>) {
   const file = join(FOLDER, `${key}.mp4`);
   const cover = join(FOLDER, `${key}.jpg`);
   const read = async () => ({ film: await readFile(file), cover: await readFile(cover) });
@@ -39,7 +41,7 @@ async function make(key: string, event: PublicEvent) {
   const mine = queue.then(async () => {
     await mkdir(FOLDER, { recursive: true });
     await clean();
-    await filmAnnouncement(event, `${file}.part`);
+    await film();
     // Cinq secondes avant la fin, l'invitation est complète à l'écran.
     await ffmpeg(['-sseof', '-5.5', '-i', `${file}.part`, '-frames:v', '1', '-vf', 'scale=720:-2', '-q:v', '3', cover]);
     await rename(`${file}.part`, file);

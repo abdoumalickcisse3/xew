@@ -7,7 +7,7 @@ import sharp from 'sharp';
 import type { PublicEvent } from './api';
 import { longDate, readableTime } from './dates';
 import styles from './styles.json';
-import { drawInvitation } from '@/templates/ivoire-et-or/poster';
+import { templateOf } from '@/templates';
 import { mapsUrl, siteUrl } from './links';
 import { imagePdf } from './pdf';
 
@@ -23,7 +23,7 @@ const headers = { 'Cache-Control': 'private, max-age=300' };
 
 /** Dessine une affiche dans les couleurs du style choisi. Un mariage a son modèle ; les autres fêtes attendent le leur. */
 export async function drawPoster(event: PublicEvent, format: Format, photo?: string, button?: string) {
-  if (event.type === 'WEDDING') return drawInvitation(event, format, photo, headers, button);
+  if (event.type === 'WEDDING') return templateOf(event).drawInvitation(event, format, photo, headers, button);
   const { width, height, unit } = format;
   const [serif, medium, semibold] = await Promise.all([font('YoungSerif_400Regular.ttf'), font('Outfit_500Medium.ttf'), font('Outfit_600SemiBold.ttf')]);
   const c = styles[event.style ?? 'BISMILLAH_OR'];

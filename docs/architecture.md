@@ -37,10 +37,18 @@ web/src/app/(site)/         le site vitrine
 web/src/app/(invitation)/   l'invitation d'une fête, son aperçu, ses photos
 web/src/app/(payment)/      la page de paiement
 web/src/components/         ui, site
-web/src/templates/          les modèles d'invitation
+web/src/templates/          les modèles d'invitation : un dossier par modèle, plus shared/ pour ce qu'ils partagent
 ```
 
 Le back-office viendra dans `(admin)`. L'IA remplit une fiche, elle n'écrit jamais de code : une invitation sort d'un modèle dessiné à l'avance.
+
+### Ajouter un modèle de mariage
+
+1. Un dossier `web/src/templates/<modele>/` avec le site (`<Modele>.tsx`), l'affiche (`poster.tsx`, qui sert aussi au PDF) et la vidéo (`video.tsx`). Ils lisent la fiche avec `invitationFacts` et ne contiennent jamais le nom, la date ou la photo de quelqu'un.
+2. Une ligne dans `web/src/templates/index.ts`, qui relie le style au modèle.
+3. Le style dans `EventDetails.Style`, `AgentSheet`, `assistant/outils.json`, `assistant/consigne.md` et `shared/styles.json`, puis `make contract`.
+
+Essayer avec un à quatre moments, des prénoms longs, sans photo, et un mariage chrétien. Le décor d'une vidéo se filme une seule fois, sans rien du client (`assets/portes-bordeaux/decor.webm`) ; ffmpeg pose ensuite les prénoms, la date et la photo.
 
 ## Contrat
 

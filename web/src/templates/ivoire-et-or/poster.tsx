@@ -4,12 +4,10 @@ import { ImageResponse } from 'next/og';
 import { encode } from 'uqr';
 import type { PublicEvent } from '@/lib/api';
 import { siteUrl } from '@/lib/links';
+import { qrPath } from '../shared/qr';
 import { loadKit } from './kit';
 
 const PIN = 'M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z';
-
-/** Un seul tracé pour tout le QR code : chaque case noire est un petit carré. */
-const qrPath = ({ data }: { data: boolean[][] }) => data.flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : ''))).join('');
 
 /** L'affiche de Mamadou et Fatou, remplie par la fiche. Avec une photo, c'est l'invitation ; sans photo, l'annonce avec les alliances. */
 export async function drawInvitation(event: PublicEvent, { width, height }: { width: number; height: number }, photo: string | undefined, headers: Record<string, string>, button?: string) {

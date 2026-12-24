@@ -1,13 +1,13 @@
-import type { PublicEvent, Moment } from '@/lib/api';
-import { monthGrid, shortDate, longDate, readableTime, weekday, calendarLink, monthName, dayNumber } from '@/lib/dates';
-import { mapsUrl } from '@/lib/links';
+import type { PublicEvent } from '@/lib/api';
+import { monthGrid, shortDate, longDate, weekday, calendarLink, monthName, dayNumber } from '@/lib/dates';
 import { Animations } from './Animations';
-import { CopyAddress } from './CopyAddress';
-import { Countdown } from './Countdown';
-import { Gallery } from './Gallery';
-import { GuestReplyForm } from './GuestReplyForm';
-import { VERSES } from './verses';
-import './fonts.css';
+import { CopyAddress } from '../shared/CopyAddress';
+import { Countdown } from '../shared/Countdown';
+import { Gallery } from '../shared/Gallery';
+import { GuestReplyForm } from '../shared/GuestReplyForm';
+import { invitationFacts, when } from '../shared/facts';
+import { VERSES } from '../shared/verses';
+import '../shared/fonts.css';
 import './style.css';
 import './themes.css';
 
@@ -18,7 +18,6 @@ const BLESSINGS = {
   OTHER: 'Avec l’amour de nos familles, nos deux chemins ont choisi de n’en former qu’un.',
 };
 
-const when = (m: Moment) => [m.date && longDate(m.date), m.time && readableTime(m.time)].filter(Boolean).join(' · ');
 const Heart = () => (
   <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
     <path d="M24 41s-15-9.2-15-20a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 10.8-15 20-15 20Z" />
@@ -37,21 +36,9 @@ const Flower = () => (
 
 /** Modèle « Ivoire et or » : le site de Mamadou et Fatou, rempli par la fiche de n'importe quel mariage, dans le style choisi. */
 export function IvoireEtOr({ event, preview = false }: { event: PublicEvent; preview?: boolean }) {
-  const moments = [...event.moments].sort((a, b) => `${a.date ?? '9'}${a.time ?? ''}`.localeCompare(`${b.date ?? '9'}${b.time ?? ''}`));
-  const main = moments.find((m) => m.main);
-  // Le backend ne publie jamais une fiche sans date ni lieu.
-  if (!main?.date || !main.place) throw new Error('Fiche incomplète');
-  const date = main.date;
-  const place = main.place;
-  const firstNames = event.names.map((n) => n.split(' ')[0]);
-  const title = firstNames.join(' & ');
-  const religion = event.religion ?? 'OTHER';
+  const { moments, main, date, place, firstNames, title, religion, cover, gallery, location, maps, yango } = invitationFacts(event);
   const verse = religion === 'OTHER' ? null : VERSES[religion];
   const henna = moments.find((m) => /henn/i.test(m.name));
-  const [cover, ...gallery] = event.photos;
-  const { location } = event;
-  const maps = mapsUrl(event);
-  const yango = location && `https://yango.com/adj/yango?end-lon=${location.lon}&end-lat=${location.lat}`;
   const marked = new Set(moments.map((m) => m.date));
   const menu = [
     ['histoire', 'Histoire'],

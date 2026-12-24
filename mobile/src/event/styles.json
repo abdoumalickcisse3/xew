@@ -4,5 +4,6 @@
   "NUIT_DOREE": { "name": "Nuit Dorée", "groups": ["MUSLIM", "CHRISTIAN", "MODERN"], "back": "#16161a", "tile": "#26262d", "frame": "#d4b26a", "ink": "#d4b26a", "accent": "#d4b26a", "text": "#e6dcc4", "onInk": "#16161a", "faint": "#a89467", "label": "#f3efe6" },
   "ALLIANCE_ROSE": { "name": "Alliance Rose", "groups": ["CHRISTIAN"], "back": "#fdf6f4", "tile": "#f5e3e0", "frame": "#cf9a98", "ink": "#7a2e3a", "accent": "#a4585f", "text": "#5f4448", "onInk": "#fdf6f4", "faint": "#8f666a", "label": "#0a3338" },
   "CORNICHE_BLEUE": { "name": "Corniche Bleue", "groups": ["MODERN"], "back": "#eef5f9", "tile": "#d8e8f1", "frame": "#7fabc6", "ink": "#173a5e", "accent": "#2f6d96", "text": "#3a5468", "onInk": "#eef5f9", "faint": "#54707f", "label": "#0a3338" },
-  "STUDIO_BLANC": { "name": "Studio Blanc", "groups": ["CHRISTIAN", "MODERN"], "back": "#ffffff", "tile": "#efefec", "frame": "#1a1a1a", "ink": "#1a1a1a", "accent": "#1a1a1a", "text": "#4a4a4a", "onInk": "#ffffff", "faint": "#6e6e6e", "label": "#1a1a1a" }
+  "STUDIO_BLANC": { "name": "Studio Blanc", "groups": ["CHRISTIAN", "MODERN"], "back": "#ffffff", "tile": "#efefec", "frame": "#1a1a1a", "ink": "#1a1a1a", "accent": "#1a1a1a", "text": "#4a4a4a", "onInk": "#ffffff", "faint": "#6e6e6e", "label": "#1a1a1a" },
+  "PORTES_BORDEAUX": { "name": "Portes Bordeaux", "groups": ["MUSLIM", "CHRISTIAN", "MODERN"], "back": "#5c1124", "tile": "#74172c", "frame": "#d9b062", "ink": "#f3d590", "accent": "#d9b062", "text": "#f7e8cf", "onInk": "#4a0d1c", "faint": "#dcb898", "label": "#f7e8cf" }
 }
