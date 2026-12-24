@@ -5,7 +5,7 @@ import { encode } from 'uqr';
 import type { PublicEvent } from '@/lib/api';
 import { dayNumber, monthName, readableTime, weekday } from '@/lib/dates';
 import { siteUrl } from '@/lib/links';
-import { atPlace, ornament } from '../shared/draw';
+import { atPlace } from '../shared/draw';
 import { qrPath } from '../shared/qr';
 import { COLORS, loadKit } from './kit';
 
@@ -15,7 +15,7 @@ const WOOD = 46;
 
 /** Le faire-part entre ses deux portes ouvertes. Avec une photo, elle est dans l'arche ; sans photo, les initiales la remplacent. */
 export async function drawInvitation(event: PublicEvent, { width, height }: { width: number; height: number }, photo: string | undefined, headers: Record<string, string>, button?: string) {
-  const [kit, motif] = await Promise.all([loadKit(event, width), ornament('portes-bordeaux/motif.jpg')]);
+  const kit = await loadKit(event, width);
   const { u, cinzel, script, shown, date, place, main, firstNames } = kit;
   const tall = height / width > 1.6;
   const code = event.site ? encode(siteUrl(event), { ecc: 'M', border: 0 }) : undefined;
@@ -33,8 +33,7 @@ export async function drawInvitation(event: PublicEvent, { width, height }: { wi
 
   return new ImageResponse(
     (
-      <div style={{ width, height, display: 'flex', padding: u(WOOD), position: 'relative', backgroundColor: deep, backgroundImage: `url(${motif})`, backgroundSize: `${u(92)}px ${u(92)}px`, fontFamily: 'Jost', fontWeight: 400, color: ink }}>
-        <div style={{ position: 'absolute', top: 0, left: 0, width, height, backgroundImage: `linear-gradient(115deg, ${deep}00, ${deep}66)` }} />
+      <div style={{ width, height, display: 'flex', padding: u(WOOD), position: 'relative', backgroundColor: deep, fontFamily: 'Jost', fontWeight: 400, color: ink }}>
         <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', ...inner, border: `${u(3)}px solid ${gold}`, textAlign: 'center' }}>
           {kit.paper(inner.width - u(6), inner.height - u(6))}
           {kit.frame(inner.width - u(6), inner.height - u(6), 20, tall ? 250 : 200)}

@@ -9,6 +9,8 @@ export const WIDTH = 1080;
 
 const FONTS = [
   ['Great Vibes', 'great-vibes-latin-400-normal.woff', 400, 'normal'],
+  ['Pinyon Script', 'pinyon-script-latin-400-normal.woff', 400, 'normal'],
+  ['Marcellus', 'marcellus-latin-400-normal.woff', 400, 'normal'],
   ['Jost', 'jost-latin-400-normal.woff', 400, 'normal'],
   ['Jost', 'jost-latin-500-normal.woff', 500, 'normal'],
   ['Jost', 'jost-latin-600-normal.woff', 600, 'normal'],
@@ -20,7 +22,7 @@ export const loadFonts = () => Promise.all(FONTS.map(async ([name, file, weight,
 /** Un ornement rangé dans assets/. Ceux d'« Ivoire et or » sont dorés. Ailleurs, le dessin sert de pochoir à un dégradé dans les couleurs du style. */
 export async function ornament(file: string, colors?: [string, string]) {
   const path = join(process.cwd(), 'assets', file);
-  if (!colors) return `data:image/png;base64,${(await readFile(path)).toString('base64')}`;
+  if (!colors) return `data:image/${file.endsWith('.jpg') ? 'jpeg' : 'png'};base64,${(await readFile(path)).toString('base64')}`;
   const { width, height } = await sharp(path).metadata();
   const [edge, middle] = colors;
   const paint = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><linearGradient id="g"><stop stop-color="${edge}"/><stop offset=".5" stop-color="${middle}"/><stop offset="1" stop-color="${edge}"/></linearGradient><rect width="100%" height="100%" fill="url(#g)"/></svg>`);
@@ -48,3 +50,10 @@ export async function paper(back: string, edge: string, grain: boolean) {
 const VENUE = /^(chez|au |aux |à |la |le |les |l[’']|cath|église|eglise|mosquée|mosquee|salle|h[oô]tel|restaurant|mairie|villa|maison|domicile|centre|complexe|grande|place|terrain|jardin)/i;
 
 export const atPlace = (place: string) => (VENUE.test(place) ? place : `À ${place}`);
+
+/** Recadre la photo du client au format demandé, un peu au-dessus du milieu, là où sont les visages. */
+export async function cropPhoto(photo: string, w: number, h: number) {
+  const image = sharp(Buffer.from(photo.slice(photo.indexOf(',') + 1), 'base64')).rotate();
+  const { data, info } = await image.resize(w, h, { fit: 'outside' }).toBuffer({ resolveWithObject: true });
+  return sharp(data).extract({ left: Math.round((info.width - w) / 2), top: Math.round((info.height - h) * 0.25), width: w, height: h });
+}

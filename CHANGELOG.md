@@ -10,4 +10,5 @@
 - Vidéo d'annonce du mariage, montée par le serveur avec ffmpeg.
 - PDF des invités : toucher l'invitation ouvre le site ou l'itinéraire.
 - Modèle de mariage n°2, « Portes bordeaux » : site, affiche, PDF et vidéo, avec la date à gratter.
+- Modèle de mariage n°3, « Enveloppe de lumière » : enveloppe gaufrée à sceau de cire, arche et fleurs de papier, en site, affiche, PDF et vidéo.
 - L'agent vocal ne s'entend plus parler.

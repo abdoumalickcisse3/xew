@@ -36,7 +36,7 @@ public record EventDetails(
     public enum Memory { BEFORE, DURING, AFTER }
 
     /** Les modèles de l'écran « Style ». Leurs couleurs sont dans shared/styles.json. */
-    public enum Style { BISMILLAH_OR, TERANGA_VERT, NUIT_DOREE, ALLIANCE_ROSE, CORNICHE_BLEUE, STUDIO_BLANC, PORTES_BORDEAUX }
+    public enum Style { BISMILLAH_OR, TERANGA_VERT, NUIT_DOREE, ALLIANCE_ROSE, CORNICHE_BLEUE, STUDIO_BLANC, PORTES_BORDEAUX, ENVELOPPE_LUMIERE }
 
     public record Moment(
             @NotBlank @Size(max = 60) String name,

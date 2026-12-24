@@ -2,6 +2,9 @@ import 'server-only';
 
 import type { ReactNode } from 'react';
 import type { PublicEvent } from '@/lib/api';
+import { EnveloppeDeLumiere } from './enveloppe-de-lumiere/EnveloppeDeLumiere';
+import { drawInvitation as enveloppePoster } from './enveloppe-de-lumiere/poster';
+import { filmAnnouncement as enveloppeFilm } from './enveloppe-de-lumiere/video';
 import { IvoireEtOr } from './ivoire-et-or/IvoireEtOr';
 import { drawInvitation as ivoirePoster } from './ivoire-et-or/poster';
 import { filmAnnouncement as ivoireFilm } from './ivoire-et-or/video';
@@ -21,6 +24,7 @@ export type Template = {
 const IVOIRE: Template = { Site: IvoireEtOr, drawInvitation: ivoirePoster, filmAnnouncement: ivoireFilm, photoInVideo: false };
 const TEMPLATES: Partial<Record<NonNullable<PublicEvent['style']>, Template>> = {
   PORTES_BORDEAUX: { Site: PortesBordeaux, drawInvitation: portesPoster, filmAnnouncement: portesFilm, photoInVideo: true },
+  ENVELOPPE_LUMIERE: { Site: EnveloppeDeLumiere, drawInvitation: enveloppePoster, filmAnnouncement: enveloppeFilm, photoInVideo: true },
 };
 
 /** Le modèle du style choisi. Les styles qui ne sont que des couleurs prennent « Ivoire et or ». */

@@ -6,8 +6,9 @@ import sharp from 'sharp';
 import type { PublicEvent } from '@/lib/api';
 import { dayNumber, monthName, readableTime, weekday } from '@/lib/dates';
 import { ffmpeg } from '@/lib/ffmpeg';
+import { cropPhoto } from '../shared/draw';
 import { appear, FPS, H, type Layer, still, studio, W } from '../shared/film';
-import { COLORS, cropPhoto, loadKit } from './kit';
+import { COLORS, loadKit } from './kit';
 
 const { gold, line, wine, ink, soft } = COLORS;
 const LASTS = 17;
