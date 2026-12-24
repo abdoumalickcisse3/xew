@@ -1,6 +1,7 @@
 'use client';
 
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { Arrow, Finger } from './Guide';
 
 /** Assez gratté : le reste de la dorure tombe tout seul. */
 const ENOUGH = 0.45;
@@ -29,9 +30,11 @@ export function ScratchDate({ day, month, year, motif = 'star', children }: { da
             <Foil motif={motif} onEnough={() => clear(i)} />
           </div>
         ))}
+        {!cleared.some(Boolean) && <Finger gesture="swipe" />}
       </div>
       {!done && (
         <div className="reveal">
+          <Arrow />
           <p>Grattez les pastilles pour découvrir la date</p>
           <button type="button" className="line" onClick={() => setCleared([true, true, true])}>Voir la date</button>
         </div>

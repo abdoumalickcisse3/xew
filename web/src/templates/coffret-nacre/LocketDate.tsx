@@ -1,6 +1,7 @@
 'use client';
 
 import { type ReactNode, useState } from 'react';
+import { Arrow, Finger } from '../shared/Guide';
 
 const IMG = '/templates/coffret-nacre';
 
@@ -21,8 +22,9 @@ export function LocketDate({ date, children }: { date: string; children: ReactNo
           <img src={`${IMG}/couvercle.webp`} alt="" />
           <span />
         </button>
+        {!open && <Finger />}
       </div>
-      {!open && <p className="reveal">Touchez le médaillon pour découvrir la date</p>}
+      {!open && <div className="reveal"><Arrow /><p>Touchez le médaillon pour découvrir la date</p></div>}
       <div className="after" inert={!open}>{children}</div>
     </div>
   );

@@ -1,6 +1,7 @@
 'use client';
 
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { Arrow, Finger } from '../shared/Guide';
 import { loadPetals } from '../shared/petals';
 
 type Petal = { image: HTMLImageElement; x: number; y: number; vx: number; vy: number; size: number; turn: number; spin: number; swept: boolean };
@@ -113,9 +114,11 @@ export function PetalDate({ date, children }: { date: string; children: ReactNod
       <div className="stage">
         <time className="hidden-date" aria-hidden={!done}>{date}</time>
         <canvas ref={canvas} aria-hidden="true" onPointerDown={sweep} onPointerMove={sweep} onPointerUp={() => { from.current = undefined; }} onPointerLeave={() => { from.current = undefined; }} />
+        {!done && <Finger gesture="swipe" />}
       </div>
       {!done && (
         <div className="reveal">
+          <Arrow />
           <p>Balayez les pétales pour découvrir la date</p>
           <button type="button" className="line" onClick={() => gust.current!()}>Voir la date</button>
         </div>

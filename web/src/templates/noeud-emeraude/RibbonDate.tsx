@@ -1,6 +1,7 @@
 'use client';
 
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { Arrow, Finger } from '../shared/Guide';
 
 const IMG = '/templates/noeud-emeraude';
 /** Tiré sur cette part de la carte, le ruban finit de glisser tout seul. */
@@ -40,9 +41,11 @@ export function RibbonDate({ date, children }: { date: string; children: ReactNo
           <img src={`${IMG}/bande.webp`} alt="" draggable={false} />
           <img className="handle" src={`${IMG}/noeud.webp`} alt="" draggable={false} />
         </div>
+        {!gone && !shift && <Finger gesture="swipe" />}
       </div>
       {!gone && (
         <div className="reveal">
+          <Arrow />
           <p>Tirez le ruban pour découvrir la date</p>
           <button type="button" className="line" onClick={() => setGone(1)}>Voir la date</button>
         </div>
