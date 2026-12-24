@@ -10,7 +10,7 @@ import { MOMENT_PATHS, momentKind } from '../shared/moments';
 import { ScratchDate } from '../shared/ScratchDate';
 import { VERSES } from '../shared/verses';
 import { Animations } from './Animations';
-import { SealedReply } from './SealedReply';
+import { SealedReply } from '../shared/SealedReply';
 import '../shared/fonts.css';
 import './fonts.css';
 import './style.css';

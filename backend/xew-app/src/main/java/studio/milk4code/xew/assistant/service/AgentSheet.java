@@ -33,7 +33,7 @@ final class AgentSheet {
     private static final Map<String, Memory> MEMORIES = Map.of("avant", Memory.BEFORE, "pendant", Memory.DURING, "apres", Memory.AFTER);
     private static final Map<String, Style> STYLES = Map.of("bismillah_or", Style.BISMILLAH_OR, "teranga_vert", Style.TERANGA_VERT, "nuit_doree", Style.NUIT_DOREE,
             "alliance_rose", Style.ALLIANCE_ROSE, "corniche_bleue", Style.CORNICHE_BLEUE, "studio_blanc", Style.STUDIO_BLANC, "portes_bordeaux", Style.PORTES_BORDEAUX,
-            "enveloppe_lumiere", Style.ENVELOPPE_LUMIERE);
+            "enveloppe_lumiere", Style.ENVELOPPE_LUMIERE, "noeud_emeraude", Style.NOEUD_EMERAUDE);
     private static final Map<Deliverable, String> SPOKEN = Map.of(Deliverable.VIDEO, "la vidéo d'annonce", Deliverable.POSTER, "l'affiche", Deliverable.GUEST_PDF, "le PDF pour les invités",
             Deliverable.SITE, "le site complet, avec la vidéo, l'affiche et le PDF");
     /** Champs manquants, du nom de la fiche au mot de l'agent. */

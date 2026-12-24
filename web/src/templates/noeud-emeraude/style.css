@@ -1,0 +1,181 @@
+/* Une seule colonne de soie verte. Les papiers ivoire portent tout ce qui se lit longtemps. */
+.emeraude{
+  color-scheme:light;--w:min(100vw,600px);--night:#062a1e;--green:#0b3b2a;--gold:#dcb469;--shine:#f6dfa6;--bronze:#7d561b;--ivory:#fbf5e6;--ink:#1d382c;--soft:#50665a;--pale:#d6e2d2;
+  min-height:100svh;background:#04211770 url(/templates/noeud-emeraude/soie.webp) center top/310px;background-blend-mode:multiply;color:var(--pale);font:400 17px/1.6 Jost,sans-serif;overflow-wrap:anywhere;
+
+  *{box-sizing:border-box;min-width:0}
+  img{display:block;max-width:100%}
+  p{margin:0 0 12px}
+  main{position:relative;width:var(--w);margin:auto;overflow:clip;box-shadow:0 0 80px #000a;background:url(/templates/noeud-emeraude/soie.webp) center top/calc(var(--w)*.56)}
+  section{position:relative;padding:64px 24px;text-align:center}
+  h1,h2,h3{margin:0;font-weight:400}
+  .script{font-family:'Alex Brush',cursive;font-weight:400}
+  .caps{font:400 14px/1.6 Forum,serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+  .soft{color:var(--soft);font-size:15px}
+  .line{display:inline-flex;align-items:center;min-height:46px;padding:8px 24px;border:1px solid var(--gold);border-radius:4px;background:none;color:var(--shine);font:500 15px Jost;text-decoration:none;cursor:pointer}
+  :is(a,button,input,select,textarea):focus-visible{outline:3px solid var(--shine);outline-offset:3px}
+  .names i,.view i{font-style:normal}
+
+  /* Les titres, écrits sur le ruban */
+  h2{position:relative;display:grid;place-items:center;height:calc(var(--w)*.25);margin:2px -24px 22px}
+  h2 img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+  h2 span{position:relative;padding-bottom:.12em;font:400 clamp(27px,calc(var(--w)*.082),46px)/1.1 Forum,serif;color:#3d2705;text-shadow:0 1px 0 #ffe9b88c}
+
+  .paper{max-width:440px;margin:auto;padding:30px 20px;border-radius:5px;background:var(--ivory);color:var(--ink);box-shadow:inset 0 0 0 7px var(--ivory),inset 0 0 0 8px #c89a4a,0 2px 3px #0007,0 20px 36px #0007}
+  .paper .caps{color:var(--bronze)}
+  .paper :is(a,button):focus-visible{outline-color:var(--bronze)}
+
+  /* L'écrin : deux battants, le ruban sur leur jointure */
+  .gift{position:fixed;inset:0;z-index:60;width:var(--w);margin:auto;padding:0;border:0;background:none;overflow:hidden;perspective:calc(var(--w)*3);perspective-origin:50% 50%;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+  .gift>*{position:absolute}
+  .flood{inset:0;background:radial-gradient(75% 50% at 50% 50%,#fffef6,#fdeebf 55%,#efc878)}
+  .beam{left:-10%;right:-10%;top:0;bottom:0;opacity:0;transform:scaleY(.04);background:radial-gradient(60% 50% at 50% 50%,#fffdf0,#ffedb5 40%,#ffd77a80 70%,#ffce6000)}
+  .lid{left:0;right:0;height:50.1%;overflow:hidden;background:url(/templates/noeud-emeraude/ecrin.webp) center top/100% auto;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform}
+  .lid.top{top:0;transform-origin:50% 0}
+  .lid.low{bottom:0;transform-origin:50% 100%;background-position:center bottom}
+  .sheen{position:absolute;inset:0;opacity:0;background:linear-gradient(#ffe5a000,#ffe5a0)}
+  .low .sheen{background:linear-gradient(#ffe5a0,#ffe5a000)}
+  .label{position:absolute;inset:calc(var(--w)*.24) 11% calc(var(--w)*.27);display:grid;align-content:center;justify-items:center;gap:8px;text-align:center}
+  .label .caps{text-wrap:balance;max-width:62%;font-size:min(calc(var(--w)*.036),17px);line-height:1.45;letter-spacing:.12em}
+  .names{display:grid;font-size:min(calc(var(--w)*.165),8.6svh,calc(var(--w)*1.7/var(--letters)));line-height:1.06;color:var(--shine);outline:0}
+  .names i{font-size:.6em;line-height:.95;color:var(--gold)}
+  .names.together{display:block;white-space:nowrap;line-height:1.25;font-size:min(calc(var(--w)*.15),10svh,calc(var(--w)*1.8/var(--all)))}
+  .names.together i{font-size:.7em;padding:0 .06em}
+  .label .names{font-size:min(calc(var(--w)*.14),7svh,calc(var(--w)*1.4/var(--letters)));color:#f1d08a;text-shadow:0 -1px 1px #0009,0 1px 0 #fff3}
+  .label .names.together{font-size:min(calc(var(--w)*.13),8svh,calc(var(--w)*1.44/var(--all)))}
+  /* Les images du nœud gardent leur milieu sur la jointure. */
+  .bow{left:0;top:calc(50% - var(--w)*.5926);width:100%;height:calc(var(--w)*1.1852);max-width:none}
+  canvas.bow{height:calc(var(--w)*1.7037)}
+  .gift .gem{left:37%;top:calc(50% - var(--w)*.158);width:26%}
+  .gift:not(.go) .gem{animation:ne-glint 3.4s ease-in-out infinite}
+  .hint{left:0;right:0;bottom:max(17svh,calc(var(--w)*.2));width:max-content;margin:auto;padding:7px 20px;border-radius:3px;background:var(--ivory);color:var(--bronze)!important;box-shadow:0 4px 12px #0008;animation:ne-breathe 2.6s ease-in-out infinite}
+  .dust{position:fixed;inset:0;z-index:61;width:var(--w);height:100%;margin:auto;pointer-events:none}
+
+  /* L'accueil : les mariés dans le cadre */
+  .hero{min-height:100svh;padding:0 0 26px;display:grid;align-content:start;justify-items:center;overflow:hidden}
+  .scene{position:relative;width:min(100%,56svh);aspect-ratio:1080/1330}
+  .scene>img:last-child{position:absolute;left:-5.56%;top:0;width:111.12%;max-width:none}
+  /* L'ouverture du cadre : la photo est découpée à sa forme exacte. */
+  .hole{position:absolute;left:-5.56%;top:0;width:111.12%;aspect-ratio:1200/1400;-webkit-mask:url(/templates/noeud-emeraude/masque.webp) 0 0/100% 100%;mask:url(/templates/noeud-emeraude/masque.webp) 0 0/100% 100%}
+  .hole .view{position:absolute;left:17.5%;top:14.2%;width:65%;height:70%;object-fit:cover;object-position:50% 25%}
+  .hole:after{content:"";position:absolute;left:17.5%;top:14.2%;width:65%;height:70%;box-shadow:inset 0 14px 30px #0009,inset 9px 0 20px -4px #0007}
+  .hole span.view{display:grid;place-content:center;grid-auto-flow:column;align-items:center;font-size:min(calc(var(--w)*.19),10.6svh);line-height:1.3;color:#eac982;text-shadow:0 2px 3px #000a;background:radial-gradient(60% 50% at 50% 45%,#1d6b4c99,#0000)}
+  .hole .view i{font-size:.5em;padding:0 .12em}
+  .words{position:relative;width:100%;margin-top:-6px;padding:0 14px;display:grid;justify-items:center}
+  .bism{width:min(36%,180px);aspect-ratio:3.1;margin-bottom:8px;background:linear-gradient(90deg,var(--gold),var(--shine),var(--gold));-webkit-mask:url(/templates/ivoire-et-or/bism.png) center/contain no-repeat;mask:url(/templates/ivoire-et-or/bism.png) center/contain no-repeat}
+  .families{margin:0;font-size:16px}
+  .invite{margin:6px 0 0;font-size:17px}
+  .down{width:44px;height:44px;margin-top:4px;display:grid;place-items:center}
+  .down svg{width:24px;fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;animation:ne-down 2s ease-in-out infinite}
+
+  .verse{padding-block:44px}
+  .verse .ar{font:400 25px/2 Amiri,serif;direction:rtl;margin-bottom:18px}
+  .verse .fr{font:italic 500 21px/1.6 'Cormorant Garamond',serif;margin:0 auto 16px}
+
+  /* La date sous son ruban */
+  .stage{position:relative;display:grid;place-items:center;max-width:460px;height:min(calc(var(--w)*.44),220px);margin:auto;overflow:hidden;border-radius:5px;background:var(--ivory);box-shadow:inset 0 0 0 7px var(--ivory),inset 0 0 0 8px #c89a4a,0 18px 34px #0007}
+  .hidden-date{padding:0 22px;font:400 min(calc(var(--w)*.1),46px)/1.2 Forum,serif;color:var(--ink)}
+  .cover{position:absolute;inset:0;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+  .cover.loose{transition:transform .9s cubic-bezier(.5,0,.3,1)}
+  .cover img{position:absolute;left:-6%;top:-3%;width:112%;height:106%;max-width:none;pointer-events:none}
+  .cover img.handle{left:22%;top:12%;width:56%;height:auto}
+  .done .cover{pointer-events:none}
+  .reveal{margin-top:24px}
+  .after{visibility:hidden;opacity:0;height:0;overflow:hidden}
+  .done .after{visibility:visible;height:auto;opacity:1;margin-top:26px;animation:ne-rise 1s .5s both}
+  .full{font-size:clamp(46px,calc(var(--w)*.13),70px);line-height:1.1;color:var(--shine);text-transform:capitalize}
+  .cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px;margin:14px auto 26px}
+  .cd>div{padding:10px 0 8px;border-radius:5px;background:#052319b3;box-shadow:inset 0 0 0 1px #dcb46980}
+  .cd b{display:block;font:400 31px/1.15 Forum,serif;color:var(--shine)}
+  .cd small{font:400 13px Jost}
+
+  /* Le programme : des étiquettes accrochées au ruban */
+  .steps{position:relative;max-width:460px;margin:auto}
+  .fall{position:absolute;z-index:1;left:0;top:-46px;bottom:-30px;width:54px;background:url(/templates/noeud-emeraude/fil.webp) center top/58px auto repeat-y;-webkit-mask:linear-gradient(#0000,#000 40px,#000 calc(100% - 60px),#0000);mask:linear-gradient(#0000,#000 40px,#000 calc(100% - 60px),#0000)}
+  .fall .gem{position:absolute;left:50%;top:var(--slid,0);width:92px;max-width:none;margin:-50px 0 0 -46px}
+  .program ol{list-style:none;margin:0;padding:0;display:grid;gap:28px}
+  .program li{position:relative;padding-left:62px}
+  .tag{position:relative;padding:22px 18px 20px}
+  .tag:before{content:"";position:absolute;left:-30px;top:39px;width:46px;height:2px;background:linear-gradient(#f6dfa6,#a87729);box-shadow:0 2px 3px #0008}
+  .tag:after{content:"";position:absolute;left:11px;top:33px;width:14px;height:14px;border-radius:50%;background:var(--green);box-shadow:inset 0 2px 3px #000c,0 0 0 3px #cf9f4d}
+  .tag svg{width:46px;margin:auto;fill:none;stroke:var(--bronze);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .tag h3{font-size:clamp(35px,calc(var(--w)*.1),48px);line-height:1.1;color:#0e4a35}
+  .tag .time{font:400 34px/1.3 Forum,serif;color:var(--ink)}
+  .tag p{margin:2px 0 0;line-height:1.4}
+  .now .tag:after{background:#1fae74}
+
+  /* Les photos dans leur filet d'or */
+  .album{padding-inline:0}
+  .album h2{margin-inline:0}
+  .gal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 15% 34px;scrollbar-width:none}
+  .gal::-webkit-scrollbar{display:none}
+  .gal figure{flex:0 0 100%;margin:0;padding:9px;scroll-snap-align:center;border-radius:5px;background:linear-gradient(135deg,#f7e2ab,#b98636 30%,#f3d48c 55%,#a06f22 80%,#edcc85);box-shadow:0 18px 32px #0008;transform:scale(.9);opacity:.6;transition:transform .5s,opacity .5s}
+  .gal figure.cur{transform:none;opacity:1}
+  .gal figure button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+  .gal img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 25%;box-shadow:0 0 0 2px var(--green)}
+  .galnav{display:flex;justify-content:center;align-items:center;gap:18px}
+  .galnav button{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);background:none;color:var(--shine);font-size:24px;line-height:1;cursor:pointer}
+  .lb{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:20px;border:0;background:#031a12f5}
+  .lb[open]{display:grid;place-items:center}
+  .lb::backdrop{background:none}
+  .lb img{max-height:86vh}
+  .lb button{position:absolute;z-index:1;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:var(--green);color:var(--shine);font-size:28px;line-height:1;cursor:pointer}
+
+  .venue h3{font:400 28px/1.25 Forum,serif;margin-bottom:8px}
+  .venue .paper{padding-bottom:16px}
+  .map{height:220px;margin-top:16px;background:#e6e4d2;border-radius:4px;overflow:hidden}
+  .map iframe{width:100%;height:100%;border:0}
+  .ways{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+  .ways a{display:grid;place-items:center;min-height:50px;border-radius:4px;background:#0e4a35;color:#fdf3d8;font-weight:500;font-size:16px;text-decoration:none}
+  .ways a+a{background:none;color:#0e4a35;box-shadow:inset 0 0 0 1.5px #0e4a35}
+  .ghost{min-height:46px;border:0;background:none;color:var(--bronze);font:500 15px Jost;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+  .copied{display:block;min-height:20px;font-size:14px;color:var(--bronze)}
+
+  /* La réponse : le bijou, puis la carte */
+  .reply .gem{width:min(calc(var(--w)*.62),320px);margin:-14px auto -6px;transition:transform .6s}
+  .press{display:block;margin:auto;padding:0;border:0;background:none;cursor:pointer;color:inherit}
+  .press:active .gem{transform:scale(.95)}
+  .press .caps{display:block;color:var(--shine)}
+  .open .press .gem{transform:scale(.55);margin-block:-60px -56px}
+  .open .press .caps{display:none}
+  .unfold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .9s cubic-bezier(.3,.9,.3,1),visibility .9s}
+  .unfold>div{overflow:hidden}
+  .open .unfold{grid-template-rows:1fr;visibility:visible}
+  .reply form,.unfold .msg:only-child{max-width:440px;margin:0 auto 34px;padding:26px 20px;border-radius:5px;background:var(--ivory);color:var(--soft);box-shadow:inset 0 0 0 7px var(--ivory),inset 0 0 0 8px #c89a4a}
+  .reply form{display:grid;gap:14px;text-align:left}
+  .reply form :focus-visible{outline-color:var(--bronze)}
+  .reply label{display:grid;gap:6px;font-size:16px}
+  .reply :is(input:not([type=radio]),select,textarea){width:100%;min-height:50px;padding:12px 14px;border:1px solid #b9a06c;border-radius:4px;background:#fff;color:var(--ink);font:400 17px/1.4 Jost}
+  .choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .choice label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:8px;border:1px solid #b9a06c;border-radius:4px;background:#fff;color:var(--ink);cursor:pointer;line-height:1.25}
+  .choice label:has(:checked){background:#d8ebdc;border-color:#0e4a35}
+  .choice input{flex:none;accent-color:#0e4a35}
+  .send{min-height:56px;border:0;border-radius:4px;background:#0e4a35;color:#fdf3d8;font:500 17px Jost;cursor:pointer}
+  .send:disabled{opacity:.6;cursor:wait}
+  .msg{margin:0;text-align:center}
+  .msg.erreur{color:#a01f1f}
+
+  .thanks{padding:30px 26px calc(var(--w)*.54)}
+  .thanks .knot{width:calc(100% + 52px);max-width:none;margin:0 -26px 4px}
+  .honor{font:400 clamp(28px,calc(var(--w)*.08),44px)/1.2 Forum,serif;color:var(--shine)}
+  .thanks .sign{margin:18px 0 8px}
+  .spray{position:absolute;aspect-ratio:1;left:-7%;bottom:-3%;width:58%;pointer-events:none}
+  .spray.right{left:auto;right:-7%;transform:scaleX(-1)}
+
+  nav{position:fixed;z-index:40;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 24px);margin:auto;padding:5px;display:flex;gap:2px;border-radius:7px;background:#fbf5e6f5;box-shadow:0 0 0 1px #c89a4a,0 12px 28px #0009;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .4s,transform .4s,visibility .4s}
+  nav.ready:not(.hide){opacity:1;visibility:visible;transform:none}
+  nav a{display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:4px;color:var(--ink);font:500 15px Jost;text-decoration:none}
+  nav a.yes{background:#0e4a35;color:#fdf3d8}
+
+  .rv{opacity:0;transform:translateY(24px);transition:opacity .9s,transform .9s}
+  .rv.on{opacity:1;transform:none}
+}
+@keyframes ne-glint{50%{filter:brightness(1.18) drop-shadow(0 0 12px #ffe6a088)}}
+@keyframes ne-breathe{50%{transform:translateY(3px)}}
+@keyframes ne-down{50%{transform:translateY(5px)}}
+@keyframes ne-rise{from{opacity:0;transform:translateY(16px)}}
+html:has(.emeraude){scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html:has(.emeraude){scroll-behavior:auto}
+  .emeraude :is(.rv,.cover,.down svg,.done .after,.gem,.hint,.unfold){transition:none;animation:none}
+}

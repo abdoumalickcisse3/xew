@@ -135,7 +135,7 @@
             "type" : "string"
           },
           "style" : {
-            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE" ],
+            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE" ],
             "type" : "string"
           },
           "type" : {
@@ -550,7 +550,7 @@
             "type" : "string"
           },
           "style" : {
-            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE" ],
+            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE" ],
             "type" : "string"
           },
           "type" : {
@@ -564,7 +564,7 @@
       "StyleRequest" : {
         "properties" : {
           "style" : {
-            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE" ],
+            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE" ],
             "type" : "string"
           }
         },

@@ -8,6 +8,9 @@ import { filmAnnouncement as enveloppeFilm } from './enveloppe-de-lumiere/video'
 import { IvoireEtOr } from './ivoire-et-or/IvoireEtOr';
 import { drawInvitation as ivoirePoster } from './ivoire-et-or/poster';
 import { filmAnnouncement as ivoireFilm } from './ivoire-et-or/video';
+import { NoeudEmeraude } from './noeud-emeraude/NoeudEmeraude';
+import { drawInvitation as noeudPoster } from './noeud-emeraude/poster';
+import { filmAnnouncement as noeudFilm } from './noeud-emeraude/video';
 import { PortesBordeaux } from './portes-bordeaux/PortesBordeaux';
 import { drawInvitation as portesPoster } from './portes-bordeaux/poster';
 import { filmAnnouncement as portesFilm } from './portes-bordeaux/video';
@@ -25,6 +28,7 @@ const IVOIRE: Template = { Site: IvoireEtOr, drawInvitation: ivoirePoster, filmA
 const TEMPLATES: Partial<Record<NonNullable<PublicEvent['style']>, Template>> = {
   PORTES_BORDEAUX: { Site: PortesBordeaux, drawInvitation: portesPoster, filmAnnouncement: portesFilm, photoInVideo: true },
   ENVELOPPE_LUMIERE: { Site: EnveloppeDeLumiere, drawInvitation: enveloppePoster, filmAnnouncement: enveloppeFilm, photoInVideo: true },
+  NOEUD_EMERAUDE: { Site: NoeudEmeraude, drawInvitation: noeudPoster, filmAnnouncement: noeudFilm, photoInVideo: true },
 };
 
 /** Le modèle du style choisi. Les styles qui ne sont que des couleurs prennent « Ivoire et or ». */

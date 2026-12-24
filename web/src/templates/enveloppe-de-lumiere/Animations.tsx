@@ -2,7 +2,7 @@
 
 import gsap from 'gsap';
 import { useEffect, useRef } from 'react';
-import { dust } from './dust';
+import { dust } from '../shared/dust';
 
 /** Donne vie à la page déjà écrite par le serveur : l'enveloppe, la lumière, les apparitions, le fil du programme. */
 export function Animations() {

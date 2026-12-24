@@ -1,6 +1,6 @@
 type Mote = { x: number; y: number; vx: number; vy: number; size: number; phase: number; born: number; life: number };
 
-/** Une poussière d'or qui sort de l'enveloppe et flotte dans la lumière. La boucle s'arrête d'elle-même : un vieux téléphone ne chauffe pas. */
+/** Une poussière d'or qui sort de l'enveloppe ou de l'écrin et flotte dans la lumière. La boucle s'arrête d'elle-même : un vieux téléphone ne chauffe pas. */
 export function dust(canvas: HTMLCanvasElement) {
   const g = canvas.getContext('2d')!;
   let frame = 0;

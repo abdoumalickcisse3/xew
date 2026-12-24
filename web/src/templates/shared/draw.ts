@@ -11,6 +11,8 @@ const FONTS = [
   ['Great Vibes', 'great-vibes-latin-400-normal.woff', 400, 'normal'],
   ['Pinyon Script', 'pinyon-script-latin-400-normal.woff', 400, 'normal'],
   ['Marcellus', 'marcellus-latin-400-normal.woff', 400, 'normal'],
+  ['Alex Brush', 'alex-brush-latin-400-normal.woff', 400, 'normal'],
+  ['Forum', 'forum-latin-400-normal.woff', 400, 'normal'],
   ['Jost', 'jost-latin-400-normal.woff', 400, 'normal'],
   ['Jost', 'jost-latin-500-normal.woff', 500, 'normal'],
   ['Jost', 'jost-latin-600-normal.woff', 600, 'normal'],
