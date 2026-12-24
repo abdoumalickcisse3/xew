@@ -63,7 +63,8 @@ type Cell = MemoryPhoto | { id: string; waiting: string };
 
 function Album({ event }: { event: EventResponse }) {
   const insets = useSafeAreaInsets();
-  const { data: photos, error: missed, reload } = useLoad(useCallback(() => getMemories(event.id), [event.id]));
+  // Les photos d'invités à regarder ont leur propre écran, elles n'entrent dans l'album qu'une fois gardées.
+  const { data: photos, error: missed, reload } = useLoad(useCallback(async () => (await getMemories(event.id)).filter((p) => p.approved), [event.id]));
   const [filter, setFilter] = useState<Moment>();
   const [open, setOpen] = useState<string>();
   const target = filter ?? momentOf(event.details, todayInDakar());

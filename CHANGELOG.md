@@ -18,4 +18,7 @@
 - Modèle de mariage n°8, « Le moucharabieh » : deux portes de cèdre ajourées en 3D qu'on pousse vers une cour (fontaine, orangers, zellige vert), date derrière des volets à ouvrir, soleil à travers le bois qui glisse sur le mur, heurtoir à toucher pour répondre, en site, affiche, PDF et vidéo.
 - Modèle de mariage n°9, « Le manuscrit enluminé » : un livre de cuir vert en 3D qu'on ouvre sur ses pages enluminées (bleu lapis, or et vermillon), date écrite au calame, rosaces qui prennent leurs couleurs le long du programme, livre qui se referme à la fin, en site, affiche, PDF et vidéo.
 - Modèle de mariage n°7, « La nuit des lanternes » : mur bleu nuit et lanternes en 3D qui s'allument, passage sous l'arche vers une mosquée au clair de lune (une ville pour un mariage chrétien), date dans la lumière d'une lanterne, croissant à toucher pour répondre, en site, affiche, PDF et vidéo.
+- Avant, jour J et après sous le même lien, dans les neuf modèles : histoire, tenue conseillée, préparatifs, moment en cours, photos et mots (écrits ou à la voix) des invités, album et téléchargement.
+- Un album souvenir propre à chacun des neuf modèles.
+- Application : garder ou enlever ce que les invités envoient, remplir l'histoire et la tenue.
 - L'agent vocal ne s'entend plus parler.

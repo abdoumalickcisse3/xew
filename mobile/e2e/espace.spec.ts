@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { button, signIn, wedding } from './personne';
+import { button, partyToday, signIn, wedding } from './personne';
 
 const API = process.env.XEW_API_URL ?? 'http://localhost:8080';
 const image = (name: string) => join(__dirname, 'images', `${name}.jpg`);
@@ -59,13 +59,11 @@ test('une fois en ligne, la fête a son espace, ses réponses et son album', asy
   await site.goto(`${process.env.EXPO_PUBLIC_WEB_URL ?? 'http://localhost:3000'}/i/${slug}`);
   await site.locator('.intro').click();
   await expect(site.locator('.intro')).toBeHidden({ timeout: 6000 });
-  const small = site.locator('#album img[src$="?petite"]');
-  await expect(small).toHaveCount(2);
+  // Avant la fête, le site ne montre que les préparatifs. L'album entier vient après.
+  const small = site.locator('#album .pola img');
+  await expect(small).toHaveCount(1);
   await site.locator('#album').evaluate((e) => e.scrollIntoView());
   await expect.poll(() => small.first().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
-  await site.getByRole('button', { name: 'Agrandir la photo 1, avant' }).click();
-  await site.getByRole('button', { name: 'Photo suivante' }).filter({ visible: true }).click();
-  await expect(site.locator('#album dialog img')).toHaveAttribute('alt', 'Khady & Ibrahima, photo 2');
   expect(errors).toEqual([]);
 });
 
@@ -76,4 +74,58 @@ test('sans la formule souvenirs, l’album l’explique', async ({ page }) => {
   await expect(page.getByText('Pas dans ta formule')).toBeVisible();
   await button(page, /^Album :/).click();
   await expect(page.getByText('Pour l’ajouter à cette fête, écris à l’équipe Xew.')).toBeVisible();
+});
+
+test('les mariés racontent leur histoire, puis choisissent ce que les invités ont envoyé', async ({ page, context }) => {
+  test.setTimeout(60_000);
+  await signIn(page);
+  const { id } = await wedding(page, "accepted_xof = 75000, paid_xof = 75000, status = 'PUBLISHED'", ['BEFORE', 'DURING', 'AFTER']);
+  await page.goto(`/espace?fete=${id}`);
+  await button(page, /^Histoire et tenue :/).click();
+  await page.getByLabel('Quand, date 1').fill('2019');
+  await button(page, 'Enregistrer').click();
+  await expect(page.getByText('Chaque date a besoin')).toBeVisible();
+  await page.getByLabel('Titre, date 1').fill('La rencontre');
+  await button(page, 'Vert, les dames').click();
+  await button(page, 'Or, les dames').click();
+  await button(page, 'Enregistrer').click();
+  await expect(page.getByRole('heading', { name: 'Mon événement' })).toBeVisible();
+
+  const slug = await page.evaluate(async (e) => (await (await fetch(`/api/v1/events/${e}`, { headers: { Authorization: `Bearer ${sessionStorage.getItem('xew_token')}` } })).json()).slug, id);
+  const site = await context.newPage();
+  const open = async () => {
+    await site.goto(`${process.env.EXPO_PUBLIC_WEB_URL ?? 'http://localhost:3000'}/i/${slug}`);
+    await site.locator('.intro').click();
+    await expect(site.locator('.intro')).toBeHidden({ timeout: 6000 });
+  };
+  await open();
+  await expect(site.locator('#histoire')).toContainText('La rencontre');
+  await expect(site.locator('#tenue')).toContainText('Vert et or');
+
+  // Le jour de la fête, une invitée envoie une photo et un mot.
+  partyToday(id);
+  await open();
+  await expect(site.locator('#maintenant')).toBeVisible();
+  await site.locator('#vos-photos input:not([type=file])').fill('Awa');
+  await site.locator('#vos-photos input[type=file]').setInputFiles(image('lieu'));
+  await expect(site.locator('#vos-photos [role=status]')).toContainText(/merci/i);
+  await site.locator('#mots input').fill('Awa');
+  await site.locator('#mots textarea').fill('Que du bonheur !');
+  await site.locator('#mots button.send').click();
+  await expect(site.locator('#mots')).toContainText(/merci/i);
+
+  // Rien ne paraît avant l'accord des mariés.
+  await open();
+  await expect(site.locator('#mots')).not.toContainText('Que du bonheur');
+  await page.reload();
+  await button(page, '2 à regarder, envoyés par tes invités').click();
+  await expect(page.getByText('« Que du bonheur ! »')).toBeVisible();
+  await button(page, 'Garder ce mot').click();
+  await expect(page.getByText('Sur le site', { exact: true })).toHaveCount(1);
+  await button(page, 'Enlever cette photo').click();
+  await button(page, 'Oui, enlever cette photo').click();
+  await expect(page.getByLabel('Photo envoyée par Awa')).toHaveCount(0);
+  await open();
+  await expect(site.locator('#mots')).toContainText('Que du bonheur');
+  await expect(site.locator('#vos-photos .pola')).toHaveCount(0);
 });

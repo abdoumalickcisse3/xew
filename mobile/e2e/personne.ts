@@ -43,3 +43,7 @@ export async function wedding(page: Page, state: string, memories: string[] = []
   execSync(SQL, { input: `UPDATE events SET ${state} WHERE id = '${id}';` });
   return { id, token };
 }
+
+/** La fête tombe aujourd'hui. Le serveur refuse de passer une fête à une date déjà là, on l'écrit donc dans la base. */
+export const partyToday = (id: string) =>
+  execSync(SQL, { input: `UPDATE events SET details = jsonb_set(details, '{moments,0,date}', to_jsonb(ARRAY[${new Date().toISOString().slice(0, 10).split('-').map(Number).join(', ')}])) WHERE id = '${id}';` });

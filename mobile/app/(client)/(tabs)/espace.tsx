@@ -1,7 +1,7 @@
 import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Image, Linking, StyleSheet, View } from 'react-native';
-import { getEvent, getGuestReplies, getMemories, photoUrl } from '@/api';
+import { getEvent, getGuestReplies, getMemories, getWords, photoUrl } from '@/api';
 import { BackHeader } from '@/components/ui/BackHeader';
 import { ErrorText } from '@/components/ui/ErrorText';
 import { Icon, type IconName } from '@/components/ui/Icon';
@@ -22,8 +22,8 @@ export default function EventScreen() {
   const router = useRouter();
   const { fete } = useLocalSearchParams<{ fete: string }>();
   const { data, error: missed, reload } = useLoad(useCallback(async () => {
-    const [event, replies, memories] = await Promise.all([getEvent(fete), getGuestReplies(fete), getMemories(fete)]);
-    return { event, replies, memories };
+    const [event, replies, memories, words] = await Promise.all([getEvent(fete), getGuestReplies(fete), getMemories(fete), getWords(fete)]);
+    return { event, replies, memories: memories.filter((m) => m.approved), received: [...memories.filter((m) => m.guestName), ...words] };
   }, [fete]));
   const [error, setError] = useState('');
   // Une autre fête a pu être ouverte juste avant : ne jamais montrer ses chiffres ici.
@@ -41,13 +41,14 @@ export default function EventScreen() {
   );
 }
 
-type SpaceProps = { event: Awaited<ReturnType<typeof getEvent>>; replies: Awaited<ReturnType<typeof getGuestReplies>>; memories: Awaited<ReturnType<typeof getMemories>>; go: (path: string) => void; onSite: () => void };
+type SpaceProps = { event: Awaited<ReturnType<typeof getEvent>>; replies: Awaited<ReturnType<typeof getGuestReplies>>; memories: Awaited<ReturnType<typeof getMemories>>; received: { approved: boolean }[]; go: (path: string) => void; onSite: () => void };
 
-function Space({ event: { details, ...event }, replies, memories, go, onSite }: SpaceProps) {
+function Space({ event: { details, ...event }, replies, memories, received, go, onSite }: SpaceProps) {
   const card = toCard({ details, ...event }, todayInDakar());
   const p = palettes[details.style ?? 'BISMILLAH_OR'];
   const main = details.moments?.find((m) => m.main);
   const album = Boolean(details.memories?.length);
+  const toSee = received.filter((r) => !r.approved).length;
   return (
     <>
       <View style={[styles.card, { backgroundColor: p.back, borderColor: p.frame }]}>
@@ -75,6 +76,7 @@ function Space({ event: { details, ...event }, replies, memories, go, onSite }: 
         <Tile icon="page" name="Affiches" text="Affiches, vidéo et PDF" onPress={() => go('apercu')} />
         <Tile icon="image" name="Album" text={album ? 'Avant, pendant, après' : 'Pas dans ta formule'} strong={album} onPress={() => go('albums')} />
         <Tile icon="users" name="Invités" text="Réponses et rappels" onPress={() => go('invites')} />
+        <Tile icon="heart" name="Histoire et tenue" text="Deux parties de plus sur le site" onPress={() => go('histoire')} />
       </View>
 
       {album && (
@@ -87,6 +89,16 @@ function Space({ event: { details, ...event }, replies, memories, go, onSite }: 
             {memories.slice(-4).reverse().map((m) => <Image key={m.id} source={{ uri: photoUrl(m.id, true) }} style={styles.photo} />)}
             <Press label="Ajouter des photos à l’album" onPress={() => go('albums')} style={[styles.photo, styles.add]}><Icon name="plus" size={26} weight={2.2} /></Press>
           </View>
+          {received.length > 0 && (
+            <Press label={toSee ? `${toSee} à regarder, envoyés par tes invités` : 'Photos et mots de tes invités'} onPress={() => go('recus')} style={[styles.received, toSee > 0 && { backgroundColor: colors.abricot }]}>
+              <Icon name="heart" size={22} color={toSee ? colors.blanc : colors.petrole} />
+              <View style={{ flex: 1 }}>
+                <Txt size={15} weight={600} color={toSee ? colors.blanc : colors.petrole}>Photos et mots de tes invités</Txt>
+                <Txt size={13} color={toSee ? colors.blanc : colors.gris}>{toSee ? `${toSee} à regarder` : 'Tout est regardé'}</Txt>
+              </View>
+              <Icon name="next" size={20} color={toSee ? colors.blanc : colors.petrole} />
+            </Press>
+          )}
         </>
       )}
     </>
@@ -118,5 +130,6 @@ const styles = StyleSheet.create({
   albumHead: { flexDirection: 'row', alignItems: 'center', marginTop: 18, marginBottom: 10 },
   strip: { flexDirection: 'row', gap: 8 },
   photo: { flex: 1, maxWidth: 68, height: 58, borderRadius: 14, backgroundColor: colors.sable },
+  received: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, marginTop: 12, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 20, backgroundColor: colors.blanc },
   add: { backgroundColor: colors.blanc, alignItems: 'center', justifyContent: 'center' },
 });

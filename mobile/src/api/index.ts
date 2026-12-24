@@ -8,6 +8,8 @@ export type ConversationState = Schemas['ConversationState'];
 export type EventResponse = Schemas['EventResponse'];
 export type GuestReplies = Schemas['GuestReplySummary'];
 export type MemoryPhoto = Schemas['MemoryPhotoResponse'];
+export type GuestWord = Schemas['GuestWordResponse'];
+export type Sections = Schemas['SectionsRequest'];
 export type Preview = Schemas['PreviewResponse'];
 export type Style = NonNullable<EventResponse['details']['style']>;
 
@@ -100,6 +102,12 @@ export const removePhoto = (id: string, photoId: string) => call<EventResponse>(
 export const getMemories = (id: string) => call<MemoryPhoto[]>(`${event(id)}/memories`);
 export const addMemory = (id: string, moment: MemoryPhoto['moment'], body: FormData) => send<MemoryPhoto>(`${event(id)}/memories?moment=${moment}`, body);
 export const removeMemory = (id: string, photoId: string) => call<void>(`${event(id)}/memories/${encodeURIComponent(photoId)}`, 'DELETE');
+export const approveMemory = (id: string, photoId: string) => call<void>(`${event(id)}/memories/${encodeURIComponent(photoId)}/approval`, 'PUT');
+export const getWords = (id: string) => call<GuestWord[]>(`${event(id)}/words`);
+export const approveWord = (id: string, wordId: string) => call<void>(`${event(id)}/words/${encodeURIComponent(wordId)}/approval`, 'PUT');
+export const removeWord = (id: string, wordId: string) => call<void>(`${event(id)}/words/${encodeURIComponent(wordId)}`, 'DELETE');
+export const wordUrl = (wordId: string) => `${API_URL}/api/v1/public/words/${encodeURIComponent(wordId)}`;
+export const saveSections = (id: string, body: Sections) => call<EventResponse>(`${event(id)}/sections`, 'PUT', body);
 /** `small` pour une grille : la grande image attend qu'on touche la petite. */
 export const photoUrl = (photoId: string, small = false) => `${API_URL}/api/v1/public/photos/${encodeURIComponent(photoId)}${small ? '?small=true' : ''}`;
 /** L'adresse de la page de paiement de cette fête. */

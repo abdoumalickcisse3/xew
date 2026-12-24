@@ -39,9 +39,22 @@ Après le paiement, le client donne la position du lieu (son téléphone, ou un 
 Une fête en ligne s'ouvre sur son espace : le lien à partager, les affiches, les réponses des invités et l'album.
 
 - Les réponses viennent du site. Il n'y a pas de liste d'invités à remplir : « Relancer » ouvre WhatsApp avec un message prêt, et la personne choisit à qui l'envoyer.
-- L'album (avant, pendant, après) vient avec la formule « site et souvenirs ». Une photo ajoutée paraît aussitôt sur le site. Au plus 200 par fête.
+- L'album (avant, pendant, après) vient avec la formule « site et souvenirs ». Au plus 200 photos par fête. Avant la fête, le site montre les photos « avant » sous le titre « Les préparatifs » ; après, l'album entier.
+- L'histoire (5 dates au plus) et la tenue conseillée (2 au plus) se remplissent depuis l'espace, même après la fête. Ce qui est vide n'apparaît pas.
 - Les photos de l'album et celles de l'invitation sont dans la même table : `event_photos.moment` est vide pour l'invitation.
 - Chaque photo est gardée en deux tailles. Les grilles demandent la petite (`?small=true`), la grande s'ouvre quand on la touche.
+
+## Avant, le jour J, après
+
+Le même lien change tout seul, à l'heure de Dakar. La journée finit à 5 h du matin, pour les fêtes qui durent.
+
+- **Avant** (`BEFORE`) : l'invitation, l'histoire, le programme expliqué, la tenue, les préparatifs, la réponse.
+- **Le jour J** (`DURING`, du moment principal au dernier jour) : ce qui se passe maintenant et ensuite, puis les photos et les mots des invités.
+- **Après** (`AFTER`) : l'album en trois chapitres, les mots, et le téléchargement des photos en un fichier.
+
+Les photos et les mots des invités sont réservés à la formule « site et souvenirs ». Ils restent ouverts jusqu'à 7 jours après la fête. Rien ne paraît avant que les mariés touchent « Garder » dans l'application. Un mot peut être dit : le son est gardé à côté des photos, 60 secondes au plus.
+
+Pour voir une autre période dans l'aperçu : `/apercu/<jeton>?phase=DURING` ou `?phase=AFTER`.
 
 ## Sécurité
 
