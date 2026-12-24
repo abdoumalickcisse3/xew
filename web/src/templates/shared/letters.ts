@@ -24,6 +24,14 @@ const FONTS = {
       e: 0.25, f: 0.23, i: 0.23, j: 0.21, l: 0.2, m: 0.53, t: 0.22, w: 0.48, ' ': 0.19,
     } as Record<string, number>,
   },
+  Allura: {
+    average: 0.37,
+    widths: {
+      A: 0.85, B: 0.65, C: 0.53, D: 0.87, E: 0.72, F: 0.53, G: 0.8, H: 0.75, I: 0.43, J: 0.57, K: 0.56, L: 0.41, M: 1.09,
+      N: 0.78, O: 0.7, P: 0.54, Q: 0.67, R: 0.54, S: 0.59, T: 0.34, U: 0.53, V: 0.61, W: 0.97, X: 0.68, Y: 0.53, Z: 0.52,
+      a: 0.45, f: 0.28, h: 0.45, i: 0.23, j: 0.21, l: 0.23, m: 0.58, t: 0.23, w: 0.55, ' ': 0.22,
+    } as Record<string, number>,
+  },
 };
 
 /** Largeur des prénoms à la taille de police 1 : le plus long seul, et tous sur une ligne avec leur « & ». Trop longs pour une ligne, ils s'empilent. */

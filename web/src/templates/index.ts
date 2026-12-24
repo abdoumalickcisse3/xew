@@ -11,6 +11,9 @@ import { filmAnnouncement as enveloppeFilm } from './enveloppe-de-lumiere/video'
 import { IvoireEtOr } from './ivoire-et-or/IvoireEtOr';
 import { drawInvitation as ivoirePoster } from './ivoire-et-or/poster';
 import { filmAnnouncement as ivoireFilm } from './ivoire-et-or/video';
+import { Moucharabieh } from './moucharabieh/Moucharabieh';
+import { drawInvitation as moucharabiehPoster } from './moucharabieh/poster';
+import { filmAnnouncement as moucharabiehFilm } from './moucharabieh/video';
 import { NoeudEmeraude } from './noeud-emeraude/NoeudEmeraude';
 import { drawInvitation as noeudPoster } from './noeud-emeraude/poster';
 import { filmAnnouncement as noeudFilm } from './noeud-emeraude/video';
@@ -41,6 +44,7 @@ const TEMPLATES: Partial<Record<NonNullable<PublicEvent['style']>, Template>> = 
   PORTAIL_BOUGAINVILLIERS: { Site: PortailBougainvilliers, drawInvitation: portailPoster, filmAnnouncement: portailFilm, photoInVideo: true },
   COFFRET_NACRE: { Site: CoffretNacre, drawInvitation: coffretPoster, filmAnnouncement: coffretFilm, photoInVideo: true },
   NUIT_LANTERNES: { Site: NuitDesLanternes, drawInvitation: nuitPoster, filmAnnouncement: nuitFilm, photoInVideo: true },
+  MOUCHARABIEH: { Site: Moucharabieh, drawInvitation: moucharabiehPoster, filmAnnouncement: moucharabiehFilm, photoInVideo: true },
 };
 
 /** Le modèle du style choisi. Les styles qui ne sont que des couleurs prennent « Ivoire et or ». */
