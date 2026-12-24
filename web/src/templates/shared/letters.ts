@@ -32,6 +32,14 @@ const FONTS = {
       a: 0.45, f: 0.28, h: 0.45, i: 0.23, j: 0.21, l: 0.23, m: 0.58, t: 0.23, w: 0.55, ' ': 0.22,
     } as Record<string, number>,
   },
+  Italianno: {
+    average: 0.28,
+    widths: {
+      A: 0.77, B: 0.56, C: 0.53, D: 0.63, E: 0.48, F: 0.58, G: 0.58, H: 0.77, I: 0.36, J: 0.2, K: 0.56, L: 0.55, M: 0.83,
+      N: 0.72, O: 0.59, P: 0.54, Q: 0.6, R: 0.6, S: 0.45, T: 0.43, U: 0.61, V: 0.54, W: 0.89, X: 0.54, Y: 0.45, Z: 0.45,
+      f: 0.18, i: 0.19, j: 0.13, l: 0.21, m: 0.47, t: 0.2, u: 0.39, w: 0.5, y: 0.34, ' ': 0.17,
+    } as Record<string, number>,
+  },
 };
 
 /** Largeur des prénoms à la taille de police 1 : le plus long seul, et tous sur une ligne avec leur « & ». Trop longs pour une ligne, ils s'empilent. */

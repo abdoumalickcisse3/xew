@@ -16,5 +16,6 @@
 - Modèle de mariage n°6, « Le coffret » : coffret de nacre en 3D qui s'ouvre sur les alliances, date dans un médaillon, perle à toucher pour répondre, en site, affiche, PDF et vidéo.
 - Doigt animé et flèche dessinée là où l'invité doit toucher ou glisser (date et réponse), dans les cinq modèles n°2 à n°6.
 - Modèle de mariage n°8, « Le moucharabieh » : deux portes de cèdre ajourées en 3D qu'on pousse vers une cour (fontaine, orangers, zellige vert), date derrière des volets à ouvrir, soleil à travers le bois qui glisse sur le mur, heurtoir à toucher pour répondre, en site, affiche, PDF et vidéo.
+- Modèle de mariage n°9, « Le manuscrit enluminé » : un livre de cuir vert en 3D qu'on ouvre sur ses pages enluminées (bleu lapis, or et vermillon), date écrite au calame, rosaces qui prennent leurs couleurs le long du programme, livre qui se referme à la fin, en site, affiche, PDF et vidéo.
 - Modèle de mariage n°7, « La nuit des lanternes » : mur bleu nuit et lanternes en 3D qui s'allument, passage sous l'arche vers une mosquée au clair de lune (une ville pour un mariage chrétien), date dans la lumière d'une lanterne, croissant à toucher pour répondre, en site, affiche, PDF et vidéo.
 - L'agent vocal ne s'entend plus parler.

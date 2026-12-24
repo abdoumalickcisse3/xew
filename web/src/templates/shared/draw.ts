@@ -21,6 +21,8 @@ const FONTS = [
   ['Aref Ruqaa', 'aref-ruqaa-latin-400-normal.woff', 400, 'normal'],
   ['Allura', 'allura-latin-400-normal.woff', 400, 'normal'],
   ['El Messiri', 'el-messiri-latin-400-normal.woff', 400, 'normal'],
+  ['Italianno', 'italianno-latin-400-normal.woff', 400, 'normal'],
+  ['Quintessential', 'quintessential-latin-400-normal.woff', 400, 'normal'],
   ['Jost', 'jost-latin-400-normal.woff', 400, 'normal'],
   ['Jost', 'jost-latin-500-normal.woff', 500, 'normal'],
   ['Jost', 'jost-latin-600-normal.woff', 600, 'normal'],
