@@ -13,6 +13,8 @@ const FONTS = [
   ['Marcellus', 'marcellus-latin-400-normal.woff', 400, 'normal'],
   ['Alex Brush', 'alex-brush-latin-400-normal.woff', 400, 'normal'],
   ['Forum', 'forum-latin-400-normal.woff', 400, 'normal'],
+  ['Imperial Script', 'imperial-script-latin-400-normal.woff', 400, 'normal'],
+  ['Gilda Display', 'gilda-display-latin-400-normal.woff', 400, 'normal'],
   ['Jost', 'jost-latin-400-normal.woff', 400, 'normal'],
   ['Jost', 'jost-latin-500-normal.woff', 500, 'normal'],
   ['Jost', 'jost-latin-600-normal.woff', 600, 'normal'],

@@ -1,0 +1,183 @@
+/* Le jardin en plein jour : un enduit clair à l'ombre des palmes, le fuchsia des bractées, le bleu des plaques de rue. */
+.portail{
+  color-scheme:light;--w:min(100vw,600px);--pink:#a80f52;--rose:#c81e68;--lime:#f9eee0;--paper:#fffaf2;--ink:#40241f;--soft:#735048;--blue:#123f8c;--leaf:#1f4a39;--gold:#a8752a;
+  min-height:100svh;background:#d9a486 url(/templates/portail-bougainvilliers/enduit.webp) center top/420px;background-blend-mode:multiply;color:var(--ink);font:400 17px/1.6 Jost,sans-serif;overflow-wrap:anywhere;
+
+  *{box-sizing:border-box;min-width:0}
+  img{display:block;max-width:100%}
+  p{margin:0 0 12px}
+  main{position:relative;width:var(--w);margin:auto;overflow:clip;box-shadow:0 0 60px #5a201033;background:var(--lime) url(/templates/portail-bougainvilliers/enduit.webp) center top/384px}
+  section{position:relative;padding:58px 24px;text-align:center}
+  h1,h2,h3{margin:0;font-weight:400}
+  .script{font-family:'Imperial Script',cursive;font-weight:400}
+  .caps{font:500 13.5px/1.6 Jost,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:var(--soft)}
+  .soft{color:var(--soft);font-size:15px}
+  .line{display:inline-flex;align-items:center;min-height:46px;padding:8px 24px;border:1.5px solid var(--pink);border-radius:23px;background:none;color:var(--pink);font:500 15px Jost;text-decoration:none;cursor:pointer}
+  :is(a,button,input,select,textarea):focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+  .names i,.initials i{font-style:normal}
+  .shade{position:absolute;inset:0;background:url(/templates/portail-bougainvilliers/ombre.webp) right top/115% auto no-repeat;transform-origin:100% 0;animation:pb-sway 9s ease-in-out infinite;pointer-events:none}
+
+  .title{margin-bottom:22px}
+  .title img{width:min(78%,340px);margin:0 auto -6px;aspect-ratio:900/270}
+  h2{font:400 clamp(33px,calc(var(--w)*.096),54px)/1.15 'Gilda Display',serif;color:var(--pink);text-wrap:balance}
+
+  .paper{position:relative;max-width:440px;margin:auto;padding:28px 20px;border-radius:14px;background:var(--paper);box-shadow:0 1px 2px #7a3a2a33,0 18px 34px -10px #7a3a2a4d}
+
+  /* L'entrée. Le mur et le jardin ont la même taille que l'écran le plus haut des deux sens. */
+  .gate{--g:max(var(--w),45svh);position:fixed;inset:0;z-index:60;width:var(--w);margin:auto;padding:0;border:0;background:#cfe3ea;overflow:hidden;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+  .gate>*{position:absolute}
+  .wall{left:50%;top:50%;width:var(--g);height:calc(var(--g)*2.2222);margin:calc(var(--g)*-1.1111) 0 0 calc(var(--g)*-.5);transform-origin:50% 47%;perspective:calc(var(--g)*2.4);perspective-origin:50% 45%;will-change:transform}
+  .wall>img{position:absolute;inset:0;width:100%;height:100%}
+  .garden{left:50%;top:50%;width:calc(var(--g)*.86);margin:calc(var(--g)*-.60) 0 0 calc(var(--g)*-.43);transform-origin:50% 40%;will-change:transform}
+  .garden img{width:100%;aspect-ratio:900/1500}
+  .leaf{position:absolute;left:16.667%;top:29.167%;width:35.185%;height:57.917%}
+  .leaf img{width:100%;height:100%}
+  .leaf.left{transform-origin:9% 50%}
+  .leaf.right{left:auto;right:16.667%;transform-origin:91% 50%}
+  .leaf.right img{transform:scaleX(-1)}
+  .card{left:13%;right:13%;top:50%;min-height:calc(var(--w)*.52);margin-top:calc(var(--w)*-.20);padding:calc(var(--w)*.135) 14px calc(var(--w)*.07);display:grid;align-content:center;justify-items:center;border-radius:4px;background:var(--paper) url(/templates/portail-bougainvilliers/enduit.webp) center/300px;box-shadow:inset 0 0 0 7px var(--paper),inset 0 0 0 8px #d8a7a0,0 3px 4px #2a0f0a4d,0 18px 34px #2a0f0a73}
+  .card>img{position:absolute;left:-4%;top:calc(var(--w)*-.105);width:108%;max-width:none}
+  .card .caps{max-width:15em;font-size:min(calc(var(--w)*.031),15px);line-height:1.5;text-wrap:balance}
+  .names{display:grid;font-size:min(calc(var(--w)*.20),10svh,calc(var(--w)*.84/var(--letters)));line-height:.98;color:var(--pink);outline:0}
+  .names i{font-size:.6em;line-height:.9;color:var(--gold)}
+  .names.together{display:block;white-space:nowrap;line-height:1.2;font-size:min(calc(var(--w)*.19),11svh,calc(var(--w)*.86/var(--all)))}
+  .names.together i{font-size:.72em;padding:0 .04em}
+  .card .names{font-size:min(calc(var(--w)*.16),calc(var(--w)*.6/var(--letters)))}
+  .card .names.together{font-size:min(calc(var(--w)*.15),calc(var(--w)*.62/var(--all)))}
+  .hint{left:0;right:0;bottom:max(7svh,30px);width:max-content;margin:auto;padding:9px 22px;border-radius:22px;background:var(--pink);color:#fff!important;box-shadow:0 5px 14px #5a10304d;animation:pb-breathe 2.6s ease-in-out infinite}
+  .sun{inset:0;opacity:0;background:radial-gradient(70% 45% at 50% 42%,#fffefa,#fff6e2 60%,#fde6c4)}
+  .wind{position:fixed;inset:0;z-index:61;width:var(--w);height:100%;margin:auto;pointer-events:none}
+
+  /* L'accueil : les mariés à la fenêtre */
+  .hero{min-height:100svh;padding:0 0 26px;display:grid;align-content:start;justify-items:center;overflow:hidden}
+  .scene{position:relative;width:min(100%,58svh);aspect-ratio:1080/1290}
+  .scene>img:last-child,.hole{position:absolute;left:-5.56%;top:0;width:111.12%;max-width:none;aspect-ratio:1200/1400}
+  /* L'ouverture : la photo est découpée à sa forme exacte. */
+  .hole{-webkit-mask:url(/templates/portail-bougainvilliers/masque.webp) 0 0/100% 100%;mask:url(/templates/portail-bougainvilliers/masque.webp) 0 0/100% 100%}
+  .view{position:absolute;left:18%;top:13.5%;width:64%;height:73%;object-fit:cover;object-position:50% 25%}
+  .hole:after{content:"";position:absolute;left:18%;top:13.5%;width:64%;height:73%;box-shadow:inset 7px 11px 20px -3px #2a0f0a80}
+  .initials{position:absolute;left:18%;top:20%;width:64%;height:36%;display:grid;place-content:center;grid-auto-flow:column;align-items:center;font-size:min(calc(var(--w)*.21),12svh);line-height:1.2;color:var(--pink);text-shadow:0 0 18px #fff,0 0 34px #fff}
+  .initials i{font-size:.5em;padding:0 .1em}
+  .words{position:relative;width:100%;margin-top:2px;padding:0 14px;display:grid;justify-items:center}
+  .bism{width:min(36%,180px);aspect-ratio:3.1;margin-bottom:6px;background:var(--leaf);-webkit-mask:url(/templates/ivoire-et-or/bism.png) center/contain no-repeat;mask:url(/templates/ivoire-et-or/bism.png) center/contain no-repeat}
+  .families{margin:0;font-size:16px}
+  .families:first-child{margin-top:20px}
+  .invite{margin:4px 0 0;font-size:17px}
+  .down{width:44px;height:44px;margin-top:2px;display:grid;place-items:center}
+  .down svg{width:24px;fill:none;stroke:var(--pink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:pb-down 2s ease-in-out infinite}
+
+  .verse{padding-block:40px}
+  .verse .ar{font:400 25px/2 Amiri,serif;direction:rtl;margin-bottom:16px;color:var(--leaf)}
+  .verse .fr{font:italic 500 21px/1.6 'Cormorant Garamond',serif;margin:0 auto 16px}
+
+  /* La date sous les pétales */
+  .stage{position:relative;display:grid;place-items:center;max-width:460px;height:min(calc(var(--w)*.5),240px);margin:auto;border-radius:14px;overflow:hidden;background:var(--paper);box-shadow:0 1px 2px #7a3a2a33,0 18px 34px -10px #7a3a2a4d}
+  .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+  .hidden-date{visibility:hidden;padding:0 20px;font:400 min(calc(var(--w)*.1),46px)/1.2 'Gilda Display',serif;color:var(--pink)}
+  :is(.strewn,.done) .hidden-date{visibility:visible}
+  .done canvas{pointer-events:none}
+  .reveal{margin-top:20px}
+  .after{visibility:hidden;opacity:0;height:0;overflow:hidden}
+  .done .after{visibility:visible;height:auto;opacity:1;margin-top:18px;animation:pb-rise 1s .5s both}
+  .full{margin:0;font-size:clamp(54px,calc(var(--w)*.155),84px);line-height:1.1;color:var(--leaf);text-transform:capitalize}
+  .cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px;margin:12px auto 24px}
+  .cd>div{padding:10px 0 8px;border-radius:12px;background:var(--paper);box-shadow:0 6px 14px -4px #7a3a2a40}
+  .cd b{display:block;font:400 30px/1.15 'Gilda Display',serif;color:var(--pink)}
+  .cd small{font:400 13px Jost;color:var(--soft)}
+
+  /* Le programme : la branche pousse, les pastilles d'émail s'allument */
+  .steps{position:relative;max-width:470px;margin:auto}
+  .vine{--grown:0px;position:absolute;left:-26px;top:-20px;bottom:-34px;width:106px;background:url(/templates/portail-bougainvilliers/liane.webp) center top/106px auto repeat-y;-webkit-mask:linear-gradient(#0000,#000 30px,#000 calc(var(--grown) - 70px),#0000 var(--grown));mask:linear-gradient(#0000,#000 30px,#000 calc(var(--grown) - 70px),#0000 var(--grown))}
+  .program ol{list-style:none;margin:0;padding:0;display:grid;gap:44px}
+  .program li{position:relative;padding:14px 0 0 66px}
+  .tag{padding:46px 16px 20px}
+  .disc{position:absolute;left:50%;top:-32px;width:70px;height:70px;margin-left:-35px;display:grid;place-items:center;border-radius:50%;background:#e9d8c8;box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4.5px #c9a48f,0 5px 10px #7a3a2a40;transition:background .8s,box-shadow .8s}
+  .disc svg{width:40px;fill:none;stroke:var(--soft);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:stroke .8s}
+  .now .disc{background:radial-gradient(circle at 34% 26%,#4d83d6,var(--blue) 52%,#0b2c68);box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 4.5px #fff,0 5px 10px #0b2c6866}
+  .now .disc svg{stroke:#fff}
+  .tag h3{font:400 clamp(25px,calc(var(--w)*.07),34px)/1.2 'Gilda Display',serif;color:var(--pink)}
+  .tag .caps{color:var(--leaf)}
+  .tag .time{font:400 32px/1.3 'Gilda Display',serif}
+  .tag p{margin:2px 0 0;line-height:1.4}
+
+  .album{padding-inline:0}
+  .gal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 14% 34px;scrollbar-width:none}
+  .gal::-webkit-scrollbar{display:none}
+  .gal figure{flex:0 0 100%;margin:0;padding:12px 12px 40px;scroll-snap-align:center;border-radius:3px;background:var(--paper);box-shadow:0 2px 3px #7a3a2a33,0 20px 30px -8px #7a3a2a66;transform:rotate(2deg) scale(.92);transition:transform .5s}
+  .gal figure.cur{transform:rotate(-1.2deg)}
+  .gal figure button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+  .gal img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 25%}
+  .galnav{display:flex;justify-content:center;align-items:center;gap:18px}
+  .galnav button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--pink);background:none;color:var(--pink);font-size:24px;line-height:1;cursor:pointer}
+  .lb{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:20px;border:0;background:#2a100df2}
+  .lb[open]{display:grid;place-items:center}
+  .lb::backdrop{background:none}
+  .lb img{max-height:86vh}
+  .lb button{position:absolute;z-index:1;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:var(--paper);color:var(--pink);font-size:28px;line-height:1;cursor:pointer}
+
+  /* Le lieu, sur une plaque de rue en émail */
+  .plate{position:relative;z-index:1;width:fit-content;max-width:min(92%,410px);margin:0 auto -22px;padding:20px 32px;border-radius:7px;color:#fff;background:linear-gradient(160deg,#fff5 0,#fff0 32%),linear-gradient(#1c51a8,#103a82);box-shadow:inset 0 0 0 4px #174898,inset 0 0 0 6.5px #fff,inset 0 -5px 12px 4px #08245a80,0 3px 3px #40140f59,0 14px 22px -6px #40140f80}
+  .plate:before,.plate:after{content:"";position:absolute;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#8d8d90 60%,#4b4b50)}
+  .plate:before{left:13px}
+  .plate:after{right:13px}
+  .plate h3{font:400 24px/1.25 'Gilda Display',serif;text-wrap:balance}
+  .venue .paper{padding:42px 20px 14px}
+  .venue .caps{letter-spacing:.1em;text-wrap:balance}
+  .map{height:220px;margin-top:14px;background:#e4e6d6;border-radius:10px;overflow:hidden}
+  .map iframe{width:100%;height:100%;border:0}
+  .ways{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+  .ways a{display:grid;place-items:center;min-height:50px;border-radius:25px;background:var(--pink);color:#fff;font-weight:500;font-size:16px;text-decoration:none}
+  .ways a+a{background:none;color:var(--pink);box-shadow:inset 0 0 0 1.5px var(--pink)}
+  .ghost{min-height:46px;border:0;background:none;color:var(--soft);font:500 15px Jost;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+  .copied{display:block;min-height:20px;font-size:14px;color:var(--leaf)}
+
+  /* La réponse : la cloche du portail */
+  .bell{width:min(calc(var(--w)*.72),360px);margin:-10px auto -8px;transform-origin:50% 0}
+  .press{display:block;margin:auto;padding:0;border:0;background:none;cursor:pointer;color:inherit}
+  .press:not(:disabled) .bell{animation:pb-ring 5s 1s ease-in-out infinite}
+  .open .bell{animation:pb-rung 1.6s ease-out;width:min(calc(var(--w)*.5),250px);margin-bottom:6px;transition:width .6s}
+  .press .caps{display:block;color:var(--pink)}
+  .open .press .caps{display:none}
+  .unfold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .9s cubic-bezier(.3,.9,.3,1),visibility .9s}
+  .unfold>div{overflow:hidden}
+  .open .unfold{grid-template-rows:1fr;visibility:visible}
+  .reply form,.unfold .msg:only-child{max-width:440px;margin:0 auto 34px;padding:24px 18px;border-radius:14px;background:var(--paper);box-shadow:0 14px 26px -10px #7a3a2a59}
+  .reply form{display:grid;gap:14px;text-align:left}
+  .reply label{display:grid;gap:6px;font-size:16px}
+  .reply :is(input:not([type=radio]),select,textarea){width:100%;min-height:50px;padding:12px 14px;border:1px solid #c79c8c;border-radius:10px;background:#fff;color:var(--ink);font:400 17px/1.4 Jost}
+  .choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .choice label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:8px;border:1px solid #c79c8c;border-radius:10px;background:#fff;cursor:pointer;line-height:1.25}
+  .choice label:has(:checked){background:#fbe0ec;border-color:var(--pink)}
+  .choice input{flex:none;accent-color:var(--pink)}
+  .send{min-height:56px;border:0;border-radius:28px;background:var(--pink);color:#fff;font:500 17px Jost;cursor:pointer}
+  .send:disabled{opacity:.6;cursor:wait}
+  .msg{margin:0;text-align:center}
+  .msg.erreur{color:#a01f1f}
+
+  .thanks{padding:70px 26px calc(var(--w)*.68)}
+  .thanks .shade{-webkit-mask:linear-gradient(#0000,#000 40%);mask:linear-gradient(#0000,#000 40%)}
+  .thanks .rv{position:relative}
+  .honor{font:400 clamp(30px,calc(var(--w)*.085),46px)/1.2 'Gilda Display',serif;color:var(--leaf)}
+  .thanks .sign{margin:14px 0 6px}
+  .spray{position:absolute;aspect-ratio:1;left:-3%;bottom:-3%;width:72%;pointer-events:none}
+  .spray.right{left:auto;right:-3%;width:50%;transform:scaleX(-1)}
+
+  nav{position:fixed;z-index:40;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 24px);margin:auto;padding:5px;display:flex;gap:2px;border-radius:28px;background:#fffaf2f5;box-shadow:0 0 0 1px #e2bfb0,0 12px 28px #40140f4d;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .4s,transform .4s,visibility .4s}
+  nav.ready:not(.hide){opacity:1;visibility:visible;transform:none}
+  nav a{display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:22px;color:var(--ink);font:500 15px Jost;text-decoration:none}
+  nav a.yes{background:var(--pink);color:#fff}
+
+  .rv{opacity:0;transform:translateY(24px);transition:opacity .9s,transform .9s}
+  .rv.on{opacity:1;transform:none}
+}
+@keyframes pb-sway{50%{transform:rotate(-1.4deg) scale(1.02)}}
+@keyframes pb-breathe{50%{transform:translateY(3px)}}
+@keyframes pb-down{50%{transform:translateY(5px)}}
+@keyframes pb-rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes pb-ring{0%,16%,100%{transform:none}3%{transform:rotate(6deg)}6%{transform:rotate(-5deg)}9%{transform:rotate(3deg)}12%{transform:rotate(-2deg)}}
+@keyframes pb-rung{12%{transform:rotate(15deg)}30%{transform:rotate(-12deg)}48%{transform:rotate(8deg)}66%{transform:rotate(-5deg)}84%{transform:rotate(2deg)}}
+html:has(.portail){scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html:has(.portail){scroll-behavior:auto}
+  .portail :is(.rv,.shade,.down svg,.done .after,.hint,.unfold,.bell,.disc,.disc svg){transition:none;animation:none!important}
+}
