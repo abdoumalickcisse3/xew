@@ -1,0 +1,20 @@
+/* Les repères qui invitent à toucher : un doigt sur l'objet, une flèche depuis la consigne. */
+:has(> .guide-finger){position:relative}
+.guide-finger{position:absolute;z-index:3;left:50%;top:50%;width:44px;margin-left:-16px;pointer-events:none;transition:opacity .3s}
+.guide-finger svg{position:relative;display:block;width:100%;fill:#fff;stroke:#3a2a24;stroke-width:2;stroke-linejoin:round;filter:drop-shadow(0 4px 5px #0006);transform-origin:40% 0}
+.guide-finger.tap svg{animation:guide-tap 2.2s ease-in-out infinite}
+.guide-finger.swipe{animation:guide-swipe 3s ease-in-out infinite}
+.guide-finger.tap:before{content:"";position:absolute;left:20px;top:6px;width:64px;height:64px;margin:-32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #3a2a2440,inset 0 0 0 1px #3a2a2440;opacity:0;animation:guide-ring 2.2s ease-out infinite}
+:active > .guide-finger{opacity:0}
+.target{display:block}
+.guide-arrow{display:block;width:54px;margin:2px auto 4px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:guide-point 2.2s ease-in-out infinite}
+.guide-arrow path{stroke-dasharray:1;animation:guide-draw 4.4s ease-in-out infinite}
+.guide-arrow path+path{animation-name:guide-head}
+.sealed.open :is(.guide-finger,.guide-arrow){display:none}
+@keyframes guide-tap{0%,60%,100%{transform:translateY(12px)}30%{transform:none}38%{transform:scale(.9)}}
+@keyframes guide-ring{0%,34%{opacity:0;transform:scale(.3)}40%{opacity:1}80%,100%{opacity:0;transform:scale(1.25)}}
+@keyframes guide-swipe{0%,100%{transform:translateX(-74px) rotate(-8deg)}50%{transform:translateX(74px) rotate(8deg)}}
+@keyframes guide-point{50%{transform:translateY(-6px)}}
+@keyframes guide-draw{0%{stroke-dashoffset:1}22%,90%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes guide-head{0%,20%{stroke-dashoffset:1;opacity:0}21%{opacity:1}30%,90%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@media (prefers-reduced-motion:reduce){.guide-finger,.guide-finger *,.guide-finger:before,.guide-arrow,.guide-arrow path{animation:none!important}}

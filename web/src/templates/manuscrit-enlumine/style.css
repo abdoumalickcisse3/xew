@@ -1,0 +1,195 @@
+/* Un livre ancien : cuir vert, parchemin, lapis, or et vermillon. */
+.manuscrit{
+  color-scheme:light;--w:min(100vw,600px);--wall:#f9efd9;--lapis:#16307c;--deep:#0f225c;--card:#fffaf0;--ink:#2f2418;--soft:#6d5a42;--red:#a8361a;--gold:#e6bd6c;--brass:#8a5a17;--line:#c4934a;
+  min-height:100svh;background:var(--lapis) url(/templates/manuscrit-enlumine/fond.webp) center top/320px;color:var(--ink);font:400 17px/1.6 Jost,sans-serif;overflow-wrap:anywhere;
+
+  *{box-sizing:border-box;min-width:0}
+  img{display:block;max-width:100%}
+  p{margin:0 0 12px}
+  main{position:relative;width:var(--w);margin:auto;overflow:clip;box-shadow:0 0 60px #0007;background:var(--wall) url(/templates/manuscrit-enlumine/page.webp) center top/600px}
+  /* Le filet d'or et de lapis qui encadre toute la page, comme dans les manuscrits */
+  main:before{content:"";position:absolute;z-index:1;inset:0 9px;border-inline:2px solid var(--line);box-shadow:inset 3px 0 0 -1px var(--wall),inset -3px 0 0 -1px var(--wall),inset 4.5px 0 0 -1px var(--lapis),inset -4.5px 0 0 -1px var(--lapis);pointer-events:none}
+  section{position:relative;padding:58px 28px;text-align:center}
+  h1,h2,h3{margin:0;font-weight:400}
+  .script{font-family:Italianno,cursive;font-weight:400}
+  .caps{font:500 13.5px/1.6 Jost,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:var(--soft)}
+  .soft{font-size:15px}
+  .line{display:inline-flex;align-items:center;min-height:46px;padding:8px 24px;border:1.5px solid var(--line);border-radius:23px;background:none;color:var(--lapis);font:500 15px Jost;text-decoration:none;cursor:pointer}
+  :is(a,button,input,select,textarea):focus-visible{outline:3px solid var(--line);outline-offset:3px}
+  .names i{font-style:normal}
+  .title{margin-bottom:24px}
+  .title img{width:min(96%,420px);margin:0 auto 10px}
+  h2{font:400 clamp(33px,calc(var(--w)*.096),54px)/1.25 Quintessential,serif;color:var(--lapis);text-wrap:balance}
+
+  .paper{position:relative;max-width:440px;margin:auto;padding:28px 20px;border-radius:3px;background:var(--card);box-shadow:inset 0 0 0 6px var(--card),inset 0 0 0 7.5px var(--line),inset 0 0 0 9.5px var(--card),inset 0 0 0 10.5px var(--lapis),0 12px 24px -12px #5a3a1a80}
+
+
+  section>*{position:relative}
+
+  /* Le livre sur la soie, à l'entrée et à la fin. La couverture tourne autour de son dos, à gauche. */
+  .table{--g:max(var(--w),45.1svh);position:absolute;left:50%;top:min(0px,calc(50svh - var(--g)*1.0417));width:var(--g);height:calc(var(--g)*2.2222);margin-left:calc(var(--g)*-.5);perspective:calc(var(--g)*2.4);perspective-origin:50% 47%;transform-origin:50% 46.9%;will-change:transform}
+  .table img,.cover,.front{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+  .cover{transform-style:preserve-3d;transform-origin:10.2% 50%}
+  .back,.front{backface-visibility:hidden}
+  .back{transform:rotateY(180deg)}
+  .shade{position:absolute;left:10.2%;width:79.6%;top:21%;height:51.7%;background:linear-gradient(90deg,#1c0f04cc,#1c0f0455 55%,#1c0f0422)}
+  .label{position:absolute;left:24.5%;right:24.5%;top:40.4%;height:13%;display:grid;align-content:center;justify-items:center;color:var(--gold)}
+  .label .caps{color:#f0dcb0;font-size:calc(var(--g)*.027);line-height:1.3;letter-spacing:.12em}
+  .gift{position:fixed;inset:0;z-index:60;width:var(--w);margin:auto;padding:0;border:0;background:#b99a67;overflow:hidden;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+  .gift .spot{position:absolute;left:51%;top:61svh;width:0;height:0}
+  .names{display:grid;font-size:min(calc(var(--w)*.23),12svh,calc(var(--w)*.84/var(--letters)));line-height:1.02;color:var(--lapis);outline:0}
+  .names i{font-size:.6em;line-height:.85;color:var(--red)}
+  .names.together{display:block;white-space:nowrap;line-height:1.25;font-size:min(calc(var(--w)*.21),13svh,calc(var(--w)*.78/var(--all)))}
+  .names.together i{font-size:.8em;padding:0 .06em}
+  .label .names{font-size:min(calc(var(--g)*.115),calc(var(--g)*.43/var(--letters)));line-height:.86;color:var(--gold)}
+  .label .names i{line-height:.72;color:#f0dcb0}
+  .label .names.together{font-size:min(calc(var(--g)*.14),calc(var(--g)*.43/var(--all)));line-height:1.15}
+  .hint{position:absolute;left:0;right:0;bottom:max(5svh,24px);width:max-content;margin:auto;padding:9px 22px;border-radius:22px;background:var(--card);color:var(--lapis)!important;box-shadow:0 5px 18px #0008;animation:me-breathe 2.6s ease-in-out infinite}
+  .wind{position:fixed;inset:0;z-index:61;width:var(--w);height:100%;margin:auto;pointer-events:none}
+
+  /* L'accueil : les mariés sous l'arche enluminée */
+  .hero{min-height:100svh;padding:0 0 26px;display:grid;align-content:start;justify-items:center;overflow:hidden}
+  .scene{position:relative;width:min(100%,58svh);aspect-ratio:1200/1400}
+  .hero:has(.names:not(.together)) .scene{width:min(100%,50svh)}
+  .scene>img:last-child,.hole{position:absolute;inset:0;width:100%;height:100%}
+  /* L'ouverture : la photo est découpée à sa forme exacte. */
+  .hole{-webkit-mask:url(/templates/manuscrit-enlumine/masque.webp) 0 0/100% 100%;mask:url(/templates/manuscrit-enlumine/masque.webp) 0 0/100% 100%}
+  .view{position:absolute;left:16.6%;top:11.4%;width:66.8%;height:74.7%;object-fit:cover;object-position:50% 25%}
+  .view.initials{background:radial-gradient(closest-side,#0f225cf2 40%,#0f225c00);display:grid;grid-auto-flow:column;place-content:center;align-items:center;color:var(--gold);text-shadow:0 2px 10px #0a1540;font-size:min(calc(var(--w)*.21),13svh);line-height:1.2}
+  .view:has(+.initials){object-position:50% 50%}
+  .view i{font-size:.6em;font-style:normal;padding:0 .14em;color:#f0dcb0}
+  .words{position:relative;width:100%;margin-top:-4px;padding:0 14px;display:grid;justify-items:center}
+  .bism{width:min(38%,190px);aspect-ratio:3.1;margin-bottom:6px;background:var(--lapis);-webkit-mask:url(/templates/ivoire-et-or/bism.png) center/contain no-repeat;mask:url(/templates/ivoire-et-or/bism.png) center/contain no-repeat}
+  .families{margin:0;font-size:16px}
+  .families:first-child{margin-top:22px}
+  .invite{margin:4px 0 0;font-size:17px}
+  .down{width:44px;height:44px;margin-top:2px;display:grid;place-items:center}
+  .down svg{width:24px;fill:none;stroke:var(--lapis);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:me-down 2s ease-in-out infinite}
+
+  .verse{padding:92px 44px;background:var(--lapis) url(/templates/manuscrit-enlumine/fond.webp) 50% 50%/min(100%,460px);color:#fff}
+  .verse:before{content:"";position:absolute;inset:38px 22px;border-radius:46px;background:var(--deep);box-shadow:0 0 0 2.5px var(--line),0 0 0 7px var(--deep),0 0 0 8.5px var(--line)}
+  .verse .caps{color:#f0dcb0}
+  .verse .ar{font:400 27px/2 Amiri,serif;direction:rtl;margin-bottom:16px;color:var(--gold)}
+  .verse .fr{font:italic 500 21px/1.6 'Cormorant Garamond',serif;max-width:440px;margin:0 auto 16px;color:#fff}
+
+  /* La date, écrite au calame */
+  .day{padding-bottom:40px}
+  .ink{max-width:440px;margin:auto}
+  .folio{position:relative;width:min(100%,360px);aspect-ratio:1000/1240;margin:auto;border-radius:3px;background:var(--card);box-shadow:inset 0 0 0 8px var(--card),inset 0 0 0 9.5px var(--line),inset 0 0 0 11.5px var(--card),inset 0 0 0 12.5px var(--lapis),0 16px 28px -12px #5a3a1a80}
+  .hidden-date{position:absolute;inset:7% 9% 40%;display:grid;align-content:center;justify-items:center;visibility:hidden;font:400 clamp(58px,calc(var(--w)*.17),78px)/.92 Italianno,cursive;color:var(--deep)}
+  .hidden-date span{padding:0 .12em}
+  .hidden-date span:first-child{font-size:1.25em}
+  .writing .hidden-date span{clip-path:inset(0 100% 0 0)}
+  :is(.writing,.done) .hidden-date{visibility:visible}
+  .well{position:absolute;width:46%;left:46%;bottom:5%;filter:drop-shadow(0 9px 8px #3a240c66)}
+  .calame{position:absolute;height:48%;width:auto;left:69%;bottom:26.5%;margin-left:-3.2%;transform:rotate(32deg);transform-origin:50% 100%;filter:drop-shadow(-7px 9px 5px #3a240c55)}
+  .write{position:absolute;inset:0;width:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .write .guide-finger{left:69%;top:74%}
+  .write:disabled{cursor:default}
+  .after{visibility:hidden;opacity:0;height:0;overflow:hidden}
+  .done .after{visibility:visible;height:auto;opacity:1;animation:me-rise 1s .9s both}
+  .full{margin:14px 0 0;font-size:clamp(56px,calc(var(--w)*.16),84px);line-height:1.2;color:var(--lapis);text-transform:capitalize}
+  .cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px;margin:12px auto 24px}
+  .cd>div{padding:10px 0 8px;border-radius:3px;background:var(--lapis);box-shadow:inset 0 0 0 1px var(--card),inset 0 0 0 2px var(--line)}
+  .cd b{display:block;font:400 30px/1.15 Quintessential,serif;color:var(--gold)}
+  .cd small{font:400 13px Jost;color:#e5efe4}
+
+  /* Le programme : une rosace s'enlumine à chaque moment */
+  .steps{position:relative;max-width:480px;margin:auto}
+  .path{--grown:0px;position:absolute;left:25px;top:-24px;bottom:-20px;width:3px;background:linear-gradient(var(--line) var(--grown),#c4934a40 var(--grown))}
+  .program ol{list-style:none;margin:0;padding:0;display:grid;gap:30px}
+  .program li{position:relative;padding-left:66px}
+  .star{position:absolute;left:-13px;top:14px;width:78px;aspect-ratio:1;filter:grayscale(1) opacity(.4);transform:rotate(-90deg) scale(.6);transition:transform .9s cubic-bezier(.3,1.5,.5,1),filter .7s}
+  .now .star{filter:none;transform:none}
+  .tag{padding:22px 16px 20px}
+  .disc svg{display:block;width:44px;margin:0 auto 4px;fill:none;stroke:var(--brass);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .tag h3{font:400 clamp(26px,calc(var(--w)*.072),35px)/1.2 Quintessential,serif;color:var(--lapis)}
+  /* La lettrine : la première lettre peinte en or sur lapis */
+  .tag h3:first-letter{margin-right:.08em;padding:0 .16em;border:2px solid var(--line);background:var(--lapis);color:var(--gold);font-size:1.15em}
+  .tag h3{margin-bottom:10px}
+  .tag .caps{color:var(--brass)}
+  .tag .time{font:400 30px/1.3 Quintessential,serif}
+  .tag p{margin:2px 0 0;line-height:1.4}
+
+  .album{padding-inline:0}
+  .album .title{margin-inline:28px}
+  .gal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 14% 34px;scrollbar-width:none}
+  .gal::-webkit-scrollbar{display:none}
+  .gal figure{flex:0 0 100%;margin:0;padding:14px;scroll-snap-align:center;border-radius:3px;background:var(--lapis) url(/templates/manuscrit-enlumine/fond.webp) center/170px;box-shadow:0 0 0 2.5px var(--line),0 20px 28px -10px #5a3a1aa0;transform:perspective(900px) rotateY(-24deg) scale(.92);transition:transform .7s}
+  .gal figure.cur{transform:perspective(900px)}
+  .gal figure.cur~figure{transform:perspective(900px) rotateY(24deg) scale(.92)}
+  .gal figure button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+  .gal img{box-shadow:0 0 0 2.5px var(--gold);border-radius:2px;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 25%}
+  .galnav{display:flex;justify-content:center;align-items:center;gap:18px}
+  .galnav button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--lapis);font-size:24px;line-height:1;cursor:pointer}
+  .lb{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:20px;border:0;background:#0a1540f5}
+  .lb[open]{display:grid;place-items:center}
+  .lb::backdrop{background:none}
+  .lb img{max-height:86vh;border-radius:10px}
+  .lb button{position:absolute;z-index:1;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font-size:28px;line-height:1;cursor:pointer}
+
+  /* Le lieu, dans un cartouche bordé d'enluminures */
+  .plaque{z-index:1;width:fit-content;max-width:min(96%,430px);margin:0 auto -26px;padding:15px;border-radius:30px;background:url(/templates/manuscrit-enlumine/fond.webp) center/150px;box-shadow:0 0 0 3px var(--line),0 14px 20px -6px #5a3a1ab0}
+  .plaque h3{padding:14px 20px 11px;border-radius:18px;background:var(--deep);box-shadow:0 0 0 2px var(--line);color:#fff6df;font:400 25px/1.25 Quintessential,serif;text-wrap:balance}
+  .venue .paper{padding:44px 20px 14px}
+  .venue .caps{letter-spacing:.1em;text-wrap:balance}
+  .map{height:220px;margin-top:14px;background:#e4e6d6;border-radius:10px;overflow:hidden}
+  .map iframe{width:100%;height:100%;border:0}
+  .ways{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+  .ways a{display:grid;place-items:center;min-height:50px;border-radius:25px;background:var(--lapis);color:#fff;font-weight:500;font-size:16px;text-decoration:none}
+  .ways a+a{background:none;color:var(--lapis);box-shadow:inset 0 0 0 1.5px var(--lapis)}
+  .ghost{min-height:46px;border:0;background:none;color:var(--soft);font:500 15px Jost;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+  .copied{display:block;min-height:20px;font-size:14px;color:var(--brass)}
+
+  /* La réponse : la rosace */
+  .rosette{display:block;width:min(calc(var(--w)*.6),300px);aspect-ratio:1;margin:-10px auto 0;border-radius:50%;transition:width .6s .5s}
+  .rosette img{width:100%;animation:me-turn 60s linear infinite}
+  .open .rosette img{animation:me-spin 1.4s cubic-bezier(.3,0,.2,1) both}
+  .press{display:block;margin:auto;padding:0;border:0;background:none;cursor:pointer;color:var(--lapis)}
+  .open .rosette{width:min(calc(var(--w)*.4),200px)}
+  .press .caps{display:block;color:var(--lapis)}
+  .open .press .caps{display:none}
+  .unfold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .9s .9s cubic-bezier(.3,.9,.3,1),visibility .9s .9s}
+  .unfold>div{overflow:hidden}
+  .open .unfold{grid-template-rows:1fr;visibility:visible}
+  .reply form,.unfold .msg:only-child{max-width:440px;margin:0 auto 34px;padding:24px 18px;border-radius:3px;background:var(--card);box-shadow:0 16px 28px -12px #5a3a1a80}
+  .reply form{display:grid;gap:14px;text-align:left}
+  .reply label{display:grid;gap:6px;font-size:16px}
+  .reply :is(input:not([type=radio]),select,textarea){width:100%;min-height:50px;padding:12px 14px;border:1px solid #a9a79f;border-radius:10px;background:#fff;color:var(--ink);font:400 17px/1.4 Jost}
+  .choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .choice label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:8px;border:1px solid #a9a79f;border-radius:10px;background:#fff;cursor:pointer;line-height:1.25}
+  .choice label:has(:checked){background:#e3e8f8;border-color:var(--lapis)}
+  .choice input{flex:none;accent-color:var(--lapis)}
+  .send{min-height:56px;border:0;border-radius:28px;background:var(--lapis);color:#fff;font:500 17px Jost;cursor:pointer}
+  .send:disabled{opacity:.6;cursor:wait}
+  .msg{margin:0;text-align:center}
+  .msg.erreur{color:#a01f1f}
+
+  /* Les mercis : le livre se referme */
+  .thanks{padding:64px 26px calc(var(--w)*1.5);overflow:hidden}
+  .thanks .rv{position:relative;z-index:2}
+  .honor{font:400 clamp(29px,calc(var(--w)*.082),44px)/1.2 Quintessential,serif;color:var(--lapis)}
+  .closing{position:absolute!important;z-index:1;left:0;bottom:0;width:100%;height:calc(var(--w)*1.5);overflow:hidden;-webkit-mask:linear-gradient(#0000,#000 14%);mask:linear-gradient(#0000,#000 14%)}
+  .closing .table{--g:var(--w);top:calc(var(--g)*-.4)}
+  .closing .cover{transform:rotateY(-158deg);transition:transform 2.6s cubic-bezier(.5,0,.25,1)}
+  .closing .shade{opacity:0;transition:opacity 1.6s .8s}
+  .closing.on .cover{transform:none}
+  .closing.on .shade{opacity:1}
+
+  nav{position:fixed;z-index:40;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 24px);margin:auto;padding:5px;display:flex;gap:2px;border-radius:28px;background:#fffaf0f5;box-shadow:0 0 0 1px var(--line),0 12px 26px #3b241566;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .4s,transform .4s,visibility .4s}
+  nav.ready:not(.hide){opacity:1;visibility:visible;transform:none}
+  nav a{display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:22px;color:var(--ink);font:500 15px Jost;text-decoration:none}
+  nav a.yes{background:var(--lapis);color:#fff}
+  .rv{opacity:0;transform:translateY(24px);transition:opacity .9s,transform .9s}
+  .rv.on{opacity:1;transform:none}
+}
+@keyframes me-breathe{50%{transform:translateY(3px)}}
+@keyframes me-down{50%{transform:translateY(5px)}}
+@keyframes me-rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes me-turn{to{transform:rotate(1turn)}}
+@keyframes me-spin{to{transform:rotate(1turn)}}
+html:has(.manuscrit){scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html:has(.manuscrit){scroll-behavior:auto}
+  .manuscrit :is(.rv,.down svg,.star,.gal figure,.done .after,.hint,.unfold,.rosette,.rosette img,.closing *){transition:none;animation:none!important}
+}

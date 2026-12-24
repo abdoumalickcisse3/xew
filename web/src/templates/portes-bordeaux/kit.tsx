@@ -1,17 +1,12 @@
 import 'server-only';
 
-import sharp from 'sharp';
 import type { Moment, PublicEvent } from '@/lib/api';
-import { shortDate, weekday } from '@/lib/dates';
 import { loadFonts, ornament, paper, WIDTH } from '../shared/draw';
-import { invitationFacts } from '../shared/facts';
+import { posterFacts } from '../shared/facts';
 import { MOMENT_PATHS, momentKind } from '../shared/moments';
 
 export const COLORS = { paper: '#fffcf4', edge: '#f3e8d3', wine: '#74172c', deep: '#4a0d1c', gold: '#c79a4b', line: '#dcc08a', ink: '#3f2b20', soft: '#6b5644', accent: '#8f6426', shine: '#f3d590' };
 const { wine, deep, gold, line, ink, soft, accent, shine } = COLORS;
-
-/** Au-delà de quatre moments, l'affiche deviendrait illisible : le site garde le programme complet. */
-const MOST = 4;
 
 /** Une arche en plein cintre, dans un cadre de w sur h. */
 const arch = (w: number, h: number, inset = 0) => {
@@ -21,19 +16,18 @@ const arch = (w: number, h: number, inset = 0) => {
 
 /** Ce que l'affiche et la vidéo partagent : papier, broderies, et les morceaux remplis par la fiche. */
 export async function loadKit(event: PublicEvent, width: number, { grain = false } = {}) {
-  const facts = invitationFacts(event);
-  const { moments, main, date, place, firstNames, religion } = facts;
+  const facts = posterFacts(event);
+  const { firstNames, religion } = facts;
   const [back, corner, bismillah, divider, fonts] = await Promise.all([
     paper(COLORS.paper, COLORS.edge, grain), ornament('portes-bordeaux/corner.png'), ornament('ivoire-et-or/bism.png'), ornament('ivoire-et-or/divider.png'), loadFonts(),
   ]);
   const u = (n: number) => (n * width) / WIDTH;
   const cinzel = { fontFamily: 'Cinzel', fontWeight: 600, letterSpacing: u(4), color: accent, textTransform: 'uppercase' as const };
   const script = { fontFamily: 'Great Vibes', color: wine };
-  const shown = moments.length <= MOST ? moments : moments.filter((m) => m === main || moments.filter((o) => o !== main).indexOf(m) < MOST - 1);
   const initials = firstNames.map((n) => n[0]);
 
   return {
-    ...facts, u, cinzel, script, fonts, shown,
+    ...facts, u, cinzel, script, fonts,
     muslim: religion === 'MUSLIM',
     paper: (w: number, h: number) => <img src={back} alt="" width={w} height={h} style={{ position: 'absolute', top: 0, left: 0 }} />,
     /** Le double filet et les quatre broderies, à `inset` du bord. */
@@ -67,23 +61,9 @@ export async function loadKit(event: PublicEvent, width: number, { grain = false
         )}
       </div>
     ),
-    /** La taille d'un prénom seul sur sa ligne, ou des deux ensemble : un long prénom rétrécit au lieu de sortir du cadre. */
-    nameSize: (largest: number, room = 860) => Math.min(largest, room / (0.46 * Math.max(...firstNames.map((n) => n.length)))),
-    lineSize: (largest: number, room = 860) => Math.min(largest, room / (0.46 * (firstNames.join('').length + 2))),
     icon: (m: Moment, size: number) => (
       <svg width={u(size)} height={u(size)} viewBox="-12 -12 72 72"><circle cx="24" cy="24" r="35" fill={wine} stroke={gold} strokeWidth="1.6" /><path d={MOMENT_PATHS[momentKind(m.name, religion)]} fill="none" stroke={shine} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>
     ),
-    /** Le jour d'un moment, seulement quand ce n'est pas celui du mariage. */
-    otherDay: (m: Moment) => (m.date && m.date !== date ? `${weekday(m.date)} ${shortDate(m.date)}` : undefined),
-    /** Le lieu d'un moment, seulement quand ce n'est pas celui de la fête ou qu'il faut les distinguer. */
-    ownPlace: (m: Moment) => (shown.some((o) => o.place && o.place !== place) ? m.place : undefined),
     ink, soft, deep,
   };
-}
-
-/** Recadre la photo du client au format demandé, un peu au-dessus du milieu, là où sont les visages. */
-export async function cropPhoto(photo: string, w: number, h: number) {
-  const image = sharp(Buffer.from(photo.slice(photo.indexOf(',') + 1), 'base64')).rotate();
-  const { data, info } = await image.resize(w, h, { fit: 'outside' }).toBuffer({ resolveWithObject: true });
-  return sharp(data).extract({ left: Math.round((info.width - w) / 2), top: Math.round((info.height - h) * 0.25), width: w, height: h });
 }

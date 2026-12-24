@@ -46,7 +46,7 @@ export function Animations() {
           .add(() => rain(9), 1.4);
       });
     }, { signal });
-    page.addEventListener('petals', () => { if (!reduced) rain(6); }, { signal });
+    page.addEventListener('revealed', () => { if (!reduced) rain(6); }, { signal });
 
     const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (!e.isIntersecting) return;

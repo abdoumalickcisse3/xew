@@ -7,9 +7,9 @@ import { invitationFacts, when } from '../shared/facts';
 import { Gallery } from '../shared/Gallery';
 import { GuestReplyForm } from '../shared/GuestReplyForm';
 import { MOMENT_PATHS, momentKind } from '../shared/moments';
+import { ScratchDate } from '../shared/ScratchDate';
 import { VERSES } from '../shared/verses';
 import { Animations } from './Animations';
-import { ScratchDate } from './ScratchDate';
 import '../shared/fonts.css';
 import './style.css';
 

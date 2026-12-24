@@ -7,7 +7,7 @@ import styles from '@/lib/styles.json';
 import { atPlace, loadFonts, ornament as anyOrnament, paper, WIDTH } from '../shared/draw';
 
 /** L'encre des prénoms : la même que sur le site (themes.css). */
-const NAMES = { BISMILLAH_OR: '#1f1b16', TERANGA_VERT: '#1f4a3c', NUIT_DOREE: '#f1e6cb', ALLIANCE_ROSE: '#5a222c', CORNICHE_BLEUE: '#173a5e', STUDIO_BLANC: '#1a1a1a', PORTES_BORDEAUX: '#74172c' };
+const NAMES = { BISMILLAH_OR: '#1f1b16', TERANGA_VERT: '#1f4a3c', NUIT_DOREE: '#f1e6cb', ALLIANCE_ROSE: '#5a222c', CORNICHE_BLEUE: '#173a5e', STUDIO_BLANC: '#1a1a1a', PORTES_BORDEAUX: '#74172c', ENVELOPPE_LUMIERE: '#65400f', NOEUD_EMERAUDE: '#0b3b2a', PORTAIL_BOUGAINVILLIERS: '#a80f52', COFFRET_NACRE: '#9c3350', NUIT_LANTERNES: '#f1cf86', MOUCHARABIEH: '#0b4a38', MANUSCRIT_ENLUMINE: '#16307c' };
 
 export const ornament = (file: string, colors?: [string, string]) => anyOrnament(`ivoire-et-or/${file}`, colors);
 
