@@ -44,6 +44,8 @@ export type Template = {
   filmAnnouncement: (event: PublicEvent, output: string, photo?: string) => Promise<void>;
   /** Vrai quand la vidéo montre la photo : une nouvelle photo demande alors une nouvelle vidéo. */
   photoInVideo: boolean;
+  /** L'image de couverture de la vidéo : combien de secondes avant la fin l'invitation est complète. */
+  coverFromEnd?: number;
 };
 
 const IVOIRE: Template = { Site: IvoireEtOr, drawInvitation: ivoirePoster, filmAnnouncement: ivoireFilm, photoInVideo: false };
@@ -59,7 +61,7 @@ const WEDDINGS: Templates = {
   MANUSCRIT_ENLUMINE: { Site: ManuscritEnlumine, drawInvitation: manuscritPoster, filmAnnouncement: manuscritFilm, photoInVideo: true },
 };
 
-const baptism = (theme: Theme): Template => ({ Site: siteOf(theme), drawInvitation: posterOf(theme), filmAnnouncement: filmOf(theme), photoInVideo: true });
+const baptism = (theme: Theme): Template => ({ Site: siteOf(theme), drawInvitation: posterOf(theme), filmAnnouncement: filmOf(theme), photoInVideo: true, coverFromEnd: 1 });
 const FIRST_BAPTISM = baptism(CALEBASSE);
 const BAPTISMS: Templates = { CALEBASSE: FIRST_BAPTISM, BERCEAU_LUNE: baptism(BERCEAU_LUNE), VOILE_FLEURI: baptism(VOILE_FLEURI) };
 
