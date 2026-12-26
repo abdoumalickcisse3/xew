@@ -21,17 +21,17 @@ let queue: Promise<unknown> = Promise.resolve();
 export function announcementVideo(event: PublicEvent, photo?: string): Promise<Video> {
   const template = templateOf(event);
   const shown = template.photoInVideo ? photo : undefined;
-  const { names, moments, religion, style } = event;
-  const key = createHash('sha256').update(JSON.stringify([VERSION, names, moments, religion, style, shown])).digest('hex');
+  const { type, names, baby, moments, religion, style } = event;
+  const key = createHash('sha256').update(JSON.stringify([VERSION, type, names, baby, moments, religion, style, shown])).digest('hex');
   let video = making.get(key);
   if (!video) {
-    video = make(key, () => template.filmAnnouncement(event, join(FOLDER, `${key}.mp4.part`), shown)).finally(() => making.delete(key));
+    video = make(key, template.coverFromEnd ?? 5.5, () => template.filmAnnouncement(event, join(FOLDER, `${key}.mp4.part`), shown)).finally(() => making.delete(key));
     making.set(key, video);
   }
   return video;
 }
 
-async function make(key: string, film: () => Promise<void>) {
+async function make(key: string, coverFromEnd: number, film: () => Promise<void>) {
   const file = join(FOLDER, `${key}.mp4`);
   const cover = join(FOLDER, `${key}.jpg`);
   const read = async () => ({ film: await readFile(file), cover: await readFile(cover) });
@@ -42,8 +42,7 @@ async function make(key: string, film: () => Promise<void>) {
     await mkdir(FOLDER, { recursive: true });
     await clean();
     await film();
-    // Cinq secondes avant la fin, l'invitation est complète à l'écran.
-    await ffmpeg(['-sseof', '-5.5', '-i', `${file}.part`, '-frames:v', '1', '-vf', 'scale=720:-2', '-q:v', '3', cover]);
+    await ffmpeg(['-sseof', `-${coverFromEnd}`, '-i', `${file}.part`, '-frames:v', '1', '-vf', 'scale=720:-2', '-q:v', '3', cover]);
     await rename(`${file}.part`, file);
     return read();
   });

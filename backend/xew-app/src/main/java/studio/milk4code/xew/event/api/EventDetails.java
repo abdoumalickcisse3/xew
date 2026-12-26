@@ -27,7 +27,8 @@ public record EventDetails(
         @Valid Location location,
         Style style,
         @Size(max = 5) List<@NotNull @Valid StoryDate> story,
-        @Size(max = 2) List<@NotNull @Valid Outfit> dress) {
+        @Size(max = 2) List<@NotNull @Valid Outfit> dress,
+        @Valid Baby baby) {
 
     public enum Type { WEDDING, BAPTISM, BIRTHDAY, OTHER }
 
@@ -38,8 +39,8 @@ public record EventDetails(
     /** Souvenirs gardés sur le site : avant, pendant, après. */
     public enum Memory { BEFORE, DURING, AFTER }
 
-    /** Les modèles de l'écran « Style ». Leurs couleurs sont dans shared/styles.json. */
-    public enum Style { BISMILLAH_OR, TERANGA_VERT, NUIT_DOREE, ALLIANCE_ROSE, CORNICHE_BLEUE, STUDIO_BLANC, PORTES_BORDEAUX, ENVELOPPE_LUMIERE, NOEUD_EMERAUDE, PORTAIL_BOUGAINVILLIERS, COFFRET_NACRE, NUIT_LANTERNES, MOUCHARABIEH, MANUSCRIT_ENLUMINE }
+    /** Les modèles de l'écran « Style » : ceux du mariage, puis ceux du baptême. Leurs couleurs sont dans shared/styles.json. */
+    public enum Style { BISMILLAH_OR, TERANGA_VERT, NUIT_DOREE, ALLIANCE_ROSE, CORNICHE_BLEUE, STUDIO_BLANC, PORTES_BORDEAUX, ENVELOPPE_LUMIERE, NOEUD_EMERAUDE, PORTAIL_BOUGAINVILLIERS, COFFRET_NACRE, NUIT_LANTERNES, MOUCHARABIEH, MANUSCRIT_ENLUMINE, CALEBASSE, BERCEAU_LUNE, VOILE_FLEURI }
 
     public record Moment(
             @NotBlank @Size(max = 60) String name,
@@ -65,6 +66,24 @@ public record EventDetails(
         }
     }
 
+    /**
+     * Ce qu'une fiche de baptême dit en plus. Les prénoms du bébé, ou des jumeaux, restent dans `names`.
+     * `sponsors` : l'homonyme chez les musulmans, le parrain et la marraine chez les chrétiens.
+     * `secret` : le prénom n'est pas encore donné, ou la famille ne veut pas l'annoncer avant la cérémonie.
+     */
+    public record Baby(
+            @NotNull Gender gender,
+            @Size(max = 2) List<@NotBlank @Size(max = 60) String> parents,
+            @Size(max = 2) List<@NotBlank @Size(max = 60) String> sponsors,
+            boolean secret) {
+        public Baby {
+            parents = parents == null ? List.of() : List.copyOf(parents);
+            sponsors = sponsors == null ? List.of() : List.copyOf(sponsors);
+        }
+    }
+
+    public enum Gender { GIRL, BOY, TWINS }
+
     public record Location(
             @DecimalMin("-90") @DecimalMax("90") double lat,
             @DecimalMin("-180") @DecimalMax("180") double lon) {}
@@ -80,15 +99,24 @@ public record EventDetails(
     }
 
     public EventDetails at(Location location) {
-        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress);
+        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, baby);
     }
 
     public EventDetails in(Style style) {
-        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress);
+        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, baby);
     }
 
     public EventDetails telling(List<StoryDate> story, List<Outfit> dress) {
-        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress);
+        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, baby);
+    }
+
+    /** La cérémonie a eu lieu : le prénom n'est plus un secret. */
+    public EventDetails naming(List<String> names) {
+        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, new Baby(baby.gender(), baby.parents(), baby.sponsors(), false));
+    }
+
+    public boolean hidesName() {
+        return baby != null && baby.secret();
     }
 
     public Optional<Moment> mainMoment() {

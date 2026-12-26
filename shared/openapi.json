@@ -11,6 +11,39 @@
         "required" : [ "method" ],
         "type" : "object"
       },
+      "Baby" : {
+        "properties" : {
+          "gender" : {
+            "enum" : [ "GIRL", "BOY", "TWINS" ],
+            "type" : "string"
+          },
+          "parents" : {
+            "items" : {
+              "maxLength" : 60,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 2,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "secret" : {
+            "type" : "boolean"
+          },
+          "sponsors" : {
+            "items" : {
+              "maxLength" : 60,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 2,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "gender" ],
+        "type" : "object"
+      },
       "CodeRequest" : {
         "properties" : {
           "language" : {
@@ -88,6 +121,9 @@
       },
       "EventDetails" : {
         "properties" : {
+          "baby" : {
+            "$ref" : "#/components/schemas/Baby"
+          },
           "customerRole" : {
             "maxLength" : 40,
             "minLength" : 0,
@@ -151,7 +187,7 @@
             "type" : "array"
           },
           "style" : {
-            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE", "PORTAIL_BOUGAINVILLIERS", "COFFRET_NACRE", "NUIT_LANTERNES", "MOUCHARABIEH", "MANUSCRIT_ENLUMINE" ],
+            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE", "PORTAIL_BOUGAINVILLIERS", "COFFRET_NACRE", "NUIT_LANTERNES", "MOUCHARABIEH", "MANUSCRIT_ENLUMINE", "CALEBASSE", "BERCEAU_LUNE", "VOILE_FLEURI" ],
             "type" : "string"
           },
           "type" : {
@@ -547,7 +583,7 @@
             "type" : "string"
           },
           "style" : {
-            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE", "PORTAIL_BOUGAINVILLIERS", "COFFRET_NACRE", "NUIT_LANTERNES", "MOUCHARABIEH", "MANUSCRIT_ENLUMINE" ],
+            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE", "PORTAIL_BOUGAINVILLIERS", "COFFRET_NACRE", "NUIT_LANTERNES", "MOUCHARABIEH", "MANUSCRIT_ENLUMINE", "CALEBASSE", "BERCEAU_LUNE", "VOILE_FLEURI" ],
             "type" : "string"
           },
           "told" : {
@@ -682,6 +718,9 @@
       },
       "PublicEventResponse" : {
         "properties" : {
+          "baby" : {
+            "$ref" : "#/components/schemas/Baby"
+          },
           "dress" : {
             "items" : {
               "$ref" : "#/components/schemas/Outfit"
@@ -743,7 +782,7 @@
             "type" : "array"
           },
           "style" : {
-            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE", "PORTAIL_BOUGAINVILLIERS", "COFFRET_NACRE", "NUIT_LANTERNES", "MOUCHARABIEH", "MANUSCRIT_ENLUMINE" ],
+            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE", "PORTAIL_BOUGAINVILLIERS", "COFFRET_NACRE", "NUIT_LANTERNES", "MOUCHARABIEH", "MANUSCRIT_ENLUMINE", "CALEBASSE", "BERCEAU_LUNE", "VOILE_FLEURI" ],
             "type" : "string"
           },
           "type" : {
@@ -768,6 +807,22 @@
           }
         },
         "required" : [ "amountXof" ],
+        "type" : "object"
+      },
+      "RevealRequest" : {
+        "properties" : {
+          "names" : {
+            "items" : {
+              "maxLength" : 60,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 2,
+            "minItems" : 1,
+            "type" : "array"
+          }
+        },
+        "required" : [ "names" ],
         "type" : "object"
       },
       "SectionsRequest" : {
@@ -832,7 +887,7 @@
       "StyleRequest" : {
         "properties" : {
           "style" : {
-            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE", "PORTAIL_BOUGAINVILLIERS", "COFFRET_NACRE", "NUIT_LANTERNES", "MOUCHARABIEH", "MANUSCRIT_ENLUMINE" ],
+            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE", "PORTAIL_BOUGAINVILLIERS", "COFFRET_NACRE", "NUIT_LANTERNES", "MOUCHARABIEH", "MANUSCRIT_ENLUMINE", "CALEBASSE", "BERCEAU_LUNE", "VOILE_FLEURI" ],
             "type" : "string"
           }
         },
@@ -1841,6 +1896,43 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/GuestReplySummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      }
+    },
+    "/api/v1/events/{id}/reveal" : {
+      "post" : {
+        "operationId" : "reveal",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RevealRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EventResponse"
                 }
               }
             },

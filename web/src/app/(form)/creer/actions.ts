@@ -62,6 +62,7 @@ export const readPayment = async (token: string) => attempt(async () => ({ page:
 export const announce = async (token: string) => attempt(async () => ({ page: await announceTransfer(token) }));
 
 export const locate = async (id: string, where: { position?: { lat: number; lon: number }; link?: string }) => connected(async (token) => ({ party: await api.locateParty(token, id, where) }));
+export const reveal = async (id: string, names: string[]) => connected(async (token) => ({ party: await api.reveal(token, id, names) }));
 export const removePhoto = async (id: string, photo: string) => connected(async (token) => ({ party: await api.removePhoto(token, id, photo) }));
 
 export type Ready = { party: Party; files: Files };
@@ -74,7 +75,7 @@ export const finish = async (id: string) => connected(async (token): Promise<Rea
 
 export type FromGuest = { id: string; kind: 'memories' | 'words'; name: string; message: string; voice: boolean };
 export type Guests = { replies: Replies; waiting: FromGuest[] };
-/** Les réponses des invités, et ce qu'ils ont envoyé qui attend l'accord des mariés. */
+/** Les réponses des invités, et ce qu'ils ont envoyé qui attend l'accord de la famille. */
 export const guests = async (id: string, souvenirs: boolean) => connected(async (token): Promise<Guests> => {
   const [replies, photos, words] = await Promise.all([api.getReplies(token, id), souvenirs ? api.getMemories(token, id) : [], souvenirs ? api.getWords(token, id) : []]);
   return {

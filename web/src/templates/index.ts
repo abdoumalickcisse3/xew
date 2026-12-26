@@ -2,6 +2,13 @@ import 'server-only';
 
 import type { ReactNode } from 'react';
 import type { PublicEvent } from '@/lib/api';
+import { siteOf } from './bapteme/Baptism';
+import { BERCEAU_LUNE } from './bapteme/berceau-lune';
+import { CALEBASSE } from './bapteme/calebasse';
+import { posterOf } from './bapteme/poster';
+import type { Theme } from './bapteme/theme';
+import { filmOf } from './bapteme/video';
+import { VOILE_FLEURI } from './bapteme/voile-fleuri';
 import { CoffretNacre } from './coffret-nacre/CoffretNacre';
 import { drawInvitation as coffretPoster } from './coffret-nacre/poster';
 import { filmAnnouncement as coffretFilm } from './coffret-nacre/video';
@@ -30,17 +37,20 @@ import { PortesBordeaux } from './portes-bordeaux/PortesBordeaux';
 import { drawInvitation as portesPoster } from './portes-bordeaux/poster';
 import { filmAnnouncement as portesFilm } from './portes-bordeaux/video';
 
-/** Un modèle de mariage : son site, son affiche (qui sert aussi au PDF) et sa vidéo, tous remplis par la même fiche. */
+/** Un modèle : son site, son affiche (qui sert aussi au PDF) et sa vidéo, tous remplis par la même fiche. */
 export type Template = {
   Site: (props: { event: PublicEvent; preview?: boolean }) => ReactNode;
   drawInvitation: typeof ivoirePoster;
   filmAnnouncement: (event: PublicEvent, output: string, photo?: string) => Promise<void>;
   /** Vrai quand la vidéo montre la photo : une nouvelle photo demande alors une nouvelle vidéo. */
   photoInVideo: boolean;
+  /** L'image de couverture de la vidéo : combien de secondes avant la fin l'invitation est complète. */
+  coverFromEnd?: number;
 };
 
 const IVOIRE: Template = { Site: IvoireEtOr, drawInvitation: ivoirePoster, filmAnnouncement: ivoireFilm, photoInVideo: false };
-const TEMPLATES: Partial<Record<NonNullable<PublicEvent['style']>, Template>> = {
+type Templates = Partial<Record<NonNullable<PublicEvent['style']>, Template>>;
+const WEDDINGS: Templates = {
   PORTES_BORDEAUX: { Site: PortesBordeaux, drawInvitation: portesPoster, filmAnnouncement: portesFilm, photoInVideo: true },
   ENVELOPPE_LUMIERE: { Site: EnveloppeDeLumiere, drawInvitation: enveloppePoster, filmAnnouncement: enveloppeFilm, photoInVideo: true },
   NOEUD_EMERAUDE: { Site: NoeudEmeraude, drawInvitation: noeudPoster, filmAnnouncement: noeudFilm, photoInVideo: true },
@@ -51,5 +61,20 @@ const TEMPLATES: Partial<Record<NonNullable<PublicEvent['style']>, Template>> = 
   MANUSCRIT_ENLUMINE: { Site: ManuscritEnlumine, drawInvitation: manuscritPoster, filmAnnouncement: manuscritFilm, photoInVideo: true },
 };
 
-/** Le modèle du style choisi. Les styles qui ne sont que des couleurs prennent « Ivoire et or ». */
-export const templateOf = ({ style }: PublicEvent): Template => (style && TEMPLATES[style]) || IVOIRE;
+const baptism = (theme: Theme): Template => ({ Site: siteOf(theme), drawInvitation: posterOf(theme), filmAnnouncement: filmOf(theme), photoInVideo: true, coverFromEnd: 1 });
+const FIRST_BAPTISM = baptism(CALEBASSE);
+const BAPTISMS: Templates = { CALEBASSE: FIRST_BAPTISM, BERCEAU_LUNE: baptism(BERCEAU_LUNE), VOILE_FLEURI: baptism(VOILE_FLEURI) };
+
+/** Chaque sorte de fête a ses modèles, et celui qui sert quand le style choisi n'est pas de la même sorte. Pas de ligne ici : pas encore de modèle. */
+const PARTIES: Partial<Record<PublicEvent['type'], { models: Templates; usual: Template }>> = {
+  WEDDING: { models: WEDDINGS, usual: IVOIRE },
+  BAPTISM: { models: BAPTISMS, usual: FIRST_BAPTISM },
+};
+
+export const hasTemplate = ({ type }: Pick<PublicEvent, 'type'>) => type in PARTIES;
+
+/** Le modèle du style choisi. Les styles qui ne sont que des couleurs prennent le modèle habituel de la fête. */
+export function templateOf({ type, style }: Pick<PublicEvent, 'type' | 'style'>): Template {
+  const { models, usual } = PARTIES[type] ?? PARTIES.WEDDING!;
+  return (style && models[style]) || usual;
+}

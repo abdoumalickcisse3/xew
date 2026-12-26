@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { type Answers, changeReligion, couple, EMPTY, firstGap, fromParty, isPhone, modelsFor, packName, priceOf, toggleMoment, toSheet, typedPhone, whatIsMissing } from '../sheet';
+import { type Answers, changeParty, changeReligion, couple, EMPTY, firstGap, fromParty, isPhone, modelsFor, packName, priceOf, toggleMoment, toSheet, typedPhone, whatIsMissing, who } from '../sheet';
 
 const TODAY = '2027-01-10';
 const at = (name: string, date = '2027-06-12') => ({ name, date, time: '17:00', place: 'Yoff', mark: '' });
@@ -22,8 +22,8 @@ test('un mariage chrétien ne garde ni le takk ni un modèle musulman', () => {
   const next = changeReligion({ ...full, style: 'MOUCHARABIEH' }, 'CHRISTIAN');
   expect(next.moments.map((m) => m.name)).toEqual(['Réception']);
   expect(next.style).toBe('BISMILLAH_OR');
-  expect(modelsFor('CHRISTIAN')).toHaveLength(6);
-  expect(modelsFor('MUSLIM')).toHaveLength(9);
+  expect(modelsFor({ party: 'WEDDING', religion: 'CHRISTIAN' })).toHaveLength(6);
+  expect(modelsFor({ party: 'WEDDING', religion: 'MUSLIM' })).toHaveLength(9);
 });
 
 test('la première réponse qui manque est retrouvée', () => {
@@ -41,6 +41,23 @@ test('la fiche fait l’aller-retour sans perdre ce que le formulaire ne montre 
   expect(toSheet({ ...full, pack: 'FILES' }).deliverables).toEqual(['VIDEO', 'POSTER', 'GUEST_PDF']);
   expect(toSheet({ ...full, pack: 'FILES' }, { ...sheet, deliverables: ['POSTER'] }, true).deliverables, 'une formule payée ne bouge plus').toEqual(['POSTER']);
   expect(couple(full)).toBe('Aminata & Cheikh');
+});
+
+test('un baptême a ses étapes, ses modèles, et un prénom qui peut attendre', () => {
+  const started: Answers = { ...full, ...changeParty(full, 'BAPTISM') };
+  expect(started).toMatchObject({ moments: [], style: 'CALEBASSE' });
+  expect(modelsFor(started)).toHaveLength(3);
+  expect(firstGap(started, TODAY)?.step).toBe('bebe');
+  const secret: Answers = { ...started, baby: { gender: 'GIRL', secret: true, names: ['Mariama', ''], parents: ['Awa Diop', ''], sponsors: ['', ''] }, moments: [at('Cérémonie du prénom')] };
+  expect(firstGap({ ...secret, baby: { ...secret.baby, parents: ['', ''] } }, TODAY)?.step).toBe('parents');
+  expect(firstGap(secret, TODAY)).toBeUndefined();
+  expect(who(secret)).toBe('Le bébé d’Awa');
+  const sheet = toSheet(secret);
+  expect(JSON.stringify(sheet), 'un prénom secret ne quitte pas le téléphone').not.toContain('Mariama');
+  expect(sheet).toMatchObject({ type: 'BAPTISM', names: [], baby: { gender: 'GIRL', secret: true, parents: ['Awa Diop'], sponsors: [] } });
+  const told: Answers = { ...secret, her: '', him: '', baby: { ...secret.baby, gender: 'TWINS', secret: false, names: ['Mariama', 'Moussa'] } };
+  expect(fromParty({ details: toSheet(told) })).toEqual(told);
+  expect(who(told)).toBe('Mariama & Moussa');
 });
 
 test('un numéro s’écrit du Sénégal ou de l’étranger', () => {

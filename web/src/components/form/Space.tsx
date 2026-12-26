@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { decide, type FromGuest, finish, type Guests, guests, locate, type Ready, removePhoto } from '@/app/(form)/creer/actions';
+import { decide, type FromGuest, finish, type Guests, guests, locate, type Ready, removePhoto, reveal } from '@/app/(form)/creer/actions';
 import type { Files, Party } from '@/lib/customer';
 import { shrink } from '@/lib/shrink';
-import { couple, fromParty } from './sheet';
+import { fromParty, twins, who } from './sheet';
 import { I, Row, whatsApp } from './ui';
 
 const MOST = 40;
@@ -95,10 +95,10 @@ export function PhotosAndPlace({ party, onChange, onExpired, onDone, listen }: P
 }
 
 const PIECES: Partial<Record<Files['ready'][number], { file: string; name: string; about: string; saved: string }>> = {
-  VIDEO: { file: 'annonce.mp4', name: 'La vidéo', about: 'à mettre en statut', saved: 'annonce-mariage.mp4' },
-  STORY: { file: 'story.png', name: 'L’affiche', about: 'à partager', saved: 'affiche-mariage.png' },
-  PRINT: { file: 'imprimee.png', name: 'L’affiche à imprimer', about: 'format A5', saved: 'affiche-a-imprimer.png' },
-  GUEST_PDF: { file: 'invitation.pdf', name: 'L’invitation en PDF', about: 'à envoyer', saved: 'invitation-mariage.pdf' },
+  VIDEO: { file: 'annonce.mp4', name: 'La vidéo', about: 'à mettre en statut', saved: 'annonce' },
+  STORY: { file: 'story.png', name: 'L’affiche', about: 'à partager', saved: 'affiche' },
+  PRINT: { file: 'imprimee.png', name: 'L’affiche à imprimer', about: 'format A5', saved: 'affiche-a-imprimer' },
+  GUEST_PDF: { file: 'invitation.pdf', name: 'L’invitation en PDF', about: 'à envoyer', saved: 'invitation' },
 };
 const ORDER = ['VIDEO', 'STORY', 'PRINT', 'GUEST_PDF'] as const;
 
@@ -126,7 +126,10 @@ export function ReadyToShare({ party, onChange, onExpired, onPhotos, onEdit }: R
   if (!ready) return <p className="sub" role="status">On prépare ton invitation…</p>;
 
   const answers = fromParty(ready.party);
-  const names = couple(answers);
+  const names = who(answers);
+  const { party: kind, baby } = answers;
+  const hosts = baby.parents.filter(Boolean).join(' et ');
+  const news = kind === 'WEDDING' ? `${names} se marient !` : baby.secret ? `Baptême chez ${hosts} : ${twins(answers) ? 'deux prénoms seront donnés' : 'un prénom sera donné'}.` : `Baptême de ${names}.`;
   const site = answers.pack !== 'FILES';
   const base = `/apercu/${ready.files.token}`;
   const link = () => `${location.origin}/i/${slug}`;
@@ -138,15 +141,16 @@ export function ReadyToShare({ party, onChange, onExpired, onPhotos, onEdit }: R
       <div className="done"><img src={`${base}/story.png?v=${version}`} alt={`L’affiche de ${names}`} width={200} height={356} /></div>
       {site && (
         <div className="list">
-          <button type="button" className="cta" onClick={() => window.open(whatsApp(`${names} se marient ! Voici votre invitation : ${link()}`), '_blank', 'noopener')}><I n="send" />Envoyer sur WhatsApp</button>
+          <button type="button" className="cta" onClick={() => window.open(whatsApp(`${news} Voici votre invitation : ${link()}`), '_blank', 'noopener')}><I n="send" />Envoyer sur WhatsApp</button>
           <div className="pair"><a className="ghost" href={`/i/${slug}`} target="_blank" rel="noopener">Voir le site</a><button type="button" className="ghost" onClick={copy}><I n={copied ? 'check' : 'copy'} />{copied ? 'Copié' : 'Copier le lien'}</button></div>
         </div>
       )}
+      {kind === 'BAPTISM' && baby.secret && <Reveal party={ready.party} many={twins(answers)} site={site} onExpired={onExpired} onDone={(told) => { onChange(told); setReady({ ...ready, party: told }); }} />}
       <h2>{site ? 'Tes fichiers' : 'Tes fichiers sont prêts'}</h2>
       <div className="list">
         {ORDER.filter((k) => ready.files.ready.includes(k)).map((k) => {
           const piece = PIECES[k]!;
-          return <a key={k} className="file" href={`${base}/${piece.file}?v=${version}`} download={piece.saved}><span><strong>{piece.name}</strong><small>{piece.about}</small></span><I n="down" /></a>;
+          return <a key={k} className="file" href={`${base}/${piece.file}?v=${version}`} download={`${piece.saved}-${answers.party === 'WEDDING' ? 'mariage' : 'bapteme'}${piece.file.slice(piece.file.lastIndexOf('.'))}`}><span><strong>{piece.name}</strong><small>{piece.about}</small></span><I n="down" /></a>;
         })}
       </div>
       {ready.files.ready.includes('VIDEO') && <p className="fine">La vidéo se fabrique quand tu la demandes : attends une minute la première fois.</p>}
@@ -157,6 +161,34 @@ export function ReadyToShare({ party, onChange, onExpired, onPhotos, onEdit }: R
         <button type="button" className="ghost" onClick={onEdit}><I n="edit" />Les dates, les lieux, les prénoms</button>
       </div>
       <p className="fine">Ferme cette page sans crainte : tu retrouves ta fête ici avec ton numéro.</p>
+    </>
+  );
+}
+
+/** Le prénom gardé secret : la famille l'écrit le jour venu, et l'invitation le montre aussitôt. */
+function Reveal({ party, many, site, onExpired, onDone }: { party: Party; many: boolean; site: boolean; onExpired: () => void; onDone: (party: Party) => void }) {
+  const [names, setNames] = useState(['', '']);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const send = async () => {
+    const given = names.slice(0, many ? 2 : 1).map((n) => n.trim());
+    if (given.some((n) => !n)) return setError(many ? 'Écris les deux prénoms.' : 'Écris le prénom.');
+    setBusy(true);
+    const answer = await reveal(party.id, given);
+    setBusy(false);
+    if (answer.expired) return onExpired();
+    if (answer.error !== undefined) return setError(answer.error);
+    onDone(answer.party);
+  };
+  return (
+    <>
+      <h2>{many ? 'Les prénoms sont donnés ?' : 'Le prénom est donné ?'}</h2>
+      <p className="sub">{site ? 'Dès que tu le dévoiles, tes invités le voient sur le site, sous le même lien.' : 'Dès que tu le dévoiles, l’affiche, la vidéo et le PDF le montrent.'}</p>
+      {(many ? ['Le premier prénom', 'Le deuxième prénom'] : ['Le prénom']).map((label, i) => (
+        <label key={label}>{label}<input id={`given${i}`} value={names[i]} maxLength={60} autoComplete="off" autoCapitalize="words" onChange={(e) => { setError(''); setNames(names.map((n, k) => (k === i ? e.target.value : n))); }} /></label>
+      ))}
+      {error && <p className="err" role="alert">{error}</p>}
+      <button type="button" className="cta" disabled={busy} onClick={() => void send()}>{busy ? 'Un instant…' : many ? 'Dévoiler les prénoms' : 'Dévoiler le prénom'}</button>
     </>
   );
 }

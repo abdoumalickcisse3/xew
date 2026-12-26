@@ -8,6 +8,7 @@ import { Album } from './Album';
 import { AddPhotos } from './AddPhotos';
 import { LeaveWord } from './LeaveWord';
 import { liveMoments } from './live';
+import { hostsOf } from '../hosts';
 import { type AlbumKind, caption } from './steps';
 import { Words } from './Words';
 import './souvenirs.css';
@@ -61,8 +62,8 @@ export const Dress = ({ event: { dress }, look }: Props) => dress.length > 0 && 
 );
 
 /** Une phrase sous un moment que tout le monde ne connaît pas : le takk, le céet, la dot. */
-export const About = ({ name, religion }: { name: string; religion: PublicEvent['religion'] }) => {
-  const text = momentText(name, religion);
+export const About = ({ name, religion, type }: { name: string; religion: PublicEvent['religion']; type?: PublicEvent['type'] }) => {
+  const text = momentText(name, religion, type);
   return text && <p className="sv-about">{text}</p>;
 };
 
@@ -101,7 +102,7 @@ const GuestPhotos = ({ event, look, preview }: Props & { preview: boolean }) => 
   return (
     <section className={`sv-share ${look.plain ?? ''}`} id="vos-photos">
       {look.title('Vous êtes nos photographes', 'Ajoutez vos photos')}
-      <AddPhotos slug={event.slug} preview={preview} />
+      <AddPhotos slug={event.slug} hosts={hostsOf(event.type)} preview={preview} />
       {event.phase === 'DURING' && photos.length > 0 && (
         <div className="polas">{photos.slice(0, 12).map((p) => <figure className="pola rv" key={p.id}><img src={p.small} alt={caption(p)} loading="lazy" /><figcaption>{caption(p)}</figcaption></figure>)}</div>
       )}
@@ -114,9 +115,9 @@ const GuestWords = ({ event, look, preview }: Props & { preview: boolean }) => {
   if (!open && !event.words.length) return null;
   return (
     <section className={`sv-words ${look.strong ?? ''}`} id="mots">
-      {look.title(open ? 'Écrit ou à la voix' : 'Ce que vous nous avez dit', open ? 'Un mot pour les mariés' : 'Vos mots')}
+      {look.title(open ? 'Écrit ou à la voix' : 'Ce que vous nous avez dit', open ? `Un mot pour ${hostsOf(event.type)}` : 'Vos mots')}
       {event.words.length > 0 && <Words words={event.words} />}
-      {open && <LeaveWord slug={event.slug} preview={preview} />}
+      {open && <LeaveWord slug={event.slug} hosts={hostsOf(event.type)} preview={preview} />}
     </section>
   );
 };

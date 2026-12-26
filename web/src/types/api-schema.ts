@@ -436,6 +436,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/{id}/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reveal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/{id}/sections": {
         parameters: {
             query?: never;
@@ -748,6 +764,13 @@ export interface components {
             /** @enum {string} */
             method: "WAVE" | "ORANGE_MONEY";
         };
+        Baby: {
+            /** @enum {string} */
+            gender: "GIRL" | "BOY" | "TWINS";
+            parents?: string[];
+            secret?: boolean;
+            sponsors?: string[];
+        };
         CodeRequest: {
             /** @enum {string} */
             language: "WO" | "FR";
@@ -777,6 +800,7 @@ export interface components {
             quotedPriceXof?: number;
         };
         EventDetails: {
+            baby?: components["schemas"]["Baby"];
             customerRole?: string;
             deliverables?: ("VIDEO" | "POSTER" | "GUEST_PDF" | "SITE")[];
             dress?: components["schemas"]["Outfit"][];
@@ -788,7 +812,7 @@ export interface components {
             religion?: "MUSLIM" | "CHRISTIAN" | "OTHER";
             story?: components["schemas"]["StoryDate"][];
             /** @enum {string} */
-            style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE";
+            style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE" | "CALEBASSE" | "BERCEAU_LUNE" | "VOILE_FLEURI";
             /** @enum {string} */
             type?: "WEDDING" | "BAPTISM" | "BIRTHDAY" | "OTHER";
             wishes?: string[];
@@ -927,7 +951,7 @@ export interface components {
             /** @enum {string} */
             state: "TO_CHECK" | "NOT_FOUND" | "PAID" | "ONLINE";
             /** @enum {string} */
-            style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE";
+            style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE" | "CALEBASSE" | "BERCEAU_LUNE" | "VOILE_FLEURI";
             told?: boolean;
         };
         Outfit: {
@@ -965,6 +989,7 @@ export interface components {
             language?: "WO" | "FR";
         };
         PublicEventResponse: {
+            baby?: components["schemas"]["Baby"];
             dress: components["schemas"]["Outfit"][];
             keepsMemories: boolean;
             location?: components["schemas"]["Location"];
@@ -981,7 +1006,7 @@ export interface components {
             slug: string;
             story: components["schemas"]["StoryDate"][];
             /** @enum {string} */
-            style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE";
+            style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE" | "CALEBASSE" | "BERCEAU_LUNE" | "VOILE_FLEURI";
             /** @enum {string} */
             type: "WEDDING" | "BAPTISM" | "BIRTHDAY" | "OTHER";
             words: components["schemas"]["GuestWordResponse"][];
@@ -989,6 +1014,9 @@ export interface components {
         ReceivedRequest: {
             /** Format: int32 */
             amountXof: number;
+        };
+        RevealRequest: {
+            names: string[];
         };
         SectionsRequest: {
             dress: components["schemas"]["Outfit"][];
@@ -1007,7 +1035,7 @@ export interface components {
         };
         StyleRequest: {
             /** @enum {string} */
-            style: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE";
+            style: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE" | "CALEBASSE" | "BERCEAU_LUNE" | "VOILE_FLEURI";
         };
         ToolRequest: {
             args?: {
@@ -1768,6 +1796,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["GuestReplySummary"];
+                };
+            };
+        };
+    };
+    reveal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevealRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EventResponse"];
                 };
             };
         };

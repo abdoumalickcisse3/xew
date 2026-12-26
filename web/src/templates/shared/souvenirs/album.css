@@ -1,4 +1,4 @@
-/* Les neuf albums. `--b` est la largeur de l'objet, la même sur tous les téléphones jusqu'à la tablette. */
+/* Les albums de chaque modèle. `--b` est la largeur de l'objet, la même sur tous les téléphones jusqu'à la tablette. */
 .sv-album{--sw:min(100vw,600px);--b:min(calc(var(--sw)*.78),420px);--room:calc((var(--sw) - var(--b))/2);margin-inline:calc((var(--sw) - 100%)/-2);width:var(--sw)}
 .sv-album *{box-sizing:border-box}
 .sv-album img{-webkit-user-drag:none}
@@ -194,4 +194,16 @@ a.send.sv-keep{background:var(--sv-key);color:var(--sv-on-key)}
 @keyframes sv-breeze{0%,100%{transform:rotate(-1.3deg)}50%{transform:rotate(1.3deg)}}
 @keyframes sv-sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
 @keyframes sv-rise{from{transform:translateY(80%) scale(.8)}}
+
+/* Les baptêmes : la scène du modèle (--sv-closed, --sv-open) dans une arche, d'où sortent les photos */
+.sv-keepsake{position:relative;width:var(--b);margin:auto}
+.sv-keepsake .arch{position:relative;display:block;width:100%;aspect-ratio:4/5;padding:0;border:0;border-radius:999px 999px 22px 22px;overflow:hidden;cursor:pointer;background:none;box-shadow:0 0 0 4px var(--sv-card),0 0 0 6px var(--sv-rule),0 24px 34px -12px #0007}
+.sv-keepsake .arch>span:not(.guide-finger){position:absolute;inset:0;background-size:cover;background-position:50% var(--end,60%);transition:opacity .9s}
+.sv-keepsake .closed{background-image:var(--sv-closed)}
+.sv-keepsake .opened{background-image:var(--sv-open);opacity:0}
+.sv-keepsake.begun .opened{opacity:1}
+.sv-keepsake .out{position:absolute;left:11%;top:calc(var(--b)*.12);width:78%;height:calc(var(--b)*.98);padding:9px;border:0;border-radius:18px;background:var(--sv-card);cursor:pointer;box-shadow:0 22px 34px -10px #0009;opacity:0;visibility:hidden;transform:translateY(34%) scale(.12);transition:transform .7s cubic-bezier(.3,.9,.3,1),opacity .4s,visibility .7s}
+.sv-keepsake.open .out{opacity:1;visibility:visible;transform:none}
+.sv-keepsake .out img{width:100%;height:100%;border-radius:11px;object-fit:cover;object-position:50% 28%}
+
 @media (prefers-reduced-motion:reduce){.sv-album :is(*,*:before,*:after){animation:none!important;transition:none!important}}

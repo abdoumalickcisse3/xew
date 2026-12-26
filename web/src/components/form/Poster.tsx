@@ -1,9 +1,9 @@
 'use client';
 
 import { type ReactNode, useEffect, useState } from 'react';
-import { type Answers, firstName, type Style } from './sheet';
+import { type Answers, babyNames, firstName, type Style, toSheet, twins } from './sheet';
 
-type Draw = (style: Style, sheet: { religion: string; names: string[]; moments: object[]; site: boolean }) => Promise<ReactNode>;
+type Draw = (style: Style, sheet: { type: string; baby?: object; religion: string; names: string[]; moments: object[]; site: boolean }) => Promise<ReactNode>;
 /** Écrit par scripts/posters.mjs : le vrai code des affiches, sans rien du serveur. */
 const SCRIPT = '/affiches/affiches.mjs';
 let loading: Promise<{ draw: Draw }> | undefined;
@@ -12,15 +12,17 @@ const load = () => (loading ??= import(/* webpackIgnore: true */ /* turbopackIgn
 /** L'affiche du vrai modèle, dessinée avec la fiche en cours. Ce qui manque encore est remplacé par un exemple. */
 export function Poster({ answers, style, width }: { answers: Answers; style: Style; width: number }) {
   const [drawn, setDrawn] = useState<ReactNode>(null);
-  const { her, him, religion, moments, main, pack } = answers;
-  const sheet = JSON.stringify([her, him, religion, moments, main, pack]);
+  const { party, her, him, baby, religion, moments, main, pack } = answers;
+  const sheet = JSON.stringify([party, her, him, baby, religion, moments, main, pack]);
   useEffect(() => {
     let alive = true;
     const chief = moments[main] ?? moments[0];
     const filled = moments.map((m) => ({ name: m.name, main: m === chief, date: m.date || chief?.date || EXAMPLE.date, time: m.time || null, place: m.place || chief?.place || EXAMPLE.place, landmark: m.mark || null }));
+    const born = babyNames(answers);
+    const names = party === 'WEDDING' ? [firstName(her) || 'Elle', firstName(him) || 'Lui'] : baby.secret ? [] : twins(answers) ? [born[0] ?? 'Elle', born[1] ?? 'Lui'] : [born[0] ?? 'Bébé'];
     // Un court répit : on ne redessine pas à chaque lettre.
     const wait = setTimeout(() => {
-      load().then(({ draw }) => draw(style, { religion: religion || 'OTHER', names: [firstName(her) || 'Elle', firstName(him) || 'Lui'], moments: filled.length ? filled : [EXAMPLE], site: pack !== 'FILES' }))
+      load().then(({ draw }) => draw(style, { type: party, baby: toSheet(answers).baby, religion: religion || 'OTHER', names, moments: filled.length ? filled : [{ ...EXAMPLE, name: party === 'WEDDING' ? 'Réception' : 'Cérémonie du prénom' }], site: pack !== 'FILES' }))
         .then((poster) => alive && setDrawn(poster), () => {});
     }, 120);
     return () => { alive = false; clearTimeout(wait); };
@@ -35,4 +37,4 @@ export function Poster({ answers, style, width }: { answers: Answers; style: Sty
   );
 }
 
-const EXAMPLE = { name: 'Réception', main: true, date: '2027-06-12', time: null, place: 'Dakar', landmark: null };
+const EXAMPLE = { main: true, date: '2027-06-12', time: null, place: 'Dakar', landmark: null };

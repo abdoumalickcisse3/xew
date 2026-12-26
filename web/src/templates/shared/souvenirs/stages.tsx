@@ -117,3 +117,19 @@ export function Shutters(props: PieceProps) {
     </div>
   );
 }
+
+/** Les baptêmes : la scène du modèle dans une arche. Elle s'ouvre, et chaque photo en sort. */
+export function Keepsake(props: PieceProps) {
+  const { photo, open } = useChange(props.at, props.steps, 700);
+  return (
+    <div className={props.at < 0 ? 'sv-keepsake' : open ? 'sv-keepsake begun open' : 'sv-keepsake begun'}>
+      <button type="button" className="arch" aria-label={label(props.at, 'Ouvrir l’album')} onClick={() => next(props)}>
+        <span className="closed" /><span className="opened" />
+        {props.at < 0 && <Finger />}
+      </button>
+      <button type="button" className="out" disabled={!open} aria-label="Photo suivante" onClick={() => next(props)}>{photo && <img src={photo.src} alt={caption(photo)} />}</button>
+      <p className="under">{open && photo ? caption(photo) : ' '}</p>
+      {props.at >= 0 && <Look photo={photo} open={open} enlarge={props.enlarge} />}
+    </div>
+  );
+}
