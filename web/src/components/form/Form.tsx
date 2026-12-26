@@ -9,19 +9,23 @@ import { Transfer, useConfirmation } from './Pay';
 import { Poster } from './Poster';
 import { Recorder } from './Recorder';
 import {
-  type Answers, changeReligion, couple, EMPTY, firstGap, firstName, fromParty, isDone, isPhone, modelOf, modelsFor, type Moment, money, packName, PRICES, priceOf, type Religion, RELIGIONS,
-  toggleMoment, toSheet, typedPhone, usualFor, whatIsMissing,
+  type Answers, type Baby, changeParty, changeReligion, couple, EMPTY, firstGap, firstName, fromParty, isDone, isPhone, modelOf, modelsFor, MODELS, type Moment, money, type Party as Kind, packName, PRICES, priceOf, type Religion, RELIGIONS,
+  toggleMoment, toSheet, twins, typedPhone, usualFor, whatBabyNeeds, whatIsMissing, who,
 } from './sheet';
 import { PhotosAndPlace, ReadyToShare } from './Space';
 import { Brand, I, Phone, Row, whatsApp } from './ui';
 
-type Step = 'accueil' | 'fete' | 'noms' | 'religion' | 'moments' | 'quand' | 'principal' | 'formule' | 'modele' | 'numero' | 'code' | 'choix' | 'resume' | 'payer' | 'attente' | 'photos' | 'pret' | 'vocal' | 'vocal-envoye' | 'fiche-envoyee';
-/** Les écrans que compte la barre d'avancement. */
-const BAR: Step[] = ['fete', 'noms', 'religion', 'moments', 'quand', 'principal', 'formule', 'modele', 'numero', 'code', 'resume', 'payer'];
+type Step = 'accueil' | 'fete' | 'noms' | 'bebe' | 'parents' | 'religion' | 'moments' | 'quand' | 'principal' | 'formule' | 'modele' | 'numero' | 'code' | 'choix' | 'resume' | 'payer' | 'attente' | 'photos' | 'pret' | 'vocal' | 'vocal-envoye' | 'fiche-envoyee';
+const LAST: Step[] = ['quand', 'principal', 'formule', 'modele', 'numero', 'code', 'resume', 'payer'];
+/** Les écrans de chaque fête, que compte la barre d'avancement. */
+const BARS: Record<Kind, Step[]> = {
+  WEDDING: ['fete', 'noms', 'religion', 'moments', ...LAST],
+  BAPTISM: ['fete', 'bebe', 'religion', 'parents', 'moments', ...LAST],
+};
 /** Pas de retour depuis ceux-ci : ce qui précède est fait. */
 const ARRIVED: Step[] = ['accueil', 'attente', 'photos', 'pret', 'choix', 'vocal-envoye', 'fiche-envoyee'];
 /** Sur un ordinateur, l'affiche se remplit à côté de ceux-là. */
-const BESIDE: Step[] = ['noms', 'religion', 'moments', 'quand', 'principal', 'formule', 'modele', 'numero', 'code', 'resume', 'payer', 'attente'];
+const BESIDE: Step[] = ['noms', 'bebe', 'parents', 'religion', 'moments', 'quand', 'principal', 'formule', 'modele', 'numero', 'code', 'resume', 'payer', 'attente'];
 
 const DRAFT = 'xew-fiche';
 const localToday = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
@@ -44,7 +48,7 @@ function whereItIs({ party, pay }: Opened): Step {
 
 export function Form({ connected = false, wanted, opened, note }: Props) {
   const [a, setA] = useState<Answers>(opened ? fromParty(opened.party) : EMPTY);
-  const [step, setStep] = useState<Step>(note ? 'noms' : opened ? whereItIs(opened) : wanted ? 'numero' : 'accueil');
+  const [step, setStep] = useState<Step>(note ? 'fete' : opened ? whereItIs(opened) : wanted ? 'numero' : 'accueil');
   const [at, setAt] = useState(0);
   /** On corrige une seule réponse, puis on revient au résumé. */
   const [fixing, setFixing] = useState(false);
@@ -77,12 +81,14 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
     if (note || opened || wanted) return;
     try {
       const kept = JSON.parse(localStorage.getItem(DRAFT) ?? 'null') as { answers: Answers; id?: string } | null;
-      if (kept?.answers && couple(kept.answers)) setDraft(kept);
+      // Un brouillon d'avant le baptême n'a pas toutes les cases.
+      const answers = kept?.answers && { ...EMPTY, ...kept.answers };
+      if (answers && who(answers)) setDraft({ ...kept, answers });
     } catch { /* Un brouillon illisible ne doit pas bloquer la page. */ }
   }, []);
   // Les réponses restent sur ce téléphone jusqu'au paiement : une page fermée par erreur ne fait rien perdre.
   useEffect(() => {
-    if (note || !couple(a) || party?.paidXof != null) return;
+    if (note || !who(a) || party?.paidXof != null) return;
     try { localStorage.setItem(DRAFT, JSON.stringify({ answers: a, id: party?.id })); } catch { /* Navigation privée. */ }
   }, [a, party?.id, party?.paidXof, note]);
   const forgetDraft = () => { try { localStorage.removeItem(DRAFT); } catch { /* Navigation privée. */ } setDraft(undefined); };
@@ -100,8 +106,8 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
     if (step === 'principal' || (step === 'formule' && a.moments.length === 1)) return go('quand', a.moments.length - 1);
     if (step === 'numero' && finding.current) return go('accueil');
     if (step === 'resume') return go(paid ? 'pret' : 'modele');
+    if (note && step === 'fete') return void location.assign('/commandes');
     if (step === 'vocal' || step === 'fete') return go('accueil');
-    if (note && step === 'noms') return void location.assign('/commandes');
     go(BAR[Math.max(0, BAR.indexOf(step) - 1)]!);
   };
   // Le bouton « retour » du téléphone revient à la question d'avant au lieu de quitter la page.
@@ -179,7 +185,7 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
     const answer = await login(phone, code);
     if (answer.error !== undefined) return answer.error;
     setKnown(true);
-    if (finding.current && !couple(a)) return find(answer.parties);
+    if (finding.current && !who(a)) return find(answer.parties);
     if (await keep()) go('resume');
   });
   const chosen = () => {
@@ -221,10 +227,16 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
   };
   useConfirmation({ pay, onChange: paymentChanged }, (step === 'attente' || step === 'payer') && step);
 
+  const BAR = BARS[a.party];
+  const setBaby = (p: Partial<Baby>) => put({ baby: { ...a.baby, ...p } });
+  /** Une case d'une paire : jumeaux, parents, parrain et marraine. */
+  const one = (key: 'names' | 'parents' | 'sponsors', i: 0 | 1, label: ReactNode, id: string) => (
+    <label>{label}<input id={id} value={a.baby[key][i]} maxLength={60} autoComplete="off" autoCapitalize="words" placeholder={key === 'names' ? 'Son prénom' : 'Prénom et nom'} onChange={(e) => setBaby({ [key]: i ? [a.baby[key][0], e.target.value] : [e.target.value, a.baby[key][1]] })} /></label>
+  );
   const m = a.moments[at];
   const setM = (p: Partial<Moment>) => put({ moments: a.moments.map((x, k) => (k === at ? { ...x, ...p } : x)) });
-  const models = modelsFor(a.religion);
-  const place = Math.max(0, models.findIndex((x) => x.style === modelOf(a.style).style));
+  const models = modelsFor(a);
+  const place = Math.max(0, models.findIndex((x) => x.style === modelOf(a.style, a.party).style));
   const model = models[place]!;
   const slide = (n: number) => {
     const el = strip.current, card = el?.children[n] as HTMLElement | undefined;
@@ -271,21 +283,36 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
     accueil: () => (
       <div className="home">
         <div className="pic"><img src="/site/porte.webp" alt="Une mariée arrive devant une porte ancienne" /><a href="/" aria-label="Xew, le site"><Brand /></a></div>
-        <div className="under">{title('L’invitation de ton mariage, prête à partager', 'Tu réponds à quelques questions, tu choisis ton modèle, et Xew fabrique le reste.')}
-          {draft && <button type="button" className="cta" onClick={() => { setA(draft.answers); if (draft.id && known) void run(async () => { const o = await open(draft.id!); if (o.opened) show(o.opened); else { const gap = firstGap(draft.answers, today); go(gap?.step ?? 'modele', gap?.at); } }); else { const gap = firstGap(draft.answers, today); go(gap?.step ?? 'modele', gap?.at); } }}>Continuer pour {couple(draft.answers)}</button>}
+        <div className="under">{title('L’invitation de ta fête, prête à partager', 'Tu réponds à quelques questions, tu choisis ton modèle, et Xew fabrique le reste.')}
+          {draft && <button type="button" className="cta" onClick={() => { setA(draft.answers); if (draft.id && known) void run(async () => { const o = await open(draft.id!); if (o.opened) show(o.opened); else { const gap = firstGap(draft.answers, today); go(gap?.step ?? 'modele', gap?.at); } }); else { const gap = firstGap(draft.answers, today); go(gap?.step ?? 'modele', gap?.at); } }}>Continuer pour {who(draft.answers)}</button>}
           <button type="button" className={draft ? 'ghost' : 'cta'} onClick={() => { forgetDraft(); finding.current = false; setA(EMPTY); setParty(undefined); setPay(undefined); setAgreed(false); go('fete'); }}>{draft ? 'Commencer une autre invitation' : 'Créer mon invitation'}</button>
           <button type="button" className="ghost" onClick={() => go('vocal')}><I n="mic" />Je préfère le dire à la voix</button>
           {problem}
           <p className="fine">À partir de {money(PRICES.FILES)}. Tu vois ton modèle avec tes prénoms avant de payer. <button type="button" className="quiet" disabled={busy} onClick={() => void retrieve()}>J’ai déjà une fête</button></p></div>
       </div>),
     fete: () => <>{title('Quelle fête prépares-tu ?')}
-      <div className="list"><button type="button" className="big" onClick={() => go('noms')}><strong>Un mariage</strong><small>9 modèles</small><I n="next" /></button>
-        <p className="soon"><strong>Un baptême</strong><small>bientôt</small></p><p className="soon"><strong>Un anniversaire</strong><small>bientôt</small></p></div></>,
+      <div className="list">
+        {([['WEDDING', 'Un mariage', 'noms'], ['BAPTISM', 'Un baptême', 'bebe']] as const).map(([kind, name, first]) => (
+          <button key={kind} type="button" className="big" onClick={() => { put(changeParty(a, kind)); go(first); }}><strong>{name}</strong><small>{MODELS[kind].length} modèles</small><I n="next" /></button>
+        ))}
+        <p className="soon"><strong>Un anniversaire</strong><small>bientôt</small></p></div></>,
     noms: () => <>{title('Qui se marie ?', 'Écris les prénoms exactement comme tu veux les lire sur l’invitation.')}
       <label>La mariée<input id="her" value={a.her} maxLength={60} autoComplete="off" autoCapitalize="words" placeholder="Prénom et nom" onChange={(e) => put({ her: e.target.value })} /></label>
       <label>Le marié<input id="him" value={a.him} maxLength={60} autoComplete="off" autoCapitalize="words" placeholder="Prénom et nom" onChange={(e) => put({ him: e.target.value })} /></label>
       {couple(a) && <p className="proof"><small>Sur l’invitation</small><span>{couple(a)}</span></p>}
       {cta('Continuer', () => next('religion'), (!firstName(a.her) || !firstName(a.him)) && 'Il me faut les deux prénoms.')}</>,
+    bebe: () => <>{title('Qui est né ?', 'Tu peux garder le prénom secret : tes invités le découvriront quand tu le décideras.')}
+      <div className="list">{([['GIRL', 'Une fille'], ['BOY', 'Un garçon'], ['TWINS', 'Des jumeaux']] as const).map(([k, name]) => <Row key={k} on={a.baby.gender === k} title={name} onClick={() => setBaby({ gender: k })} />)}</div>
+      {!a.baby.secret && a.baby.gender && (twins(a) ? <div className="two same">{one('names', 0, 'Le premier', 'baby')}{one('names', 1, 'Le deuxième', 'baby2')}</div> : one('names', 0, 'Le prénom', 'baby'))}
+      <div className="list"><Row box on={a.baby.secret} title="Garder le prénom secret" sub={`L’invitation dit « ${twins(a) ? 'Deux prénoms seront donnés' : 'Un prénom sera donné'} ». Tu le dévoiles d’un bouton, le jour venu.`} onClick={() => setBaby({ secret: !a.baby.secret })} /></div>
+      {cta('Continuer', () => next('religion'), whatBabyNeeds(a) || false)}</>,
+    parents: () => <>{title('Qui invite ?', 'Les noms des parents, tels qu’on les lira sur l’invitation. Un seul suffit.')}
+      {one('parents', 0, 'La maman', 'mother')}
+      {one('parents', 1, 'Le papa', 'father')}
+      {a.religion === 'MUSLIM'
+        ? one('sponsors', 0, <>L’homonyme <em>si tu veux</em></>, 'sponsor')
+        : <>{one('sponsors', 0, <>Le parrain <em>si tu veux</em></>, 'sponsor')}{one('sponsors', 1, <>La marraine <em>si tu veux</em></>, 'sponsor2')}</>}
+      {cta('Continuer', () => next('moments'), !a.baby.parents.some((p) => p.trim()) && 'Il me faut au moins un parent.')}</>,
     religion: () => <>{title('Quelle cérémonie ?', 'Pour te montrer les bons modèles et les bonnes étapes.')}
       <div className="list">{(Object.keys(RELIGIONS) as Religion[]).map((k) => (
         <Row key={k} on={a.religion === k} title={RELIGIONS[k]} onClick={() => {
@@ -293,10 +320,11 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
           if (!same) put(changeReligion(a, k));
           // D'autres étapes à choisir : le résumé attendra.
           if (!same) setFixing(false);
-          if (same) next('moments'); else go('moments');
+          const after = a.party === 'BAPTISM' ? 'parents' : 'moments';
+          if (same) next(after); else go(after);
         }} />))}</div>
       <p className="fine">Cette réponse sert seulement à préparer ton invitation.</p></>,
-    moments: () => { const usual = usualFor(a.religion); return <>{title('Quels moments annonces-tu ?', 'Coche tout ce que les invités doivent savoir. Chacun aura son jour, son heure et son lieu.')}
+    moments: () => { const usual = usualFor(a); return <>{title('Quels moments annonces-tu ?', 'Coche tout ce que les invités doivent savoir. Chacun aura son jour, son heure et son lieu.')}
       <div className="list">{usual.map(([name, about]) => <Row key={name} box on={a.moments.some((x) => x.name === name)} title={name} sub={about} onClick={() => put(toggleMoment(a, name))} />)}
         {a.moments.filter((x) => !usual.some(([name]) => name === x.name)).map((x) => <Row key={x.name} box on title={x.name} onClick={() => put(toggleMoment(a, x.name))} />)}</div>
       <form className="add" onSubmit={(e) => { e.preventDefault(); const name = own.trim(); if (name && a.moments.length < 12 && !a.moments.some((x) => x.name.toLowerCase() === name.toLowerCase())) put(toggleMoment(a, name)); setOwn(''); }}>
@@ -336,10 +364,12 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
       <p className="fine">Rien reçu après une minute ? <button type="button" className="quiet" disabled={busy} onClick={() => void sendCode()}>Renvoyer le code</button></p>
       {cta('Valider', () => void enter(), code.length !== 4 && 'Le code a 4 chiffres.', false)}</>,
     choix: () => <>{title('Quelle fête ?')}
-      <div className="list">{choices.map((p) => <Row key={p.id} title={couple(fromParty(p)) || 'Sans prénoms'} sub={p.paidXof != null ? 'Payée' : 'Pas encore payée'} onClick={() => void run(async () => { const answer = await open(p.id); if (answer.error !== undefined) return answer.error; show(answer.opened); })} />)}</div>{problem}</>,
+      <div className="list">{choices.map((p) => <Row key={p.id} title={who(fromParty(p)) || 'Sans prénoms'} sub={p.paidXof != null ? 'Payée' : 'Pas encore payée'} onClick={() => void run(async () => { const answer = await open(p.id); if (answer.error !== undefined) return answer.error; show(answer.opened); })} />)}</div>{problem}</>,
     resume: () => { const gone = firstGap(a, today); return <>{title(paid ? 'Ce que lisent tes invités' : note ? 'Relis la fiche' : 'Relis bien avant de payer')}
       <div className="sum">
-        <button type="button" onClick={() => correct('noms')}><small>Les mariés</small><strong>{a.her.trim()} et {a.him.trim()}</strong><I n="edit" /></button>
+        {a.party === 'WEDDING' ? <button type="button" onClick={() => correct('noms')}><small>Les mariés</small><strong>{a.her.trim()} et {a.him.trim()}</strong><I n="edit" /></button> : <>
+          <button type="button" onClick={() => correct('bebe')}><small>{{ GIRL: 'Une fille', BOY: 'Un garçon', TWINS: 'Des jumeaux', '': 'Le bébé' }[a.baby.gender]}</small><strong>{a.baby.secret ? 'Prénom gardé secret' : who(a)}</strong><I n="edit" /></button>
+          <button type="button" onClick={() => correct('parents')}><small>Les parents</small><strong>{a.baby.parents.filter(Boolean).join(' et ')}</strong>{a.baby.sponsors.some(Boolean) && <span>{a.religion === 'MUSLIM' ? 'Homonyme' : 'Parrain et marraine'} : {a.baby.sponsors.filter(Boolean).join(' et ')}</span>}<I n="edit" /></button></>}
         <button type="button" onClick={() => correct('religion')}><small>Cérémonie</small><strong>{a.religion && RELIGIONS[a.religion]}</strong><I n="edit" /></button>
         {a.moments.map((x, k) => <button type="button" key={x.name} onClick={() => correct('quand', k)}><small>{x.name}{k === a.main && a.moments.length > 1 ? ', moment principal' : ''}</small><strong>{x.date ? longDate(x.date) : 'Jour à choisir'}{x.time && `, ${readableTime(x.time)}`}</strong><span>{x.place}{x.mark && `, ${x.mark}`}</span><I n="edit" /></button>)}
         <button type="button" onClick={() => correct('moments')}><small>Le programme</small><strong>Ajouter ou enlever un moment</strong><I n="edit" /></button>
@@ -354,8 +384,8 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
       <ol className="road"><li className="ok">Tes réponses sont gardées</li><li className="now">Xew vérifie les {money(pay?.page.amountXof ?? sum)}{pay?.page.transfer && <>, <span className="ref">référence {pay.page.transfer.reference}</span></>}</li><li>Tu ajoutes tes photos et la position du lieu</li><li>Ton invitation est prête</li></ol></>,
     photos: () => <>{title(party?.photos.length ? 'Tes photos et le lieu' : 'Paiement reçu. Ajoute tes photos', 'Deux choses et c’est fini. Tu peux aussi les faire plus tard.')}
       {party && <PhotosAndPlace party={party} onChange={setParty} onExpired={askAgain} onDone={() => go('pret')} listen={listen} />}</>,
-    pret: () => <>{title(`${couple(a) || 'Ton invitation'}, c’est prêt`)}
-      {party && <ReadyToShare party={party} onChange={setParty} onExpired={askAgain} onPhotos={() => go('photos')} onEdit={() => go('resume')} />}
+    pret: () => <>{title(who(a) && !a.baby.secret ? `${who(a)}, c’est prêt` : 'Ton invitation est prête')}
+      {party && <ReadyToShare party={party} onChange={(p) => { setParty(p); setA(fromParty(p)); }} onExpired={askAgain} onPhotos={() => go('photos')} onEdit={() => go('resume')} />}
       <p className="fine"><button type="button" className="quiet" onClick={() => void logout().finally(() => location.assign('/creer'))}>Me déconnecter</button></p></>,
     vocal: () => <>{title('Raconte ta fête', 'En wolof ou en français. Une personne de Xew écoute, remplit ta fiche et te l’envoie sur WhatsApp pour que tu la relises.')}
       <Recorder phone={phone} onPhone={setPhone} onSent={() => go('vocal-envoye')} /></>,

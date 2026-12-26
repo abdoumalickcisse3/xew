@@ -25,4 +25,6 @@
 - Trois prix : 5 000 F les fichiers (vidéo, affiche et PDF ensemble), 10 000 F le site complet, 15 000 F le site et les souvenirs.
 - Envoi Wave de téléphone à téléphone, confirmé à la main dans la page des commandes (`/commandes`).
 - Message vocal du client, écouté par l'équipe qui remplit la fiche à sa place.
+- Le baptême, avec trois modèles en 3D : « La calebasse », « Le berceau de lune » et « Le voile et les fleurs », en site, affiche, PDF, vidéo et album.
+- Baptême : bébé seul ou jumeaux, homonyme ou parrain et marraine, et un prénom que la famille peut garder secret puis dévoiler sous le même lien.
 - L'agent vocal ne s'entend plus parler.

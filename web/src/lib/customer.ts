@@ -26,6 +26,7 @@ export const publishParty = (token: string, id: string) => call<Party>(`${at(id)
 export const locateParty = (token: string, id: string, body: Schemas['LocationRequest']) => call<Party>(`${at(id)}/location`, { method: 'PUT', body, token });
 export const addPhoto = (token: string, id: string, type: string, body: ArrayBuffer) => call<Party>(`${at(id)}/photos`, { method: 'POST', raw: { type, body }, token });
 export const removePhoto = (token: string, id: string, photo: string) => call<Party>(`${at(id)}/photos/${encodeURIComponent(photo)}`, { method: 'DELETE', token });
+export const reveal = (token: string, id: string, names: string[]) => call<Party>(`${at(id)}/reveal`, { method: 'POST', body: { names }, token });
 export const getFiles = (token: string, id: string) => call<Files>(`${at(id)}/preview`, { token });
 export const getReplies = (token: string, id: string) => call<Replies>(`${at(id)}/replies`, { token });
 export const getMemories = (token: string, id: string) => call<Schemas['MemoryPhotoResponse'][]>(`${at(id)}/memories`, { token });

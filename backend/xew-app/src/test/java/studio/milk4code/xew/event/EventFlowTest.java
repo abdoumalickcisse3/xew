@@ -68,6 +68,25 @@ class EventFlowTest {
     }
 
     @Test
+    void theSecretNameNeverReachesTheGuestsBeforeTheParentsSayIt() {
+        String baptism = DETAILS.replace("WEDDING", "BAPTISM").replace("[\"Khady Sarr\",\"Ibrahima Bâ\"]", "[\"Mariama\"]")
+                .replace("\"customerRole\"", "\"baby\":{\"gender\":\"GIRL\",\"parents\":[\"Awa Diop\",\"Modou Fall\"],\"sponsors\":[],\"secret\":%s},\"customerRole\"");
+        var created = admin(POST, EVENTS, baptism.formatted(false));
+        assertThat(read(created, "$.slug")).startsWith("mariama-");
+        String event = EVENTS + "/" + read(created, "$.id");
+        String slug = read(admin(PUT, event, baptism.formatted(true)), "$.slug"), page = "/api/v1/public/events/" + slug;
+        assertThat(slug).as("l'adresse ne trahit pas le prénom").matches("awa-modou-[a-z0-9]{8}");
+        assertThat(admin(POST, event + "/publish", "")).hasStatusOk();
+        assertThat(guest(GET, page, "")).hasStatusOk().bodyText().contains("Awa Diop").doesNotContainIgnoringCase("mariama");
+
+        assertThat(admin(POST, event + "/reveal", "{\"names\":[]}")).hasStatus(400);
+        assertThat(api.call(POST, event + "/reveal", api.newCustomer(), "{\"names\":[\"Mariama\"]}")).hasStatus(404);
+        assertThat(admin(POST, event + "/reveal", "{\"names\":[\"Mariama Sira\"]}")).hasStatusOk();
+        assertThat(read(guest(GET, page, ""), "$.names[0]")).isEqualTo("Mariama Sira");
+        assertThat(admin(POST, event + "/reveal", "{\"names\":[\"Autre\"]}")).hasStatus(422);
+    }
+
+    @Test
     void aCustomerOnlySeesTheirOwnEvents() {
         String awa = api.newCustomer(), moussa = api.newCustomer();
         String event = EVENTS + "/" + read(api.call(POST, EVENTS, awa, DETAILS), "$.id");

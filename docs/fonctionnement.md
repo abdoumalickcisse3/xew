@@ -17,7 +17,11 @@ Sur `/creer`, le client répond écran par écran, choisit son modèle rempli av
 - Avant le code WhatsApp, les réponses restent dans le navigateur du client. Le jeton de connexion est dans un cookie que la page ne peut pas lire.
 - Le client peut aussi laisser un message vocal de 3 minutes. Aucune IA ne l'écoute : l'équipe le trouve dans `/commandes`, remplit la fiche à sa place, et le client reçoit le lien pour relire et payer. Au plus 5 messages par jour et par numéro ; le son est effacé 30 jours après.
 - `/creer?fete=<id>` rouvre une fête là où elle en est. Sans connexion, la page demande d'abord le numéro.
-- `/modeles/<STYLE>` montre un modèle comme le verra un invité.
+- `/modeles/<STYLE>` montre un modèle comme le verra un invité (`?ceremonie=CHRISTIAN`, et `?prenom=secret` pour un baptême).
+
+### Le prénom gardé secret
+
+Pour un baptême, la famille peut garder le prénom secret. Le serveur ne l'envoie alors jamais au site : l'invitation dit « Un prénom sera donné », et le lien porte le nom des parents. Le jour venu, la famille écrit le prénom dans son espace et touche « Dévoiler le prénom » (`POST /events/{id}/reveal`) : le site, l'affiche, le PDF et la vidéo le montrent, sous le même lien.
 
 ## Commandes
 

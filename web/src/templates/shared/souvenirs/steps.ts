@@ -1,7 +1,7 @@
 import type { AlbumPhoto } from '@/lib/api';
 
 /** Une façon de montrer l'album. Chaque modèle a la sienne. */
-export type AlbumKind = 'frames' | 'book' | 'letters' | 'folding' | 'line' | 'lockets' | 'lanterns' | 'shutters' | 'scroll';
+export type AlbumKind = 'frames' | 'book' | 'letters' | 'folding' | 'line' | 'lockets' | 'lanterns' | 'shutters' | 'scroll' | 'calabash' | 'moon' | 'veil';
 export type Chapter = AlbumPhoto['moment'];
 export const CHAPTERS: readonly { id: Chapter; name: string; text: string }[] = [
   { id: 'BEFORE', name: 'Avant', text: 'Les préparatifs, les rires et l’attente' },

@@ -8,7 +8,7 @@ const canRecord = () => typeof MediaRecorder !== 'undefined' && !!navigator.medi
 const never = () => () => {};
 
 /** Un mot écrit, dit, ou les deux : beaucoup d'aînés préfèrent parler. */
-export function LeaveWord({ slug, preview }: { slug: string; preview: boolean }) {
+export function LeaveWord({ slug, hosts, preview }: { slug: string; hosts: string; preview: boolean }) {
   const [voice, setVoice] = useState<{ blob: Blob; url: string }>();
   const [seconds, setSeconds] = useState<number>();
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
@@ -58,7 +58,7 @@ export function LeaveWord({ slug, preview }: { slug: string; preview: boolean })
     setState(problem ? 'idle' : 'sent');
   };
 
-  if (state === 'sent') return <p className="sv-card sv-sent" role="status">Merci ! Votre mot est parti chez les mariés.</p>;
+  if (state === 'sent') return <p className="sv-card sv-sent" role="status">Merci ! Votre mot est parti chez {hosts}.</p>;
   return (
     <form className="sv-card sv-leave" onSubmit={(e) => { e.preventDefault(); void send(new FormData(e.currentTarget)); }}>
       <label>Votre prénom<input name="name" required maxLength={40} autoComplete="given-name" /></label>

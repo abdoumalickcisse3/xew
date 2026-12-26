@@ -125,7 +125,10 @@
                 "coffret_nacre",
                 "nuit_lanternes",
                 "moucharabieh",
-                "manuscrit_enlumine"
+                "manuscrit_enlumine",
+                "calebasse",
+                "berceau_lune",
+                "voile_fleuri"
               ],
               "description": "Modèle choisi par la personne, seulement après le paiement"
             },

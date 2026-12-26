@@ -65,7 +65,7 @@ export function Recorder({ phone, onPhone, onSent }: { phone: string; onPhone: (
 
   return (
     <>
-      <ul className="say"><li>Qui se marie</li><li>Le jour et l’heure de chaque moment</li><li>Le lieu</li><li>Ce que tu veux : site, vidéo, affiche</li></ul>
+      <ul className="say"><li>Quelle fête, et pour qui</li><li>Le jour et l’heure de chaque moment</li><li>Le lieu</li><li>Ce que tu veux : site, vidéo, affiche</li></ul>
       {speaks ? (
         <>
           <button type="button" className={`rec${live ? ' live' : ''}`} aria-label={live ? 'Arrêter' : 'Commencer à parler'} onClick={() => (live ? recorder.current?.stop() : void record())}><I n={live ? 'stop' : 'mic'} /></button>

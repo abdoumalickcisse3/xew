@@ -46,6 +46,11 @@ public class Event {
         if (acceptedXof != null && acceptedXof != priceXof) acceptedXof = null;
     }
 
+    /** Une autre adresse, tant que personne n'a reçu la première. */
+    public void moveTo(String slug) {
+        this.slug = slug;
+    }
+
     public void acceptPrice(int priceXof) {
         acceptedXof = priceXof;
     }

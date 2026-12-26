@@ -15,7 +15,7 @@ class EventRulesTest {
     static final LocalDate TODAY = LocalDate.of(2026, 12, 21);
 
     static EventDetails wedding(Set<Deliverable> deliverables, Set<Memory> memories, Moment... moments) {
-        return new EventDetails(Type.WEDDING, Religion.MUSLIM, List.of("Khady Sarr", "Ibrahima Ba"), null, List.of(moments), deliverables, memories, null, null, null, null, null);
+        return new EventDetails(Type.WEDDING, Religion.MUSLIM, List.of("Khady Sarr", "Ibrahima Ba"), null, List.of(moments), deliverables, memories, null, null, null, null, null, null);
     }
 
     static Moment ceremony(LocalDate date, LocalTime time, String place) {
@@ -39,8 +39,20 @@ class EventRulesTest {
 
     @Test
     void aWeddingNeedsTwoNamesAndAReligion() {
-        var details = new EventDetails(Type.WEDDING, null, List.of("Khady"), null, null, null, null, null, null, null, null, null);
+        var details = new EventDetails(Type.WEDDING, null, List.of("Khady"), null, null, null, null, null, null, null, null, null, null);
         assertThat(EventRules.missing(details)).containsExactly("names", "religion", "date", "deliverables");
+    }
+
+    @Test
+    void aSecretNameLetsTheParentsInvite() {
+        assertThat(EventRules.missing(baptism(List.of(), new Baby(Gender.GIRL, List.of("Awa Diop"), null, true)))).isEmpty();
+        assertThat(EventRules.missing(baptism(List.of(), new Baby(Gender.GIRL, null, null, true)))).containsExactly("parents");
+        assertThat(EventRules.missing(baptism(List.of(), new Baby(Gender.GIRL, List.of("Awa Diop"), null, false)))).containsExactly("names");
+        assertThat(EventRules.missing(baptism(List.of("Mariama"), null))).isEmpty();
+    }
+
+    private static EventDetails baptism(List<String> names, Baby baby) {
+        return new EventDetails(Type.BAPTISM, Religion.MUSLIM, names, null, List.of(ceremony(LocalDate.of(2027, 2, 20), LocalTime.of(10, 0), "Yoff")), Set.of(SITE), null, null, null, null, null, null, baby);
     }
 
     @Test

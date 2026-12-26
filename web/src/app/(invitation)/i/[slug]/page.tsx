@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { getPublicEvent } from '@/lib/api';
 import { longDate } from '@/lib/dates';
+import { titleOf } from '@/lib/title';
 import { templateOf } from '@/templates';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const e = await event((await params).slug);
   if (!e) return { title: 'Invitation introuvable' };
   const date = e.moments.find((m) => m.main)?.date;
-  const title = e.names.map((n) => n.split(' ')[0]).join(' & ');
+  const title = titleOf(e);
   const description = `Vous êtes invités${date ? ` · ${longDate(date)}` : ''}`;
   // Une invitation se partage par son lien : elle ne doit pas sortir dans Google.
   return {

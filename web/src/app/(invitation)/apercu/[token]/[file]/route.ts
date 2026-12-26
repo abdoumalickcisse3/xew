@@ -2,6 +2,7 @@ import { fetchPhoto, getPreview, type PublicEvent } from '@/lib/api';
 import { drawPoster, FORMATS, guestInvitation } from '@/lib/poster';
 import { byteRange } from '@/lib/range';
 import { announcementVideo } from '@/lib/video';
+import { hasTemplate } from '@/templates';
 
 /** Les affiches, le PDF et la vidéo, fabriqués à la demande : ils suivent toujours la fiche. Les .jpg sont leurs images de couverture. */
 export async function GET(request: Request, { params }: { params: Promise<{ token: string; file: string }> }) {
@@ -12,7 +13,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
   switch (file) {
     case 'annonce.mp4':
     case 'annonce.jpg': {
-      if (event.type !== 'WEDDING') return missing();
+      if (!hasTemplate(event)) return missing();
       const { film, cover: still } = await announcementVideo(event, await cover(event));
       return file === 'annonce.jpg' ? send(still, 'image/jpeg') : sendVideo(film, request.headers.get('range'));
     }
@@ -39,7 +40,7 @@ const send = (body: Buffer, type: string, name?: string) =>
 
 /** Un iPhone ne lit une vidéo que si le serveur sait en envoyer un morceau. */
 function sendVideo(video: Buffer, range: string | null) {
-  const headers = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, max-age=300', 'Content-Disposition': 'inline; filename="annonce-mariage.mp4"' };
+  const headers = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, max-age=300', 'Content-Disposition': 'inline; filename="annonce.mp4"' };
   const part = byteRange(range, video.length);
   if (part === 'invalid') return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${video.length}` } });
   if (!part) return new Response(new Uint8Array(video), { headers });

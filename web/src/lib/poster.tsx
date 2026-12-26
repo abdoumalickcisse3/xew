@@ -7,8 +7,9 @@ import sharp from 'sharp';
 import type { PublicEvent } from './api';
 import { longDate, readableTime } from './dates';
 import styles from './styles.json';
-import { templateOf } from '@/templates';
+import { hasTemplate, templateOf } from '@/templates';
 import { mapsUrl, siteUrl } from './links';
+import { titleOf } from './title';
 import { imagePdf } from './pdf';
 
 /** La story remplit un téléphone. L'autre est une feuille A5 à 300 points par pouce, pour l'imprimeur. */
@@ -21,9 +22,9 @@ const TITLES = { WEDDING: 'Nous nous marions', BAPTISM: 'Baptême', BIRTHDAY: 'A
 /** Le téléphone la garde le temps de passer d'un écran à l'autre. Pour en avoir une neuve, il change l'adresse (?v=). */
 const headers = { 'Cache-Control': 'private, max-age=300' };
 
-/** Dessine une affiche dans les couleurs du style choisi. Un mariage a son modèle ; les autres fêtes attendent le leur. */
+/** Dessine une affiche dans les couleurs du style choisi. Un mariage et un baptême ont leurs modèles ; les autres fêtes attendent les leurs. */
 export async function drawPoster(event: PublicEvent, format: Format, photo?: string, button?: string) {
-  if (event.type === 'WEDDING') return templateOf(event).drawInvitation(event, format, photo, headers, button);
+  if (hasTemplate(event)) return templateOf(event).drawInvitation(event, format, photo, headers, button);
   const { width, height, unit } = format;
   const [serif, medium, semibold] = await Promise.all([font('YoungSerif_400Regular.ttf'), font('Outfit_500Medium.ttf'), font('Outfit_600SemiBold.ttf')]);
   const c = styles[event.style ?? 'BISMILLAH_OR'];
@@ -75,6 +76,6 @@ export async function guestInvitation(event: PublicEvent, photo?: string) {
   const link = event.site ? siteUrl(event) : mapsUrl(event);
   const poster = await drawPoster(event, FORMATS.pdf, photo, !event.site && link ? 'Voir l’itinéraire' : undefined);
   const jpeg = await sharp(Buffer.from(await poster.arrayBuffer())).jpeg({ quality: 88 }).toBuffer();
-  const title = `Invitation de ${event.names.map((n) => n.split(' ')[0]).join(' & ')}`;
+  const title = event.type === 'WEDDING' ? `Invitation de ${titleOf(event)}` : titleOf(event);
   return { jpeg, pdf: imagePdf({ jpeg, width: FORMATS.pdf.width, height: FORMATS.pdf.height, title, link }) };
 }

@@ -124,6 +124,49 @@ test('un client crée sa fête, paie par Wave et reçoit son invitation', async 
   expect(errors).toEqual([]);
 });
 
+test('un baptême se prépare avec un prénom secret, que la famille dévoile le jour venu', async ({ page, browser }) => {
+  test.setTimeout(120_000);
+  const phone = newPhone();
+  await page.goto('/creer');
+  await button(page, 'Créer mon invitation').click();
+  await button(page, /Un baptême/).click();
+  await button(page, 'Une fille').click();
+  await next(page);
+  await expect(page.locator('.foot')).toContainText('prénom');
+  await button(page, /^Garder le prénom secret/).click();
+  await next(page);
+  await button(page, 'Musulmane').click();
+  await page.getByLabel('La maman').fill('Awa Diop');
+  await page.getByLabel('Le papa').fill('Modou Fall');
+  await page.getByLabel(/L’homonyme/).fill('Aïssatou Ndiaye');
+  await next(page);
+  await button(page, /^Cérémonie du prénom/).click();
+  await next(page);
+  await when(page, '12', '10:00', 'Sacré-Cœur 3, Dakar');
+  await button(page, /^Le site complet/).click();
+  await next(page);
+  await expect(page.locator('.strip .here .affiche')).toContainText('Un prénom');
+  await expect(page.locator('.named small')).toHaveText('1 sur 3');
+  await next(page);
+  await giveNumber(page, phone);
+  await expect(page.locator('.sum')).toContainText('Prénom gardé secret');
+  await button(page, /^Les prénoms et les dates sont justes/).click();
+  await next(page);
+  const reference = (await page.locator('.wave').textContent())!.match(/XEW-\d+/)![0];
+  await next(page);
+  const office = await team(browser);
+  await office.locator('article', { hasText: reference }).getByRole('button', { name: 'J’ai reçu l’argent' }).click();
+  await expect(title(page)).toContainText('Paiement reçu', { timeout: 20_000 });
+  await next(page);
+
+  const site = (await page.getByRole('link', { name: 'Voir le site' }).getAttribute('href'))!;
+  expect(await (await page.request.get(site)).text()).toContain('sera donné');
+  await page.getByLabel('Le prénom').fill('Mariama');
+  await button(page, 'Dévoiler le prénom').click();
+  await expect(title(page)).toContainText('Mariama');
+  expect(await (await page.request.get(site)).text()).toContain('Baptême de Mariama');
+});
+
 test('un message vocal devient une fiche que le client retrouve', async ({ browser }) => {
   const phone = newPhone();
   // Un vrai micro n'existe pas ici : le navigateur en joue un.
@@ -144,6 +187,8 @@ test('un message vocal devient une fiche que le client retrouve', async ({ brows
   const office = await team(browser);
   await office.locator('article', { hasText: phone }).getByRole('link', { name: 'Remplir sa fiche' }).click();
   await expect(office.locator('.heard')).toContainText(phone);
+  // L'équipe entend d'abord de quelle fête il s'agit.
+  await button(office, /Un mariage/).click();
   await office.getByLabel('La mariée').fill('Ndèye Sarr');
   await office.getByLabel('Le marié').fill('Paul Mendy');
   await next(office);

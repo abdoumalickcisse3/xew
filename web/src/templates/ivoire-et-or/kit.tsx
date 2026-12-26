@@ -7,7 +7,7 @@ import styles from '@/lib/styles.json';
 import { atPlace, loadFonts, ornament as anyOrnament, paper, WIDTH } from '../shared/draw';
 
 /** L'encre des prénoms : la même que sur le site (themes.css). */
-const NAMES = { BISMILLAH_OR: '#1f1b16', TERANGA_VERT: '#1f4a3c', NUIT_DOREE: '#f1e6cb', ALLIANCE_ROSE: '#5a222c', CORNICHE_BLEUE: '#173a5e', STUDIO_BLANC: '#1a1a1a', PORTES_BORDEAUX: '#74172c', ENVELOPPE_LUMIERE: '#65400f', NOEUD_EMERAUDE: '#0b3b2a', PORTAIL_BOUGAINVILLIERS: '#a80f52', COFFRET_NACRE: '#9c3350', NUIT_LANTERNES: '#f1cf86', MOUCHARABIEH: '#0b4a38', MANUSCRIT_ENLUMINE: '#16307c' };
+const NAMES: Partial<Record<NonNullable<PublicEvent['style']>, string>> = { BISMILLAH_OR: '#1f1b16', TERANGA_VERT: '#1f4a3c', NUIT_DOREE: '#f1e6cb', ALLIANCE_ROSE: '#5a222c', CORNICHE_BLEUE: '#173a5e', STUDIO_BLANC: '#1a1a1a', PORTES_BORDEAUX: '#74172c', ENVELOPPE_LUMIERE: '#65400f', NOEUD_EMERAUDE: '#0b3b2a', PORTAIL_BOUGAINVILLIERS: '#a80f52', COFFRET_NACRE: '#9c3350', NUIT_LANTERNES: '#f1cf86', MOUCHARABIEH: '#0b4a38', MANUSCRIT_ENLUMINE: '#16307c' };
 
 export const ornament = (file: string, colors?: [string, string]) => anyOrnament(`ivoire-et-or/${file}`, colors);
 
@@ -15,7 +15,7 @@ export const ornament = (file: string, colors?: [string, string]) => anyOrnament
 export async function loadKit(event: PublicEvent, width: number, { grain = false } = {}) {
   const style = event.style ?? 'BISMILLAH_OR';
   const c = styles[style];
-  const ink = NAMES[style];
+  const ink = NAMES[style] ?? c.ink;
   const tint: [string, string] | undefined = style === 'BISMILLAH_OR' || style === 'NUIT_DOREE' ? undefined : [c.ink, c.frame];
   const [[back, top, bottom, bismillah, rings, divider, godWilling], fonts] = await Promise.all([
     Promise.all([

@@ -11,7 +11,9 @@ public record PublicEventResponse(
         @NotNull String slug,
         @NotNull EventDetails.Type type,
         EventDetails.Religion religion,
+        /** Vide quand la famille garde encore le prénom du bébé secret. */
         @NotNull List<String> names,
+        EventDetails.Baby baby,
         @NotNull List<EventDetails.Moment> moments,
         EventDetails.Location location,
         EventDetails.Style style,
@@ -32,7 +34,7 @@ public record PublicEventResponse(
 
     public static PublicEventResponse from(Event event, List<UUID> photos, List<MemoryPhotoResponse> memories, List<GuestWordResponse> words, EventDetails.Memory phase, boolean openToGuests) {
         var d = event.getDetails();
-        return new PublicEventResponse(event.getSlug(), d.type(), d.religion(), d.names(), d.moments(), d.location(), d.style(), photos, memories, !d.memories().isEmpty(), words,
+        return new PublicEventResponse(event.getSlug(), d.type(), d.religion(), d.hidesName() ? List.of() : d.names(), d.baby(), d.moments(), d.location(), d.style(), photos, memories, !d.memories().isEmpty(), words,
                 d.story(), d.dress(), phase, openToGuests, d.deliverables().contains(EventDetails.Deliverable.SITE));
     }
 }

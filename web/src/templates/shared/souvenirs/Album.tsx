@@ -5,7 +5,7 @@ import type { AlbumPhoto } from '@/lib/api';
 import { Arrow } from '../Guide';
 import { Book } from './Book';
 import { Folding, Frames, Line, Scroll } from './strips';
-import { Lanterns, Letters, Lockets, Shutters } from './stages';
+import { Keepsake, Lanterns, Letters, Lockets, Shutters } from './stages';
 import { type AlbumKind, CHAPTERS, inOrder, type Step, stepsOf } from './steps';
 import './souvenirs.css';
 import './album.css';
@@ -22,6 +22,9 @@ const PIECES: Record<AlbumKind, { Piece: (p: PieceProps) => ReactNode; hint: str
   lockets: { Piece: Lockets, hint: 'Touchez le médaillon pour l’ouvrir', start: -1 },
   lanterns: { Piece: Lanterns, hint: 'Touchez la lanterne pour l’allumer', start: -1 },
   shutters: { Piece: Shutters, hint: 'Touchez les volets pour les ouvrir', start: -1 },
+  calabash: { Piece: Keepsake, hint: 'Touchez la calebasse pour sortir les photos', start: -1 },
+  moon: { Piece: Keepsake, hint: 'Touchez les nuages pour voir les photos', start: -1 },
+  veil: { Piece: Keepsake, hint: 'Touchez le voile pour voir les photos', start: -1 },
   scroll: { Piece: Scroll, hint: 'Glissez le doigt pour dérouler le manuscrit', start: 0 },
 };
 

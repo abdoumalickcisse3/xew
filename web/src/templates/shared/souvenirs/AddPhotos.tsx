@@ -7,8 +7,8 @@ import { sendToFamily } from './send';
 
 const MOST = 10;
 
-/** Le gros bouton appareil photo du jour J. Chaque photo attend l'accord des mariés avant de paraître. */
-export function AddPhotos({ slug, preview }: { slug: string; preview: boolean }) {
+/** Le gros bouton appareil photo du jour J. Chaque photo attend l'accord de la famille avant de paraître. */
+export function AddPhotos({ slug, hosts, preview }: { slug: string; hosts: string; preview: boolean }) {
   const [name, setName] = useState('');
   const [sent, setSent] = useState<string[]>([]);
   const [left, setLeft] = useState(0);
@@ -44,7 +44,7 @@ export function AddPhotos({ slug, preview }: { slug: string; preview: boolean })
         {!sent.length && !left && <Finger />}
       </label>
       <Arrow />
-      <p role="status">{left > 0 ? `Envoi en cours, encore ${left}` : sent.length ? 'Merci ! Les mariés vont les voir, puis les ajouter à l’album.' : 'Touchez l’appareil et choisissez vos photos'}</p>
+      <p role="status">{left > 0 ? `Envoi en cours, encore ${left}` : sent.length ? `Merci ! Vos photos sont arrivées chez ${hosts}, avant d’entrer dans l’album.` : 'Touchez l’appareil et choisissez vos photos'}</p>
       {error && <p className="msg erreur" role="alert">{error}</p>}
       {sent.length > 0 && <div className="polas">{sent.map((url) => <figure className="pola fall" key={url}><img src={url} alt="Votre photo" /><figcaption>Votre photo</figcaption></figure>)}</div>}
     </div>

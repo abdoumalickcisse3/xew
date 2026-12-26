@@ -23,6 +23,7 @@ import org.springframework.web.multipart.MultipartFile;
 import studio.milk4code.xew.event.api.EventDetails;
 import studio.milk4code.xew.event.dto.request.LocationRequest;
 import studio.milk4code.xew.event.dto.request.PriceRequest;
+import studio.milk4code.xew.event.dto.request.RevealRequest;
 import studio.milk4code.xew.event.dto.request.SectionsRequest;
 import studio.milk4code.xew.event.dto.request.StyleRequest;
 import studio.milk4code.xew.event.dto.response.EventResponse;
@@ -103,6 +104,12 @@ class EventController {
     @PutMapping("/{id}/sections")
     EventResponse tell(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @Valid @RequestBody SectionsRequest request) {
         return events.tell(user, id, request);
+    }
+
+    /** Le bébé a reçu son prénom : il se dévoile sur l'invitation. */
+    @PostMapping("/{id}/reveal")
+    EventResponse reveal(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @Valid @RequestBody RevealRequest request) {
+        return events.reveal(user, id, request.names());
     }
 
     @GetMapping("/{id}/preview")

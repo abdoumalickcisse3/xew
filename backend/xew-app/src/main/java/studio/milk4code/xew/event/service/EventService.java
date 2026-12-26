@@ -86,6 +86,8 @@ public class EventService {
         if (event.getPaidXof() != null && price > event.getPaidXof() && !EventRules.sameFormula(details, event.getDetails())) {
             throw BusinessException.invalid("La formule est déjà payée. Pour ajouter quelque chose, écris à l'équipe Xew");
         }
+        // L'adresse d'un brouillon contient les prénoms : elle ne doit pas trahir celui que la famille cache.
+        if (details.hidesName() && !event.getDetails().hidesName() && !event.isPublished()) event.moveTo(slug(details));
         event.update(EventRules.forgetOldLocation(event.getDetails(), details), price);
         return response(event);
     }
@@ -120,6 +122,15 @@ public class EventService {
     public EventResponse tell(CurrentUser user, UUID id, SectionsRequest sections) {
         var event = find(user, id);
         event.update(event.getDetails().telling(sections.story(), sections.dress()), EventRules.priceXof(event.getDetails()));
+        return response(event);
+    }
+
+    /** Le prénom est donné : l'invitation, l'affiche et la vidéo le montrent aussitôt. Permis même après la fête. */
+    public EventResponse reveal(CurrentUser user, UUID id, List<String> names) {
+        var event = find(user, id);
+        if (!event.getDetails().hidesName()) throw BusinessException.invalid("Le prénom est déjà sur l'invitation");
+        event.update(event.getDetails().naming(names), EventRules.priceXof(event.getDetails()));
+        audit.record(user.auditName(), "NAME_REVEALED", id);
         return response(event);
     }
 
@@ -204,7 +215,7 @@ public class EventService {
         var missing = EventRules.missing(details);
         if (!missing.isEmpty()) errors.add("Il manque : " + String.join(", ", missing));
         if (!details.deliverables().contains(EventDetails.Deliverable.SITE)) errors.add("Le client n'a pas pris le site");
-        if (details.type() != EventDetails.Type.WEDDING) errors.add("Il n'y a pas encore de modèle pour ce type de fête");
+        if (!EventRules.hasModels(details.type())) errors.add("Il n'y a pas encore de modèle pour ce type de fête");
         rejectIfAny(errors);
     }
 
@@ -233,7 +244,7 @@ public class EventService {
 
     /** Adresse lisible, avec une fin au hasard pour qu'on ne devine pas celle des autres fêtes. */
     private static String slug(EventDetails details) {
-        String names = details.names().stream().map(n -> n.strip().split("\\s+")[0]).collect(Collectors.joining("-"));
+        String names = (details.hidesName() ? details.baby().parents() : details.names()).stream().map(n -> n.strip().split("\\s+")[0]).collect(Collectors.joining("-"));
         String clean = Normalizer.normalize(names, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT)
                 .replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
         String end = RANDOM.ints(8, 0, ALPHABET.length()).mapToObj(i -> ALPHABET.substring(i, i + 1)).collect(Collectors.joining());

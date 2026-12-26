@@ -22,7 +22,9 @@ final class EventRules {
         var missing = new ArrayList<String>();
         var main = d.mainMoment();
         if (d.type() == null) missing.add("type");
-        if (d.names().size() < (d.type() == Type.WEDDING ? 2 : 1)) missing.add("names");
+        // Un prénom gardé secret peut attendre la cérémonie : l'invitation se fait alors au nom des parents.
+        if (!d.hidesName() && d.names().size() < (d.type() == Type.WEDDING ? 2 : 1)) missing.add("names");
+        if (d.hidesName() && d.baby().parents().isEmpty()) missing.add("parents");
         if ((d.type() == Type.WEDDING || d.type() == Type.BAPTISM) && d.religion() == null) missing.add("religion");
         if (main.map(Moment::date).isEmpty()) missing.add("date");
         if (d.deliverables().isEmpty()) missing.add("deliverables");
@@ -39,7 +41,13 @@ final class EventRules {
         if (!d.moments().isEmpty() && d.moments().stream().filter(Moment::main).count() != 1) errors.add("Il faut exactement un moment principal");
         for (var m : d.moments()) if (m.date() != null && m.date().isBefore(today)) errors.add(m.name() + " : cette date est déjà passée");
         if (!d.memories().isEmpty() && !d.deliverables().contains(SITE)) errors.add("Les souvenirs demandent le site complet");
+        if (d.baby() != null && d.type() != null && d.type() != Type.BAPTISM) errors.add("Seul un baptême a un bébé dans sa fiche");
         return errors;
+    }
+
+    /** Les fêtes qui ont leurs modèles de site, d'affiche et de vidéo. */
+    static boolean hasModels(Type type) {
+        return type == Type.WEDDING || type == Type.BAPTISM;
     }
 
     /** Avant, pendant ou après la fête. Elle commence le jour du moment principal et finit avec le dernier moment. */

@@ -11,7 +11,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import studio.milk4code.xew.common.error.BusinessException;
 import studio.milk4code.xew.common.security.Secrets;
-import studio.milk4code.xew.event.api.EventDetails;
 import studio.milk4code.xew.event.dto.response.PreviewResponse;
 import studio.milk4code.xew.event.dto.response.PreviewResponse.Piece;
 import studio.milk4code.xew.event.dto.response.PublicEventResponse;
@@ -34,8 +33,7 @@ public class PreviewService {
         if (!event.missing().isEmpty()) throw BusinessException.invalid("Il manque encore des informations sur la fête. Dis-les à Xew, puis reviens ici");
         var d = event.details();
         boolean site = d.deliverables().contains(SITE);
-        // Seul le mariage a un modèle de site et de vidéo pour l'instant.
-        boolean modelled = d.type() == EventDetails.Type.WEDDING;
+        boolean modelled = EventRules.hasModels(d.type());
         var ready = new ArrayList<Piece>();
         var later = new ArrayList<Piece>();
         if (site) (modelled ? ready : later).add(Piece.SITE);

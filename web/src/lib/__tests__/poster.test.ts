@@ -9,9 +9,17 @@ const moments = [
   { name: 'Réception', main: false, date: '2027-06-12', time: '19:30', place: 'Les Almadies, Dakar' },
 ];
 
-// Le moteur de dessin refuse certaines mises en page, et seulement au moment de dessiner.
-it.each(Object.keys(styles))('l’affiche de mariage %s se dessine', async (style) => {
-  const event = { slug: 'essai', type: 'WEDDING', site: true, style, religion: 'MUSLIM', names: ['Khady Sarr', 'Ibrahima Ba'], photos: [], moments };
-  const image = await (await drawPoster(event as unknown as Parameters<typeof drawPoster>[0], FORMATS.story)).arrayBuffer();
+const BAPTISMS = ['CALEBASSE', 'BERCEAU_LUNE', 'VOILE_FLEURI'];
+const draws = async (event: object) => {
+  const image = await (await drawPoster({ slug: 'essai', site: true, religion: 'MUSLIM', photos: [], moments, ...event } as unknown as Parameters<typeof drawPoster>[0], FORMATS.story)).arrayBuffer();
   expect(image.byteLength).toBeGreaterThan(10_000);
+};
+
+// Le moteur de dessin refuse certaines mises en page, et seulement au moment de dessiner.
+it.each(Object.keys(styles).filter((s) => !BAPTISMS.includes(s)))('l’affiche de mariage %s se dessine', (style) => draws({ type: 'WEDDING', style, names: ['Khady Sarr', 'Ibrahima Ba'] }), 30_000);
+
+it.each(BAPTISMS)('l’affiche de baptême %s se dessine, prénom écrit ou gardé secret', async (style) => {
+  const baby = { gender: 'GIRL', parents: ['Awa Diop', 'Modou Fall'], sponsors: ['Aïssatou Ndiaye'], secret: false };
+  await draws({ type: 'BAPTISM', style, names: ['Mariama'], baby });
+  await draws({ type: 'BAPTISM', style, names: [], baby: { gender: 'TWINS', parents: ['Awa Diop'], sponsors: [], secret: true } });
 }, 30_000);

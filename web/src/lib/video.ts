@@ -21,8 +21,8 @@ let queue: Promise<unknown> = Promise.resolve();
 export function announcementVideo(event: PublicEvent, photo?: string): Promise<Video> {
   const template = templateOf(event);
   const shown = template.photoInVideo ? photo : undefined;
-  const { names, moments, religion, style } = event;
-  const key = createHash('sha256').update(JSON.stringify([VERSION, names, moments, religion, style, shown])).digest('hex');
+  const { type, names, baby, moments, religion, style } = event;
+  const key = createHash('sha256').update(JSON.stringify([VERSION, type, names, baby, moments, religion, style, shown])).digest('hex');
   let video = making.get(key);
   if (!video) {
     video = make(key, () => template.filmAnnouncement(event, join(FOLDER, `${key}.mp4.part`), shown)).finally(() => making.delete(key));
