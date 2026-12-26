@@ -22,7 +22,7 @@ jobs:
         ports: ['5432:5432']
         options: --health-cmd "pg_isready -U xew" --health-interval 3s --health-retries 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 25, cache: maven }
       - name: Tests, règles d'architecture et contrat de l'API

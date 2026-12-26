@@ -23,7 +23,7 @@ jobs:
       XEW_SKIP_PULL: '1'
       COMPOSE_FILE: docker-compose.prod.yml:docker-compose.test.yml
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: shellcheck infra/deploy.sh infra/scripts/*.sh scripts/*.sh mobile/e2e/android/*.sh
