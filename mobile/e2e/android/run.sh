@@ -30,7 +30,7 @@ fete=$(curl -sS --fail-with-body http://localhost:8080/api/v1/events -H "Authori
   \"type\": \"WEDDING\", \"religion\": \"MUSLIM\", \"names\": [\"Khady Sarr\", \"Ibrahima Ba\"], \"deliverables\": [\"SITE\"],
   \"moments\": [{\"name\": \"Mariage\", \"main\": true, \"date\": \"$(date -d '+90 days' +%F)\", \"time\": \"17:00\", \"place\": \"Yoff\"}]
 }" | jq -r .id)
-PGPASSWORD=xew psql -h localhost -U xew -d xew -v ON_ERROR_STOP=1 -qc "UPDATE events SET accepted_xof = 60000, paid_xof = 60000, owner_id = (SELECT id FROM users WHERE phone = '+221771234567') WHERE id = '$fete'"
+PGPASSWORD=xew psql -h localhost -U xew -d xew -v ON_ERROR_STOP=1 -qc "UPDATE events SET accepted_xof = 10000, paid_xof = 10000, owner_id = (SELECT id FROM users WHERE phone = '+221771234567') WHERE id = '$fete'"
 
 adb push "$flows/../images/couple.jpg" /sdcard/Pictures/couple.jpg
 adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/couple.jpg

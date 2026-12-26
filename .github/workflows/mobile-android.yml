@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 60
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env: { POSTGRES_USER: xew, POSTGRES_PASSWORD: xew, POSTGRES_DB: xew }
         ports: ['5432:5432']
         options: --health-cmd "pg_isready -U xew" --health-interval 3s --health-retries 10

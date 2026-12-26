@@ -3,6 +3,7 @@ import 'server-only';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
+import { picture } from './picture';
 
 /** L'affiche et la vidéo sont dessinées sur 1080 de large, puis agrandies au format demandé. */
 export const WIDTH = 1080;
@@ -32,7 +33,9 @@ const FONTS = [
 export const loadFonts = () => Promise.all(FONTS.map(async ([name, file, weight, style]) => ({ name, weight, style, data: await readFile(join(process.cwd(), 'assets/fonts', file)) })));
 
 /** Un ornement rangé dans assets/. Ceux d'« Ivoire et or » sont dorés. Ailleurs, le dessin sert de pochoir à un dégradé dans les couleurs du style. */
-export async function ornament(file: string, colors?: [string, string]) {
+export const ornament = (file: string, colors?: [string, string]) => picture(`ornement ${file} ${colors ?? ''}`, () => drawOrnament(file, colors));
+
+async function drawOrnament(file: string, colors?: [string, string]) {
   const path = join(process.cwd(), 'assets', file);
   if (!colors) return `data:image/${file.endsWith('.jpg') ? 'jpeg' : 'png'};base64,${(await readFile(path)).toString('base64')}`;
   const { width, height } = await sharp(path).metadata();
@@ -43,7 +46,9 @@ export async function ornament(file: string, colors?: [string, string]) {
 }
 
 /** Le papier : clair au centre, plus chaud vers les bords. */
-export async function paper(back: string, edge: string, grain: boolean) {
+export const paper = (back: string, edge: string, grain: boolean) => picture(`papier ${back} ${edge} ${grain}`, () => drawPaper(back, edge, grain));
+
+async function drawPaper(back: string, edge: string, grain: boolean) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="540" height="960"><radialGradient id="g" cx=".5" cy=".42" r=".72"><stop offset=".2" stop-color="${back}"/><stop offset="1" stop-color="${edge}"/></radialGradient><rect width="100%" height="100%" fill="url(#g)"/></svg>`;
   if (!grain) return `data:image/png;base64,${(await sharp(Buffer.from(svg)).png().toBuffer()).toString('base64')}`;
   // Un grain très fin : sans lui, le dégradé se découpe en bandes dans la vidéo. Il alourdirait l'affiche pour rien.

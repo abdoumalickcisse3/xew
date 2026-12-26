@@ -19,11 +19,11 @@ export class ApiError extends Error {
   }
 }
 
-type Options = { method?: string; body?: unknown; raw?: { type: string; body: ArrayBuffer } };
+type Options = { method?: string; body?: unknown; raw?: { type: string; body: ArrayBuffer }; token?: string };
 
 const API = process.env.XEW_API_URL ?? 'http://localhost:8080';
 
-async function call<T>(path: string, { method = 'GET', body, raw }: Options = {}): Promise<T> {
+export async function call<T>(path: string, { method = 'GET', body, raw, token }: Options = {}): Promise<T> {
   // L'adresse de la personne, donnée par Caddy : le backend limite les envois par adresse.
   const from = (await headers()).get('x-forwarded-for');
   const r = await fetch(`${API}/api/v1${path}`, {
@@ -32,6 +32,7 @@ async function call<T>(path: string, { method = 'GET', body, raw }: Options = {}
       ...(body !== undefined && { 'Content-Type': 'application/json' }),
       ...(raw && { 'Content-Type': raw.type }),
       ...(from && { 'X-Forwarded-For': from }),
+      ...(token && { Authorization: `Bearer ${token}` }),
     },
     body: raw?.body ?? (body === undefined ? undefined : JSON.stringify(body)),
     cache: 'no-store',
@@ -80,6 +81,8 @@ export const sendGuestReply = (slug: string, body: Schemas['GuestReplyRequest'])
 /** Une photo ou un mot d'invité, passé au backend sans être ouvert ici. */
 export const sendGuestFile = (slug: string, kind: 'memories' | 'words', type: string, body: ArrayBuffer) => call<void>(`${publicPath(slug)}/${kind}`, { method: 'POST', raw: { type, body } });
 export const fetchAlbum = (slug: string, signal: AbortSignal) => fetch(`${API}/api/v1${publicPath(slug)}/album`, { cache: 'no-store', signal });
+/** Un message vocal de client, réservé à l'équipe Xew. */
+export const fetchVoiceNote = (id: string, range: string | null, token: string) => fetch(`${API}/api/v1/admin/voice-notes/${encodeURIComponent(id)}/sound`, { cache: 'no-store', headers: { Authorization: `Bearer ${token}`, ...(range && { Range: range }) }, signal: AbortSignal.timeout(20_000) });
 export const fetchVoice = (id: string, range: string | null) => fetch(`${API}/api/v1/public/words/${encodeURIComponent(id)}`, { cache: 'no-store', headers: range ? { Range: range } : {}, signal: AbortSignal.timeout(20_000) });
 
 export type PaymentPage = Schemas['PaymentPageResponse'];
@@ -96,6 +99,8 @@ export async function getPayment(token: string): Promise<PaymentPage | null> {
 }
 
 export const startPayment = (token: string, method: PaymentMethod) => call<PaymentPage>(`${paymentPath(token)}/attempts`, { method: 'POST', body: { method } });
+/** « J'ai envoyé l'argent » : l'équipe Xew va vérifier. */
+export const announceTransfer = (token: string) => call<PaymentPage>(`${paymentPath(token)}/transfer`, { method: 'POST' });
 export const checkPayment = (token: string) => call<PaymentPage>(`${paymentPath(token)}/check`, { method: 'POST' });
 
 /** Le faux opérateur des essais. Le vrai site répond toujours 404. */

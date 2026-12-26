@@ -75,16 +75,16 @@ class ConversationFlowTest {
         assertThat(read(tool(id, "remplir_fiche", "{\"souvenirs\":[]}"), "$.response.a_proposer")).isEqualTo("[]");
 
         var quoted = tool(id, "valider_fiche", "{\"moments\":%s}".formatted(moment(DAY)));
-        assertThat(read(quoted, "$.response.tarif_a_dire")).isEqualTo("60 000 FCFA");
+        assertThat(read(quoted, "$.response.tarif_a_dire")).isEqualTo("10 000 FCFA");
         assertThat(read(tool(id, "accepter_tarif", "{}"), "$.state.accepted")).isEqualTo("true");
-        assertThat(read(api.call(GET, "/api/v1/events", customer, ""), "$[0].acceptedXof")).isEqualTo("60000");
+        assertThat(read(api.call(GET, "/api/v1/events", customer, ""), "$[0].acceptedXof")).isEqualTo("10000");
 
         var changed = tool(id, "remplir_fiche", "{\"souvenirs\":[\"apres\"]}");
         assertThat(read(changed, "$.response.attention")).contains("tarif a changé");
         assertThat(read(changed, "$.state.accepted")).as("l'accord portait sur l'ancien prix").isEqualTo("false");
         assertThat(read(changed, "$.state.event.acceptedXof")).isEqualTo("null");
-        assertThat(read(tool(id, "valider_fiche", "{}"), "$.response.tarif_a_dire")).isEqualTo("75 000 FCFA");
-        assertThat(read(api.call(GET, "/api/v1/events", customer, ""), "$[0].priceXof")).isEqualTo("75000");
+        assertThat(read(tool(id, "valider_fiche", "{}"), "$.response.tarif_a_dire")).isEqualTo("15 000 FCFA");
+        assertThat(read(api.call(GET, "/api/v1/events", customer, ""), "$[0].priceXof")).isEqualTo("15000");
     }
 
     @Test
@@ -106,7 +106,7 @@ class ConversationFlowTest {
     void aPaidFormulaIsNotSoldTwice() {
         String id = start("{}");
         String event = read(tool(id, "remplir_fiche", wedding("[\"affiche\"]")), "$.state.event.id");
-        events.markPaid(java.util.UUID.fromString(event), 15_000);
+        events.markPaid(java.util.UUID.fromString(event), 5_000);
         assertThat(read(tool(id, "remplir_fiche", "{\"livrables\":[\"site\"]}"), "$.response.erreur")).contains("déjà payée");
         var checked = tool(id, "valider_fiche", "{}");
         assertThat(read(checked, "$.response.paiement")).contains("Déjà payé");
@@ -121,7 +121,7 @@ class ConversationFlowTest {
         tool(id, "remplir_fiche", "{\"type\":\"anniversaire\",\"noms\":[\"Awa\"],\"livrables\":[\"affiche\"]}");
         assertThat(read(tool(id, "valider_fiche", "{}"), "$.response.erreur")).contains("date").contains("lieu");
         tool(id, "remplir_fiche", "{\"a_preciser\":[\"date\",\"heure\",\"lieu\",\"livrables\"]}");
-        assertThat(read(tool(id, "valider_fiche", "{}"), "$.response.tarif_a_dire")).isEqualTo("15 000 FCFA");
+        assertThat(read(tool(id, "valider_fiche", "{}"), "$.response.tarif_a_dire")).isEqualTo("5 000 FCFA");
     }
 
     @Test

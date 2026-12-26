@@ -4,6 +4,118 @@
  */
 
 export interface paths {
+    "/api/v1/admin/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{eventId}/not-found": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["notFound"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{eventId}/received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["received"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/voice-notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["waiting"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/voice-notes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_6"];
+        put?: never;
+        post?: never;
+        delete: operations["remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/voice-notes/{id}/event": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["fill"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/voice-notes/{id}/sound": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listen_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/codes": {
         parameters: {
             query?: never;
@@ -276,6 +388,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/{id}/price": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["agree"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/{id}/publish": {
         parameters: {
             query?: never;
@@ -532,6 +660,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/payments/{token}/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["announce"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/photos/{id}": {
         parameters: {
             query?: never;
@@ -558,6 +702,22 @@ export interface paths {
         get: operations["get_2"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/voice-notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["leave"];
         delete?: never;
         options?: never;
         head?: never;
@@ -745,6 +905,31 @@ export interface components {
             /** @enum {string} */
             method: "WAVE" | "ORANGE_MONEY";
         };
+        OrderResponse: {
+            /** Format: int32 */
+            acceptedXof?: number;
+            /** Format: date-time */
+            at: string;
+            deliverables: ("VIDEO" | "POSTER" | "GUEST_PDF" | "SITE")[];
+            /** Format: uuid */
+            eventId: string;
+            memories: boolean;
+            names: string[];
+            /** Format: int32 */
+            paidXof?: number;
+            phone?: string;
+            reference: string;
+            /** Format: int64 */
+            replies: number;
+            /** Format: int32 */
+            sentXof?: number;
+            slug?: string;
+            /** @enum {string} */
+            state: "TO_CHECK" | "NOT_FOUND" | "PAID" | "ONLINE";
+            /** @enum {string} */
+            style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE";
+            told?: boolean;
+        };
         Outfit: {
             colors: string[];
             name: string;
@@ -763,11 +948,16 @@ export interface components {
             simulated: boolean;
             /** @enum {string} */
             status: "TO_PAY" | "PAID" | "NOT_AGREED";
+            transfer?: components["schemas"]["Transfer"];
         };
         PreviewResponse: {
             later: ("SITE" | "STORY" | "PRINT" | "VIDEO" | "GUEST_PDF")[];
             ready: ("SITE" | "STORY" | "PRINT" | "VIDEO" | "GUEST_PDF")[];
             token: string;
+        };
+        PriceRequest: {
+            /** Format: int32 */
+            priceXof: number;
         };
         ProfileRequest: {
             displayName?: string;
@@ -796,9 +986,19 @@ export interface components {
             type: "WEDDING" | "BAPTISM" | "BIRTHDAY" | "OTHER";
             words: components["schemas"]["GuestWordResponse"][];
         };
+        ReceivedRequest: {
+            /** Format: int32 */
+            amountXof: number;
+        };
         SectionsRequest: {
             dress: components["schemas"]["Outfit"][];
             story: components["schemas"]["StoryDate"][];
+        };
+        SheetSentResponse: {
+            /** Format: uuid */
+            eventId: string;
+            phone: string;
+            told: boolean;
         };
         StoryDate: {
             text?: string;
@@ -821,12 +1021,27 @@ export interface components {
             };
             state: components["schemas"]["ConversationState"];
         };
+        Transfer: {
+            link?: string;
+            name?: string;
+            notFound: boolean;
+            phone: string;
+            reference: string;
+            sent: boolean;
+        };
         UserResponse: {
             displayName?: string;
             /** Format: uuid */
             id: string;
             /** @enum {string} */
             language: "WO" | "FR";
+            phone: string;
+        };
+        VoiceNoteResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
             phone: string;
         };
     };
@@ -838,6 +1053,184 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderResponse"][];
+                };
+            };
+        };
+    };
+    notFound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderResponse"];
+                };
+            };
+        };
+    };
+    received: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceivedRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderResponse"];
+                };
+            };
+        };
+    };
+    waiting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VoiceNoteResponse"][];
+                };
+            };
+        };
+    };
+    get_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VoiceNoteResponse"];
+                };
+            };
+        };
+    };
+    remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    fill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventDetails"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SheetSentResponse"];
+                };
+            };
+        };
+    };
+    listen_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
     sendCode: {
         parameters: {
             query?: never;
@@ -1309,6 +1702,32 @@ export interface operations {
             };
         };
     };
+    agree: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PriceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EventResponse"];
+                };
+            };
+        };
+    };
     publish: {
         parameters: {
             query?: never;
@@ -1708,6 +2127,28 @@ export interface operations {
             };
         };
     };
+    announce: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PaymentPageResponse"];
+                };
+            };
+        };
+    };
     get_3: {
         parameters: {
             query?: {
@@ -1751,6 +2192,33 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["PublicEventResponse"];
                 };
+            };
+        };
+    };
+    leave: {
+        parameters: {
+            query: {
+                phone: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    voice: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -7,7 +7,7 @@ test('le site vitrine montre Xew et retient la date cochée', async ({ page }) =
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Parle. Xew crée ton invitation.');
-  for (const price of ['15 000', '25 000', '35 000', '60 000', '75 000']) await expect(page.locator('#tarifs')).toContainText(price);
+  for (const price of ['5 000', '10 000', '15 000']) await expect(page.locator('#tarifs')).toContainText(price);
 
   await page.getByRole('button', { name: 'Mois suivant' }).click();
   await page.locator('#date .md').getByRole('button', { name: /^\S+ 12 / }).click();

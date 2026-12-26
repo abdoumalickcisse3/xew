@@ -122,6 +122,42 @@ class PaymentLedger {
         audit.record("xew", "PAYMENT_RECEIVED", attempt.getId());
     }
 
+    /** Rend le paiement si l'annonce est nouvelle, rien si elle est déjà connue ou si tout est payé. */
+    Payment announceTransfer(String token) {
+        var payment = payments.lock(payments.idOf(token).orElseThrow(PaymentLedger::unknown));
+        if (payment.isPaid()) return null;
+        var amount = events.forPayment(payment.getEventId()).acceptedXof();
+        if (amount == null) throw notAgreed();
+        if (payment.isSent(amount)) return null;
+        payment.announce(amount, clock.instant());
+        audit.record("client", "TRANSFER_ANNOUNCED", payment.getId());
+        return payment;
+    }
+
+    /** L'équipe Xew a vu l'argent sur son compte. */
+    Payment confirmTransfer(UUID eventId, int amountXof) {
+        var payment = lockUnpaid(eventId);
+        var accepted = events.forPayment(eventId).acceptedXof();
+        if (accepted == null || accepted != amountXof) throw new BusinessException(HttpStatus.CONFLICT, "Le client a changé sa formule. Recharge la page avant de confirmer.");
+        payment.pay(amountXof, clock.instant());
+        events.markPaid(eventId, amountXof);
+        audit.record("xew", "TRANSFER_RECEIVED", payment.getId());
+        return payment;
+    }
+
+    Payment transferNotFound(UUID eventId) {
+        var payment = lockUnpaid(eventId);
+        payment.notFound(clock.instant());
+        audit.record("xew", "TRANSFER_NOT_FOUND", payment.getId());
+        return payment;
+    }
+
+    private Payment lockUnpaid(UUID eventId) {
+        var payment = payments.lock(payments.idOfEvent(eventId).orElseThrow(PaymentLedger::unknown));
+        if (payment.isPaid()) throw new BusinessException(HttpStatus.CONFLICT, "Cette fête est déjà payée");
+        return payment;
+    }
+
     @Transactional(readOnly = true)
     PaymentAttempt lastAttempt(String token) {
         return attempts.findFirstByPaymentIdOrderByCreatedAtDesc(find(token).getId()).orElse(null);
@@ -153,7 +189,7 @@ class PaymentLedger {
     }
 
     private static BusinessException notAgreed() {
-        return new BusinessException(HttpStatus.CONFLICT, "Le prix n'est pas encore accepté. Reviens parler avec Xew dans l'application.");
+        return new BusinessException(HttpStatus.CONFLICT, "Le prix n'est pas encore accepté. Reviens à ta fiche pour l'accepter.");
     }
 
     private static String newToken() {

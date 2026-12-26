@@ -35,12 +35,14 @@ public class PaymentService {
 
     private final PaymentLedger ledger;
     private final Map<PaymentMethod, PaymentProvider> providers;
+    private final TransferSettings transfer;
     private final boolean simulated;
     private final String webUrl;
 
-    PaymentService(PaymentLedger ledger, List<PaymentProvider> providers, @Value("${xew.payment.simulator}") boolean simulated, @Value("${xew.web-url}") String webUrl) {
+    PaymentService(PaymentLedger ledger, List<PaymentProvider> providers, TransferSettings transfer, @Value("${xew.payment.simulator}") boolean simulated, @Value("${xew.web-url}") String webUrl) {
         this.ledger = ledger;
         this.providers = providers.stream().collect(Collectors.toMap(PaymentProvider::method, Function.identity()));
+        this.transfer = transfer;
         this.simulated = simulated;
         this.webUrl = webUrl;
     }
@@ -60,7 +62,8 @@ public class PaymentService {
         boolean resumable = status == Status.TO_PAY && open != null && open.getLaunchUrl() != null && open.getAmountXof() == amount;
         return new PaymentPageResponse(status, amount, details.deliverables(), !details.memories().isEmpty(),
                 Arrays.stream(PaymentMethod.values()).filter(providers::containsKey).toList(),
-                resumable ? new OpenAttempt(open.getMethod(), open.getLaunchUrl()) : null, simulated);
+                resumable ? new OpenAttempt(open.getMethod(), open.getLaunchUrl()) : null,
+                status == Status.TO_PAY ? transfer.of(view.payment(), amount) : null, simulated);
     }
 
     public PaymentPageResponse start(String token, PaymentMethod method) {

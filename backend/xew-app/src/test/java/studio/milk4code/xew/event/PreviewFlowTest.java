@@ -28,7 +28,7 @@ class PreviewFlowTest {
     }
 
     String paidPreview() {
-        events.markPaid(UUID.fromString(event.substring(event.lastIndexOf('/') + 1)), 75_000);
+        events.markPaid(UUID.fromString(event.substring(event.lastIndexOf('/') + 1)), 15_000);
         return read(api.call(GET, event + "/preview", awa, ""), "$.token");
     }
 

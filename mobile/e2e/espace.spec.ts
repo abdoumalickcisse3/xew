@@ -10,7 +10,7 @@ test('une fois en ligne, la fête a son espace, ses réponses et son album', asy
   const errors: string[] = [];
   context.on('weberror', (e) => errors.push(e.error().message));
   await signIn(page);
-  const { id, token } = await wedding(page, 'accepted_xof = 75000, paid_xof = 75000', ['BEFORE', 'DURING', 'AFTER']);
+  const { id, token } = await wedding(page, 'accepted_xof = 15000, paid_xof = 15000', ['BEFORE', 'DURING', 'AFTER']);
   const published = await page.request.post(`${API}/api/v1/events/${id}/publish`, { headers: { Authorization: `Bearer ${token}` } });
   const { slug } = await published.json();
   for (const reply of [{ name: 'Awa Diop', attending: true, partySize: 3, message: 'Félicitations !' }, { name: 'Moussa Sarr', attending: false, partySize: 1 }]) {
@@ -69,7 +69,7 @@ test('une fois en ligne, la fête a son espace, ses réponses et son album', asy
 
 test('sans la formule souvenirs, l’album l’explique', async ({ page }) => {
   await signIn(page);
-  const { id } = await wedding(page, "accepted_xof = 60000, paid_xof = 60000, status = 'PUBLISHED'");
+  const { id } = await wedding(page, "accepted_xof = 10000, paid_xof = 10000, status = 'PUBLISHED'");
   await page.goto(`/espace?fete=${id}`);
   await expect(page.getByText('Pas dans ta formule')).toBeVisible();
   await button(page, /^Album :/).click();
@@ -79,7 +79,7 @@ test('sans la formule souvenirs, l’album l’explique', async ({ page }) => {
 test('les mariés racontent leur histoire, puis choisissent ce que les invités ont envoyé', async ({ page, context }) => {
   test.setTimeout(60_000);
   await signIn(page);
-  const { id } = await wedding(page, "accepted_xof = 75000, paid_xof = 75000, status = 'PUBLISHED'", ['BEFORE', 'DURING', 'AFTER']);
+  const { id } = await wedding(page, "accepted_xof = 15000, paid_xof = 15000, status = 'PUBLISHED'", ['BEFORE', 'DURING', 'AFTER']);
   await page.goto(`/espace?fete=${id}`);
   await button(page, /^Histoire et tenue :/).click();
   await page.getByLabel('Quand, date 1').fill('2019');

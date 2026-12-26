@@ -1,5 +1,5 @@
 # Seulement pour les essais : ouvre le backend sur la machine, pour y créer des fêtes d'exemple.
 services:
   backend:
-    environment: { XEW_LOGIN_SENDER: console, XEW_PAYMENT_SIMULATOR: 'true' }
+    environment: { XEW_LOGIN_SENDER: console, XEW_PAYMENT_SIMULATOR: 'true', XEW_TRANSFER_PHONE: '77 000 00 00', XEW_TRANSFER_NAME: 'Xew essai' }
     ports: ['127.0.0.1:8080:8080']

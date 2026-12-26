@@ -10,6 +10,19 @@ La personne parle directement avec Gemini Live depuis son téléphone. Le serveu
 
 Il faut `GEMINI_API_KEY`. Sans elle, l'agent est fermé et le dit. Les paroles ne sont pas enregistrées par Xew. Avec la formule gratuite de Google, elles peuvent être réutilisées par Google : ne pas l'ouvrir à de vrais clients.
 
+## Formulaire sans IA
+
+Sur `/creer`, le client répond écran par écran, choisit son modèle rempli avec ses prénoms, donne son numéro, relit et paie. Tout marche sans `GEMINI_API_KEY`.
+
+- Avant le code WhatsApp, les réponses restent dans le navigateur du client. Le jeton de connexion est dans un cookie que la page ne peut pas lire.
+- Le client peut aussi laisser un message vocal de 3 minutes. Aucune IA ne l'écoute : l'équipe le trouve dans `/commandes`, remplit la fiche à sa place, et le client reçoit le lien pour relire et payer. Au plus 5 messages par jour et par numéro ; le son est effacé 30 jours après.
+- `/creer?fete=<id>` rouvre une fête là où elle en est. Sans connexion, la page demande d'abord le numéro.
+- `/modeles/<STYLE>` montre un modèle comme le verra un invité.
+
+## Commandes
+
+`/commandes` s'ouvre avec `XEW_ADMIN_TOKEN`. On y écoute les messages vocaux et on confirme l'argent reçu. `XEW_TEAM_PHONE` reçoit un message WhatsApp à chaque commande.
+
 ## Paiement
 
 Le client accepte un prix avec l'agent, puis paie sur le site, dans le vrai navigateur du téléphone (Wave ne s'ouvre pas dans une application). Le lien `/payer/…` suffit : un proche peut payer à sa place.
@@ -19,6 +32,8 @@ Le client accepte un prix avec l'agent, puis paie sur le site, dans le vrai navi
 - Une fête a un seul paiement ouvert à la fois. Changer d'opérateur ferme le premier.
 - De l'argent reçu en double ou d'un autre montant passe en `REVIEW` dans `payment_attempts`, avec une ligne dans `audit_log`.
 - Un client ne peut publier que ce qu'il a payé.
+
+En attendant Wave Business, le client envoie l'argent avec Wave au numéro `XEW_TRANSFER_PHONE`, touche « J'ai envoyé l'argent », et l'équipe confirme dans `/commandes` après avoir regardé son propre Wave. Chaque commande a sa référence (`XEW-1001`). Rien n'est fabriqué avant « J'ai reçu l'argent ». Quand `XEW_TRANSFER_PHONE` est rempli, le formulaire propose toujours cet envoi : le vider le jour où Wave Business est branché.
 
 Wave demande `XEW_WAVE_API_KEY` et `XEW_WAVE_WEBHOOK_SECRET`. Orange Money n'est pas encore branché : sa documentation technique s'ouvre avec un compte marchand. Un opérateur se branche avec une classe `PaymentProvider`.
 

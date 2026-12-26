@@ -14,10 +14,15 @@ public record PaymentPageResponse(
         @NotNull Boolean memories,
         @NotNull List<PaymentMethod> methods,
         OpenAttempt attempt,
+        /** Absent quand Xew ne reçoit pas d'argent de téléphone à téléphone. */
+        Transfer transfer,
         @NotNull Boolean simulated) {
 
     /** NOT_AGREED : la formule a changé depuis l'accord, le prix doit être accepté de nouveau. */
     public enum Status { TO_PAY, PAID, NOT_AGREED }
+
+    /** Où envoyer l'argent soi-même. `link` ouvre Wave avec le montant, quand Xew en a un. */
+    public record Transfer(@NotNull String phone, String name, String link, @NotNull String reference, @NotNull Boolean sent, @NotNull Boolean notFound) {}
 
     /** Un paiement déjà commencé chez l'opérateur, à reprendre au même endroit. */
     public record OpenAttempt(@NotNull PaymentMethod method, @NotNull String launchUrl) {}

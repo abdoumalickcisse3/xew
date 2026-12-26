@@ -37,7 +37,7 @@ public class GuestWordService {
         if (text.length() > MAX_LETTERS) throw BusinessException.invalid("Votre mot est trop long.");
         if (words.countByEventId(eventId) >= MAX_PER_EVENT) throw new BusinessException(HttpStatus.TOO_MANY_REQUESTS, "Les mariés ont déjà reçu beaucoup de mots.");
         var id = UUID.randomUUID();
-        String type = voice == null ? null : voices.save(id, voice);
+        String type = voice == null ? null : voices.save(id, voice, VoiceFiles.ONE_MINUTE);
         try {
             words.save(new GuestWord(id, eventId, who, text, type));
         } catch (RuntimeException e) {

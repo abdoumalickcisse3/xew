@@ -82,7 +82,7 @@ class WavePaymentTest {
     void open() {
         requests.clear();
         session = "cos-" + UUID.randomUUID();
-        amount = "60000";
+        amount = "10000";
         checkout = "open";
         payment = "processing";
         answer = 200;
@@ -113,7 +113,7 @@ class WavePaymentTest {
         String sent = requests.getFirst();
         assertThat(sent).startsWith("POST /v1/checkout/sessions Bearer cle-inventee ");
         String body = sent.substring(sent.indexOf('{'));
-        assertThat(JsonPath.<String>read(body, "$.amount")).isEqualTo("60000");
+        assertThat(JsonPath.<String>read(body, "$.amount")).isEqualTo("10000");
         assertThat(JsonPath.<String>read(body, "$.currency")).isEqualTo("XOF");
         assertThat(JsonPath.<String>read(body, "$.success_url")).startsWith("https://xew.test/payer/");
 
@@ -124,7 +124,7 @@ class WavePaymentTest {
         payment = "succeeded";
         assertThat(announce()).hasStatusOk();
         assertThat(announce()).as("le même message peut revenir").hasStatusOk();
-        assertThat(c.paidXof()).isEqualTo("60000");
+        assertThat(c.paidXof()).isEqualTo("10000");
         assertThat(read(c.see(), "$.status")).isEqualTo("PAID");
     }
 
@@ -153,7 +153,7 @@ class WavePaymentTest {
         assertThat(c.paidXof()).isEqualTo("null");
         answer = 200;
         assertThat(announce()).hasStatusOk();
-        assertThat(c.paidXof()).isEqualTo("60000");
+        assertThat(c.paidXof()).isEqualTo("10000");
     }
 
     @Test
@@ -165,7 +165,7 @@ class WavePaymentTest {
         assertThat(c.paidXof()).as("pas encore : Wave a le temps de prévenir").isEqualTo("null");
         db.sql("UPDATE payment_attempts SET created_at = created_at - interval '3 minutes' WHERE provider_id = ?").param(session).update();
         payments.recheck();
-        assertThat(c.paidXof()).isEqualTo("60000");
+        assertThat(c.paidXof()).isEqualTo("10000");
     }
 
     @Test

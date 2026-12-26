@@ -6,6 +6,7 @@ import type { Moment, PublicEvent } from '@/lib/api';
 import { cropPhoto, loadFonts, ornament, WIDTH } from '../shared/draw';
 import { posterFacts } from '../shared/facts';
 import { MOMENT_PATHS, momentKind } from '../shared/moments';
+import { picture } from '../shared/picture';
 
 export const COLORS = { night: '#0b1440', blue: '#1b2f86', cream: '#fbf3df', ink: '#17205a', pale: '#e6e9f9', soft: '#c3c9e8', gold: '#f1cf86', line: '#d9a94e' };
 const { night, soft, gold, line } = COLORS;
@@ -48,7 +49,7 @@ export async function loadKit(event: PublicEvent, width: number, photo?: string)
   const { firstNames, religion } = facts;
   const muslim = religion === 'MUSLIM';
   const [wall, tiles, frame, bismillah, fonts, portrait] = await Promise.all([
-    ornament(`${FOLDER}/mur.jpg`), ornament(`${FOLDER}/zellige.jpg`), ornament(`${FOLDER}/cadre.png`), ornament('ivoire-et-or/bism.png', [gold, gold]), loadFonts(), cutPhoto(muslim, photo),
+    ornament(`${FOLDER}/mur.jpg`), ornament(`${FOLDER}/zellige.jpg`), ornament(`${FOLDER}/cadre.png`), ornament('ivoire-et-or/bism.png', [gold, gold]), loadFonts(), photo ? cutPhoto(muslim, photo) : picture(`cadre ${FOLDER} ${muslim}`, () => cutPhoto(muslim)),
   ]);
   const u = (n: number) => (n * width) / WIDTH;
   const { hole } = FRAME;

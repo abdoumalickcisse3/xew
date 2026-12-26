@@ -69,14 +69,9 @@ final class EventRules {
         return a.deliverables().equals(b.deliverables()) && a.memories().equals(b.memories());
     }
 
-    /** Prix en FCFA validés par Milky le 21/12/2026. Le site comprend la vidéo, l'affiche et le PDF. */
+    /** Prix en FCFA validés par Milky le 26/12/2026. Le site comprend la vidéo, l'affiche et le PDF ; sans lui, les trois se vendent ensemble. */
     static int priceXof(EventDetails d) {
-        if (d.deliverables().contains(SITE)) return d.memories().isEmpty() ? 60_000 : 75_000;
-        return switch (d.deliverables().size()) {
-            case 0 -> 0;
-            case 1 -> 15_000;
-            case 2 -> 25_000;
-            default -> 35_000;
-        };
+        if (d.deliverables().contains(SITE)) return d.memories().isEmpty() ? 10_000 : 15_000;
+        return d.deliverables().isEmpty() ? 0 : 5_000;
     }
 }

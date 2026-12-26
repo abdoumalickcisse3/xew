@@ -1,6 +1,7 @@
 package studio.milk4code.xew.payment.repository;
 
 import jakarta.persistence.LockModeType;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -16,6 +17,13 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
 
     @Query("SELECT p.id FROM Payment p WHERE p.token = :token")
     Optional<UUID> idOf(String token);
+
+    @Query("SELECT p.id FROM Payment p WHERE p.eventId = :eventId")
+    Optional<UUID> idOfEvent(UUID eventId);
+
+    /** L'argent à vérifier d'abord, puis le plus récent. */
+    @Query("SELECT p FROM Payment p WHERE p.sentAt IS NOT NULL OR p.paidAt IS NOT NULL ORDER BY CASE WHEN p.paidAt IS NULL THEN 0 ELSE 1 END, COALESCE(p.sentAt, p.paidAt) DESC LIMIT 200")
+    List<Payment> findOrders();
 
     /** Deux appuis en même temps donnent le même paiement. */
     @Modifying

@@ -36,7 +36,8 @@ Les écrans suivent le prototype Figma « Xew — Prototype ». Ceux qui ne sont
 web/src/app/(site)/         le site vitrine
 web/src/app/(invitation)/   l'invitation d'une fête, son aperçu, ses photos
 web/src/app/(payment)/      la page de paiement
-web/src/components/         ui, site
+web/src/app/(form)/         /creer : le client remplit sa fiche ; /commandes : l'équipe Xew
+web/src/components/         ui, site, form (`sheet.ts` tient les réponses et les règles, `Form.tsx` les écrans)
 web/src/templates/          les modèles d'invitation : un dossier par modèle, plus shared/ pour ce qu'ils partagent
 ```
 
@@ -48,8 +49,13 @@ Le back-office viendra dans `(admin)`. L'IA remplit une fiche, elle n'écrit jam
 2. Une ligne dans `web/src/templates/index.ts`, qui relie le style au modèle.
 3. Les sections communes de `shared/souvenirs/sections.tsx` (histoire, tenue, préparatifs, jour J, album), avec un objet `LOOK` : le titre du modèle et la sorte d'album. Ses couleurs vont en tête de `souvenirs.css`.
 4. Le style dans `EventDetails.Style`, `AgentSheet`, `assistant/outils.json`, `assistant/consigne.md` et `shared/styles.json`, puis `make contract`.
+5. Pour le formulaire : une ligne dans `MODELS` (`components/form/sheet.ts`) et une dans `scripts/posters-entry.ts`. Dans `kit.tsx`, une image toujours pareille passe par `picture(clé, …)`.
 
 Essayer avec un à quatre moments, des prénoms longs, sans photo, et un mariage chrétien. Le décor d'une vidéo se filme une seule fois, sans rien du client (`assets/portes-bordeaux/decor.webm`) ; ffmpeg pose ensuite les prénoms, la date et la photo.
+
+### Les affiches du formulaire
+
+Le client voit la vraie affiche se remplir pendant qu'il écrit. `scripts/posters.mjs` tourne avant `dev` et `build` : il dessine chaque modèle une fois, garde les images en petit et prépare le même code pour le navigateur dans `public/affiches/` (jamais dans git). Un modèle qui ne se dessine pas arrête la construction.
 
 ### Les albums
 

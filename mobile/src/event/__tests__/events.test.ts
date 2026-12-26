@@ -20,8 +20,8 @@ test('une fiche vide reste lisible', () => {
 });
 
 test('une carte dit ce qu’il reste à faire', () => {
-  expect(toCard({ ...event({}, 'DRAFT'), acceptedXof: 60000 }, today)).toMatchObject({ toPay: true, paid: false });
-  expect(toCard({ ...event({}, 'DRAFT'), acceptedXof: 60000, paidXof: 60000 }, today)).toMatchObject({ toPay: false, paid: true });
+  expect(toCard({ ...event({}, 'DRAFT'), acceptedXof: 10000 }, today)).toMatchObject({ toPay: true, paid: false });
+  expect(toCard({ ...event({}, 'DRAFT'), acceptedXof: 10000, paidXof: 10000 }, today)).toMatchObject({ toPay: false, paid: true });
 });
 
 test('le jour même n’est pas passé, le lendemain si', () => {
