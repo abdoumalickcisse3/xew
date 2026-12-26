@@ -37,7 +37,7 @@ class EventFlowTest {
     void fromTheDetailsToTheGuestReplies() {
         var created = admin(POST, EVENTS, DETAILS);
         assertThat(created).hasStatus(201);
-        assertThat(read(created, "$.priceXof")).isEqualTo("75000");
+        assertThat(read(created, "$.priceXof")).isEqualTo("15000");
         String event = EVENTS + "/" + read(created, "$.id"), slug = read(created, "$.slug"), page = "/api/v1/public/events/" + slug;
         assertThat(slug).matches("khady-ibrahima-[a-z0-9]{8}");
 

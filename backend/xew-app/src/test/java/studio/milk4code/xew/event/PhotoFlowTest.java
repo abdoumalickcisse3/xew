@@ -38,7 +38,7 @@ class PhotoFlowTest {
     }
 
     void paid() {
-        events.markPaid(UUID.fromString(event), 75_000);
+        events.markPaid(UUID.fromString(event), 15_000);
     }
 
     MvcTestResult send(String token, byte[] photo) {
@@ -121,7 +121,7 @@ class PhotoFlowTest {
     @Test
     void memoriesNeedTheirFormula() throws Exception {
         event = read(api.call(POST, EventFlowTest.EVENTS, awa, EventFlowTest.DETAILS.replace("[\"BEFORE\"]", "[]")), "$.id");
-        events.markPaid(UUID.fromString(event), 60_000);
+        events.markPaid(UUID.fromString(event), 10_000);
         assertThat(send(awa, "/memories?moment=BEFORE", picture(40, 30, "jpeg"))).hasStatus(422);
     }
 

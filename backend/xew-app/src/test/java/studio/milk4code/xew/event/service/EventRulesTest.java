@@ -24,11 +24,10 @@ class EventRulesTest {
 
     @Test
     void pricesAreTheApprovedOnes() {
-        assertThat(EventRules.priceXof(wedding(Set.of(POSTER), Set.of()))).isEqualTo(15_000);
-        assertThat(EventRules.priceXof(wedding(Set.of(POSTER, VIDEO), Set.of()))).isEqualTo(25_000);
-        assertThat(EventRules.priceXof(wedding(Set.of(POSTER, VIDEO, GUEST_PDF), Set.of()))).isEqualTo(35_000);
-        assertThat(EventRules.priceXof(wedding(Set.of(SITE, POSTER), Set.of()))).isEqualTo(60_000);
-        assertThat(EventRules.priceXof(wedding(Set.of(SITE), Set.of(Memory.BEFORE)))).isEqualTo(75_000);
+        assertThat(EventRules.priceXof(wedding(Set.of(POSTER), Set.of()))).isEqualTo(5_000);
+        assertThat(EventRules.priceXof(wedding(Set.of(POSTER, VIDEO, GUEST_PDF), Set.of()))).isEqualTo(5_000);
+        assertThat(EventRules.priceXof(wedding(Set.of(SITE, POSTER), Set.of()))).isEqualTo(10_000);
+        assertThat(EventRules.priceXof(wedding(Set.of(SITE), Set.of(Memory.BEFORE)))).isEqualTo(15_000);
     }
 
     @Test

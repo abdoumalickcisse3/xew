@@ -26,7 +26,7 @@ record Customers(TestApi api, String token, String eventId, String page) {
         String token = api.newCustomer();
         String event = read(api.call(POST, "/api/v1/events", token, wedding("[\"SITE\"]")), "$.id");
         assertThat(api.call(POST, "/api/v1/events/" + event + "/payment", token, "")).as("pas de paiement avant l'accord").hasStatus(409);
-        events.acceptPrice(CurrentUser.XEW_TEAM, UUID.fromString(event), 60_000);
+        events.acceptPrice(CurrentUser.XEW_TEAM, UUID.fromString(event), 10_000);
         var link = api.call(POST, "/api/v1/events/" + event + "/payment", token, "");
         assertThat(link).hasStatusOk();
         return new Customers(api, token, event, "/api/v1/public/payments/" + read(link, "$.token"));

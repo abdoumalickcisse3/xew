@@ -5,12 +5,12 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { leave, notFound, received, removeNote } from '@/app/(form)/commandes/actions';
 import type { Order, VoiceNote } from '@/lib/customer';
-import { type File, firstName, modelOf, money, packName } from './sheet';
+import { firstName, modelOf, money, packName } from './sheet';
 import { Brand, whatsApp } from './ui';
 
 const when = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Dakar' }).format(new Date(iso));
 const namesOf = (o: Order) => o.names.map(firstName).join(' & ') || 'Sans prénoms';
-const formula = (o: Order) => (o.deliverables.includes('SITE') ? packName({ pack: o.memories ? 'SOUVENIRS' : 'SITE', files: [] }) : packName({ pack: 'FILES', files: o.deliverables as File[] }));
+const formula = (o: Order) => (o.deliverables.includes('SITE') ? packName(o.memories ? 'SOUVENIRS' : 'SITE') : packName('FILES', o.deliverables));
 
 /** Ce que l'équipe Xew doit faire, le plus urgent en haut. */
 export function Orders({ orders, notes }: { orders: Order[]; notes: VoiceNote[] }) {

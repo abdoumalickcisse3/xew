@@ -6,10 +6,9 @@ const at = (name: string, date = '2027-06-12') => ({ name, date, time: '17:00', 
 const full: Answers = { ...EMPTY, her: 'Aminata Diop', him: 'Cheikh Fall', religion: 'MUSLIM', moments: [at('Takk'), at('Réception')], main: 1, pack: 'SITE' };
 
 test('les prix sont ceux de la grille validée', () => {
-  expect(priceOf({ pack: 'SITE', files: [] })).toBe(60_000);
-  expect(priceOf({ pack: 'SOUVENIRS', files: [] })).toBe(75_000);
-  expect([['VIDEO'], ['VIDEO', 'POSTER'], ['VIDEO', 'POSTER', 'GUEST_PDF']].map((files) => priceOf({ pack: 'FILES', files: files as Answers['files'] }))).toEqual([15_000, 25_000, 35_000]);
-  expect(packName({ pack: 'FILES', files: ['GUEST_PDF', 'VIDEO'] })).toBe('La vidéo d’annonce, l’invitation en PDF');
+  expect((['FILES', 'SITE', 'SOUVENIRS'] as const).map((pack) => priceOf({ pack }))).toEqual([5_000, 10_000, 15_000]);
+  expect(packName('FILES')).toBe('La vidéo, l’affiche et l’invitation en PDF');
+  expect(packName('FILES', ['POSTER'])).toBe('L’affiche');
 });
 
 test('le programme suit l’ordre des étapes et la réception compte le plus', () => {
@@ -30,7 +29,7 @@ test('un mariage chrétien ne garde ni le takk ni un modèle musulman', () => {
 test('la première réponse qui manque est retrouvée', () => {
   expect(firstGap(EMPTY, TODAY)?.step).toBe('noms');
   expect(firstGap({ ...full, moments: [at('Takk'), at('Réception', '2026-12-01')] }, TODAY)).toEqual({ step: 'quand', at: 1 });
-  expect(firstGap({ ...full, pack: 'FILES' }, TODAY)?.step).toBe('formule');
+  expect(firstGap({ ...full, pack: '' }, TODAY)?.step).toBe('formule');
   expect(firstGap(full, TODAY)).toBeUndefined();
   expect(whatIsMissing({ ...at('Takk'), time: '', place: ' ' }, TODAY)).toBe('Il manque l’heure et le lieu.');
 });
@@ -39,6 +38,8 @@ test('la fiche fait l’aller-retour sans perdre ce que le formulaire ne montre 
   const sheet = toSheet(full, { location: { lat: 14.7, lon: -17.4 } } as never);
   expect(sheet).toMatchObject({ type: 'WEDDING', names: ['Aminata Diop', 'Cheikh Fall'], deliverables: ['SITE'], memories: [], location: { lat: 14.7 } });
   expect(fromParty({ details: sheet })).toEqual(full);
+  expect(toSheet({ ...full, pack: 'FILES' }).deliverables).toEqual(['VIDEO', 'POSTER', 'GUEST_PDF']);
+  expect(toSheet({ ...full, pack: 'FILES' }, { ...sheet, deliverables: ['POSTER'] }, true).deliverables, 'une formule payée ne bouge plus').toEqual(['POSTER']);
   expect(couple(full)).toBe('Aminata & Cheikh');
 });
 

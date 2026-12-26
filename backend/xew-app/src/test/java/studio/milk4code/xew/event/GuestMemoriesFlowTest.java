@@ -39,7 +39,7 @@ class GuestMemoriesFlowTest {
     void aPartyOnline() {
         awa = api.newCustomer();
         String id = read(api.call(POST, EventFlowTest.EVENTS, awa, EventFlowTest.DETAILS), "$.id");
-        events.markPaid(UUID.fromString(id), 75_000);
+        events.markPaid(UUID.fromString(id), 15_000);
         event = EventFlowTest.EVENTS + "/" + id;
         page = "/api/v1/public/events/" + read(api.call(POST, event + "/publish", awa, ""), "$.slug");
     }

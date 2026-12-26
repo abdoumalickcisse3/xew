@@ -9,7 +9,7 @@ import { Transfer, useConfirmation } from './Pay';
 import { Poster } from './Poster';
 import { Recorder } from './Recorder';
 import {
-  type Answers, changeReligion, couple, EMPTY, FILES, firstGap, firstName, fromParty, isDone, isPhone, modelOf, modelsFor, type Moment, money, packName, PRICES, priceOf, type Religion, RELIGIONS,
+  type Answers, changeReligion, couple, EMPTY, firstGap, firstName, fromParty, isDone, isPhone, modelOf, modelsFor, type Moment, money, packName, PRICES, priceOf, type Religion, RELIGIONS,
   toggleMoment, toSheet, typedPhone, usualFor, whatIsMissing,
 } from './sheet';
 import { PhotosAndPlace, ReadyToShare } from './Space';
@@ -142,7 +142,7 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
   };
   /** Garde la fiche sur le serveur. Rend la fête, ou `undefined` si un message est déjà affiché. */
   const keep = async () => {
-    const answer = await save(party?.id, toSheet(a, party?.details));
+    const answer = await save(party?.id, toSheet(a, party?.details, paid));
     if (answer.expired) { askAgain(answer.error); return undefined; }
     if (answer.error !== undefined) { setSaid(answer.error); return undefined; }
     setParty(answer.party);
@@ -276,7 +276,7 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
           <button type="button" className={draft ? 'ghost' : 'cta'} onClick={() => { forgetDraft(); finding.current = false; setA(EMPTY); setParty(undefined); setPay(undefined); setAgreed(false); go('fete'); }}>{draft ? 'Commencer une autre invitation' : 'Créer mon invitation'}</button>
           <button type="button" className="ghost" onClick={() => go('vocal')}><I n="mic" />Je préfère le dire à la voix</button>
           {problem}
-          <p className="fine">À partir de {money(PRICES.FILES[1])}. Tu vois ton modèle avec tes prénoms avant de payer. <button type="button" className="quiet" disabled={busy} onClick={() => void retrieve()}>J’ai déjà une fête</button></p></div>
+          <p className="fine">À partir de {money(PRICES.FILES)}. Tu vois ton modèle avec tes prénoms avant de payer. <button type="button" className="quiet" disabled={busy} onClick={() => void retrieve()}>J’ai déjà une fête</button></p></div>
       </div>),
     fete: () => <>{title('Quelle fête prépares-tu ?')}
       <div className="list"><button type="button" className="big" onClick={() => go('noms')}><strong>Un mariage</strong><small>9 modèles</small><I n="next" /></button>
@@ -314,12 +314,11 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
       {cta('Continuer', () => next('formule'))}</>,
     formule: () => <>{title('Qu’est-ce que tu veux ?', 'Tu paies une seule fois.')}
       <div className="list packs">
-        <Row on={a.pack === 'SITE'} title="Le site complet" sub="Un lien à partager : compte à rebours, programme, itinéraire, réponses des invités. La vidéo, l’affiche et le PDF sont compris." right={<b>{money(PRICES.SITE)}</b>} onClick={() => put({ pack: 'SITE', files: [] })} />
-        <Row on={a.pack === 'SOUVENIRS'} title="Le site et les souvenirs" sub="Tout le site, plus l’album : photos et mots des invités, à garder et à télécharger après la fête." right={<b>{money(PRICES.SOUVENIRS)}</b>} onClick={() => put({ pack: 'SOUVENIRS', files: [] })} />
-        <Row on={a.pack === 'FILES'} title="Seulement des fichiers" sub="Vidéo, affiche ou PDF, à télécharger et à partager." right={<b>dès {money(PRICES.FILES[1])}</b>} onClick={() => put({ pack: 'FILES' })} />
-        {a.pack === 'FILES' && <div className="nest">{FILES.map(({ kind, name, about }) => <Row key={kind} box on={a.files.includes(kind)} title={name} sub={about} onClick={() => put({ files: a.files.includes(kind) ? a.files.filter((x) => x !== kind) : [...a.files, kind] })} />)}</div>}
+        <Row on={a.pack === 'SITE'} title="Le site complet" sub="Un lien à partager : compte à rebours, programme, itinéraire, réponses des invités. La vidéo, l’affiche et le PDF sont compris." right={<b>{money(PRICES.SITE)}</b>} onClick={() => put({ pack: 'SITE' })} />
+        <Row on={a.pack === 'SOUVENIRS'} title="Le site et les souvenirs" sub="Tout le site, plus l’album : photos et mots des invités, à garder et à télécharger après la fête." right={<b>{money(PRICES.SOUVENIRS)}</b>} onClick={() => put({ pack: 'SOUVENIRS' })} />
+        <Row on={a.pack === 'FILES'} title="La vidéo, l’affiche et le PDF" sub="Trois fichiers à télécharger et à partager sur WhatsApp, sans site." right={<b>{money(PRICES.FILES)}</b>} onClick={() => put({ pack: 'FILES' })} />
       </div>
-      {cta(sum ? `Continuer avec ${money(sum)}` : 'Continuer', () => { setAgreed(false); next('modele'); }, !sum && (a.pack === 'FILES' ? 'Coche au moins un fichier.' : 'Choisis une formule.'))}</>,
+      {cta(sum ? `Continuer avec ${money(sum)}` : 'Continuer', () => { setAgreed(false); next('modele'); }, !sum && 'Choisis une formule.')}</>,
     modele: () => <>{title('Choisis ton modèle', 'Il est déjà rempli avec tes réponses. Ta photo s’ajoutera ensuite.')}
       {!note && <button type="button" className="hear" onClick={() => listen('style')}><I n="ear" />Écouter en wolof</button>}
       <div className="strip" style={{ '--w': `${cardWidth / 2}px` } as React.CSSProperties} ref={strip} onScroll={onSlide}>
@@ -345,7 +344,7 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
         {a.moments.map((x, k) => <button type="button" key={x.name} onClick={() => correct('quand', k)}><small>{x.name}{k === a.main && a.moments.length > 1 ? ', moment principal' : ''}</small><strong>{x.date ? longDate(x.date) : 'Jour à choisir'}{x.time && `, ${readableTime(x.time)}`}</strong><span>{x.place}{x.mark && `, ${x.mark}`}</span><I n="edit" /></button>)}
         <button type="button" onClick={() => correct('moments')}><small>Le programme</small><strong>Ajouter ou enlever un moment</strong><I n="edit" /></button>
         <button type="button" onClick={() => correct('modele')}><small>Modèle</small><strong>{model.name}</strong><I n="edit" /></button>
-        {!paid && <button type="button" onClick={() => correct('formule')}><small>Formule</small><strong>{sum ? packName(a) : 'À choisir'}</strong><I n="edit" /></button>}</div>
+        {!paid && <button type="button" onClick={() => correct('formule')}><small>Formule</small><strong>{a.pack ? packName(a.pack) : 'À choisir'}</strong><I n="edit" /></button>}</div>
       {!paid && <p className="total"><span>À payer une seule fois</span><b>{money(sum)}</b></p>}
       {!paid && !note && !gone && <Row box on={agreed} title="Les prénoms et les dates sont justes" sub="Je sais que Xew ne rembourse pas après le paiement. La date, l’heure et le lieu restent modifiables gratuitement jusqu’au jour J." onClick={() => { setSaid(''); setAgreed(!agreed); }} />}
       {note ? cta('Envoyer la fiche au client', () => void sendToCustomer()) : paid ? cta('Garder les changements', () => void toPayment()) : cta(gone ? 'Compléter ma fiche' : 'Continuer vers le paiement', () => void toPayment(), !gone && !agreed && 'Coche la case pour confirmer.')}</>; },

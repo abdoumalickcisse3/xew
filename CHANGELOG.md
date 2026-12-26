@@ -22,6 +22,7 @@
 - Un album souvenir propre à chacun des neuf modèles.
 - Application : garder ou enlever ce que les invités envoient, remplir l'histoire et la tenue.
 - Formulaire sans IA sur le site (`/creer`) : le client remplit sa fiche, voit la vraie affiche avec ses prénoms, paie, ajoute ses photos et reçoit son invitation.
+- Trois prix : 5 000 F les fichiers (vidéo, affiche et PDF ensemble), 10 000 F le site complet, 15 000 F le site et les souvenirs.
 - Envoi Wave de téléphone à téléphone, confirmé à la main dans la page des commandes (`/commandes`).
 - Message vocal du client, écouté par l'équipe qui remplit la fiche à sa place.
 - L'agent vocal ne s'entend plus parler.

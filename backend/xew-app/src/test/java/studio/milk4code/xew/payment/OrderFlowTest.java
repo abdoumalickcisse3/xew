@@ -42,7 +42,7 @@ class OrderFlowTest {
             token = read(api.login(phone, api.codeReceivedBy(phone)), "$.token");
             event = read(api.call(POST, "/api/v1/events", token, Customers.wedding("[\"SITE\"]")), "$.id");
             assertThat(agree(15_000)).as("un autre prix que celui du serveur").hasStatus(409);
-            assertThat(agree(60_000)).hasStatusOk();
+            assertThat(agree(10_000)).hasStatusOk();
             page = "/api/v1/public/payments/" + read(api.call(POST, "/api/v1/events/" + event + "/payment", token, ""), "$.token");
         }
 
@@ -75,7 +75,7 @@ class OrderFlowTest {
     void theTeamConfirmsWhatItSawOnItsAccount() {
         var c = new Customer();
         assertThat(read(c.see(), "$.transfer.phone")).isEqualTo("77 555 00 00");
-        assertThat(read(c.see(), "$.transfer.link")).isEqualTo("https://pay.example/xew?amount=60000");
+        assertThat(read(c.see(), "$.transfer.link")).isEqualTo("https://pay.example/xew?amount=10000");
         assertThat(read(c.see(), "$.transfer.reference")).matches("XEW-\\d+");
         assertThat(stateOf(c)).as("rien à vérifier tant que rien n'est envoyé").isEqualTo("[]");
 
@@ -87,13 +87,13 @@ class OrderFlowTest {
         assertThat(api.call(POST, "/api/v1/events/" + c.event + "/publish", c.token, "")).hasStatus(402);
         assertThat(stateOf(c)).isEqualTo("[\"TO_CHECK\"]");
 
-        var paid = received(c, 60_000);
+        var paid = received(c, 10_000);
         assertThat(paid).hasStatusOk();
         assertThat(read(paid, "$.told")).isEqualTo("true");
         assertThat(read(paid, "$.phone")).isEqualTo(c.phone);
         assertThat(whatsApp.sentTo(c.phone)).last().asString().contains("bien reçu", "/creer?fete=" + c.event);
         assertThat(read(c.see(), "$.status")).isEqualTo("PAID");
-        assertThat(received(c, 60_000)).as("une fête ne se paie qu'une fois").hasStatus(409);
+        assertThat(received(c, 10_000)).as("une fête ne se paie qu'une fois").hasStatus(409);
         assertThat(api.call(POST, "/api/v1/events/" + c.event + "/publish", c.token, "")).hasStatusOk();
         assertThat(stateOf(c)).isEqualTo("[\"ONLINE\"]");
     }
@@ -116,9 +116,9 @@ class OrderFlowTest {
         var c = new Customer();
         c.announce();
         assertThat(api.call(PUT, "/api/v1/events/" + c.event, c.token, Customers.wedding("[\"SITE\"],\"memories\":[\"AFTER\"]"))).hasStatusOk();
-        assertThat(received(c, 60_000)).hasStatus(409);
-        assertThat(c.agree(75_000)).hasStatusOk();
-        assertThat(received(c, 60_000)).as("la page de l'équipe montrait l'ancien prix").hasStatus(409);
+        assertThat(received(c, 10_000)).hasStatus(409);
+        assertThat(c.agree(15_000)).hasStatusOk();
+        assertThat(received(c, 10_000)).as("la page de l'équipe montrait l'ancien prix").hasStatus(409);
         assertThat(read(c.see(), "$.transfer.sent")).isEqualTo("false");
     }
 
@@ -128,7 +128,7 @@ class OrderFlowTest {
         c.announce();
         whatsApp.answers(502);
         try {
-            var paid = received(c, 60_000);
+            var paid = received(c, 10_000);
             assertThat(paid).hasStatusOk();
             assertThat(read(paid, "$.told")).isEqualTo("false");
         } finally {
@@ -140,14 +140,14 @@ class OrderFlowTest {
     void anIncompleteSheetHasNoPrice() {
         String token = api.newCustomer();
         String event = read(api.call(POST, "/api/v1/events", token, "{\"type\":\"WEDDING\",\"deliverables\":[\"SITE\"]}"), "$.id");
-        assertThat(api.call(POST, "/api/v1/events/" + event + "/price", token, "{\"priceXof\":60000}")).hasStatus(422);
+        assertThat(api.call(POST, "/api/v1/events/" + event + "/price", token, "{\"priceXof\":10000}")).hasStatus(422);
     }
 
     @Test
     void ordersAreForTheTeam() {
         var c = new Customer();
         assertThat(api.call(GET, "/api/v1/admin/orders", c.token, "")).hasStatus(403);
-        assertThat(api.call(POST, "/api/v1/admin/orders/" + c.event + "/received", c.token, "{\"amountXof\":60000}")).hasStatus(403);
-        assertThat(api.call(POST, "/api/v1/events/" + c.event + "/price", api.newCustomer(), "{\"priceXof\":60000}")).hasStatus(404);
+        assertThat(api.call(POST, "/api/v1/admin/orders/" + c.event + "/received", c.token, "{\"amountXof\":10000}")).hasStatus(403);
+        assertThat(api.call(POST, "/api/v1/events/" + c.event + "/price", api.newCustomer(), "{\"priceXof\":10000}")).hasStatus(404);
     }
 }

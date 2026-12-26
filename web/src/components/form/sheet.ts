@@ -10,8 +10,8 @@ export type Pack = 'SITE' | 'SOUVENIRS' | 'FILES';
 export type Moment = { name: string; date: string; time: string; place: string; mark: string };
 
 /** Ce que le client a répondu, tel que le formulaire le garde. */
-export type Answers = { her: string; him: string; religion: Religion | ''; moments: Moment[]; main: number; pack: Pack | ''; files: File[]; style: Style };
-export const EMPTY: Answers = { her: '', him: '', religion: '', moments: [], main: 0, pack: '', files: [], style: 'BISMILLAH_OR' };
+export type Answers = { her: string; him: string; religion: Religion | ''; moments: Moment[]; main: number; pack: Pack | ''; style: Style };
+export const EMPTY: Answers = { her: '', him: '', religion: '', moments: [], main: 0, pack: '', style: 'BISMILLAH_OR' };
 
 /** Les modèles proposés. Un modèle nettement musulman n'est pas montré pour un mariage chrétien. */
 export const MODELS: { style: Style; name: string; about: string; muslim?: boolean }[] = [
@@ -45,21 +45,19 @@ export const USUAL: Record<Religion, readonly (readonly [name: string, about: st
 };
 export const usualFor = (religion: Answers['religion']) => USUAL[religion || 'OTHER'];
 
-export const FILES: { kind: File; name: string; about: string }[] = [
-  { kind: 'VIDEO', name: 'La vidéo d’annonce', about: 'à mettre en statut' },
-  { kind: 'POSTER', name: 'L’affiche', about: 'pour WhatsApp ou l’imprimeur' },
-  { kind: 'GUEST_PDF', name: 'L’invitation en PDF', about: 'à envoyer à chaque invité' },
-];
+const FILES: Record<File, string> = { VIDEO: 'la vidéo', POSTER: 'l’affiche', GUEST_PDF: 'l’invitation en PDF' };
+const ALL_FILES = Object.keys(FILES) as File[];
 
 /** Les prix du serveur, pour les montrer sans attendre. C'est toujours lui qui décide au moment de payer. */
-export const PRICES = { SITE: 60_000, SOUVENIRS: 75_000, FILES: [0, 15_000, 25_000, 35_000] } as const;
-export const priceOf = ({ pack, files }: Pick<Answers, 'pack' | 'files'>) => (pack === 'FILES' ? PRICES.FILES[files.length]! : pack ? PRICES[pack] : 0);
+export const PRICES: Record<Pack, number> = { FILES: 5_000, SITE: 10_000, SOUVENIRS: 15_000 };
+export const priceOf = ({ pack }: Pick<Answers, 'pack'>) => (pack ? PRICES[pack] : 0);
 export const money = (amount: number) => `${String(amount).replace(/(\d)(?=(\d{3})+$)/g, '$1\u202f')}\u00a0F`;
 
-export function packName({ pack, files }: Pick<Answers, 'pack' | 'files'>) {
+/** Une fête créée dans l'application peut n'avoir qu'une partie des fichiers. */
+export function packName(pack: Pack, files: string[] = ALL_FILES) {
   if (pack !== 'FILES') return pack === 'SITE' ? 'Le site complet' : 'Le site et les souvenirs';
-  const names = FILES.filter((f) => files.includes(f.kind)).map((f) => f.name);
-  return names.map((n, i) => (i ? n.charAt(0).toLowerCase() + n.slice(1) : n)).join(', ');
+  const names = ALL_FILES.filter((f) => files.includes(f)).map((f) => FILES[f]).join(', ').replace(/, ([^,]*)$/, ' et $1');
+  return names.charAt(0).toUpperCase() + names.slice(1);
 }
 
 export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? '';
@@ -100,8 +98,8 @@ export function firstGap(a: Answers, today: string): { step: 'noms' | 'religion'
   return priceOf(a) ? undefined : { step: 'formule', at: 0 };
 }
 
-/** La fiche du serveur. `before` garde ce que le formulaire ne montre pas : position, histoire, tenue. */
-export function toSheet(a: Answers, before?: Sheet): Sheet {
+/** La fiche du serveur. `before` garde ce que le formulaire ne montre pas : position, histoire, tenue. Une formule payée ne bouge plus. */
+export function toSheet(a: Answers, before?: Sheet, paid = false): Sheet {
   const site = a.pack !== 'FILES';
   return {
     ...before,
@@ -109,8 +107,8 @@ export function toSheet(a: Answers, before?: Sheet): Sheet {
     religion: a.religion || 'OTHER',
     names: [a.her.trim(), a.him.trim()],
     moments: a.moments.map((m, i) => ({ name: m.name, main: i === a.main, date: m.date, time: m.time, place: m.place.trim(), landmark: m.mark.trim() || undefined })),
-    deliverables: site ? ['SITE'] : a.files,
-    memories: a.pack === 'SOUVENIRS' ? ['BEFORE', 'DURING', 'AFTER'] : [],
+    deliverables: paid && before?.deliverables ? before.deliverables : site ? ['SITE'] : ALL_FILES,
+    memories: paid && before?.memories ? before.memories : a.pack === 'SOUVENIRS' ? ['BEFORE', 'DURING', 'AFTER'] : [],
     style: a.style,
   };
 }
@@ -125,7 +123,6 @@ export function fromParty({ details: d }: Pick<Party, 'details'>): Answers {
     moments: moments.map((m) => ({ name: m.name, date: m.date ?? '', time: m.time ?? '', place: m.place ?? '', mark: m.landmark ?? '' })),
     main: Math.max(0, moments.findIndex((m) => m.main)),
     pack: site ? (d.memories?.length ? 'SOUVENIRS' : 'SITE') : deliverables.length ? 'FILES' : '',
-    files: site ? [] : FILES.map((f) => f.kind).filter((k) => deliverables.includes(k)),
     style: d.style ?? EMPTY.style,
   };
 }

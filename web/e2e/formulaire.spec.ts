@@ -151,8 +151,7 @@ test('un message vocal devient une fiche que le client retrouve', async ({ brows
   await button(office, /^Messe/).click();
   await next(office);
   await when(office, '20', '11:00', 'Cathédrale de Dakar');
-  await button(office, /^Seulement des fichiers/).click();
-  await button(office, /^La vidéo/).click();
+  await button(office, /^La vidéo, l’affiche et le PDF/).click();
   await next(office);
   await expect(office.locator('.named small')).toHaveText('1 sur 6');
   await next(office);
@@ -165,7 +164,7 @@ test('un message vocal devient une fiche que le client retrouve', async ({ brows
   await button(client, 'J’ai déjà une fête').click();
   await giveNumber(client, phone);
   await expect(title(client)).toHaveText('Relis bien avant de payer');
-  await expect(client.locator('.total')).toContainText(/15\s000/);
+  await expect(client.locator('.total')).toContainText(/^\D*5\s000/);
 });
 
 test('les commandes restent fermées sans la bonne clé', async ({ page }) => {

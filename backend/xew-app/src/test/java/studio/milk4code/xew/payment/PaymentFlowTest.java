@@ -33,7 +33,7 @@ class PaymentFlowTest {
         var c = Customers.whoAccepted(api, events);
         var page = c.see();
         assertThat(read(page, "$.status")).isEqualTo("TO_PAY");
-        assertThat(read(page, "$.amountXof")).isEqualTo("60000");
+        assertThat(read(page, "$.amountXof")).isEqualTo("10000");
         assertThat(read(page, "$.methods")).isEqualTo("[\"WAVE\",\"ORANGE_MONEY\"]");
         assertThat(page).bodyText().doesNotContain("Khady").doesNotContain("Yoff");
         assertThat(c.publish()).as("rien ne se publie sans payer").hasStatus(402);
@@ -44,7 +44,7 @@ class PaymentFlowTest {
 
         payAtOperator(started);
         assertThat(read(c.check(), "$.status")).isEqualTo("PAID");
-        assertThat(c.paidXof()).isEqualTo("60000");
+        assertThat(c.paidXof()).isEqualTo("10000");
         assertThat(read(c.choose("WAVE"), "$.status")).as("on ne paie pas deux fois").isEqualTo("PAID");
         assertThat(c.publish()).hasStatusOk();
     }

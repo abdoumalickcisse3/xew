@@ -13,7 +13,7 @@ test('après le paiement, le lieu et les photos arrivent dans l’invitation', a
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: 14.7547, longitude: -17.4731, accuracy: 900 });
   await signIn(page);
-  const { id, token } = await wedding(page, 'accepted_xof = 60000, paid_xof = 60000');
+  const { id, token } = await wedding(page, 'accepted_xof = 10000, paid_xof = 10000');
   const headers = { Authorization: `Bearer ${token}` };
 
   // La carte vient de Geoapify, avec une clé que les essais n'ont pas.
