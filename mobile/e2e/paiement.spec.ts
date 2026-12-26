@@ -11,7 +11,7 @@ test('une personne paie sa formule, et l’application le sait', async ({ page, 
   await expect(page.getByText('À payer')).toBeVisible();
   await page.getByText('Khady & Ibrahima').filter({ visible: true }).click();
   const opened = context.waitForEvent('page');
-  await button(page, /^Payer 60.000 FCFA$/).click();
+  await button(page, /^Payer 10.000 FCFA$/).click();
 
   const site = await opened;
   await expect(site.getByRole('heading', { name: 'Payer ma formule' })).toBeVisible();
