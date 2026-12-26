@@ -27,10 +27,22 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: shellcheck infra/deploy.sh infra/scripts/*.sh scripts/*.sh mobile/e2e/android/*.sh
+      - name: Prendre les images de base chez un miroir qui répond
+        run: |
+          # Amazon limite les téléchargements anonymes, partagés entre tous les robots de GitHub.
+          for depot in public.ecr.aws/docker/library mirror.gcr.io/library docker.io/library; do
+            if grep -hoP '(?<=^FROM \$\{DEPOT\}/)\S+' backend/Dockerfile web/Dockerfile | sort -u | sed "s|^|$depot/|" | xargs -n1 docker pull -q \
+              && docker pull -q "$depot/postgres:16"; then
+              docker tag "$depot/postgres:16" public.ecr.aws/docker/library/postgres:16
+              echo "DEPOT=$depot" >> "$GITHUB_ENV"
+              exit 0
+            fi
+          done
+          exit 1
       - name: Construire les images
         run: |
-          docker build -q -t "$REGISTRE/xew-backend:$XEW_VERSION" backend & un=$!
-          docker build -q -t "$REGISTRE/xew-web:$XEW_VERSION" web & deux=$!
+          docker build -q --build-arg "DEPOT=$DEPOT" -t "$REGISTRE/xew-backend:$XEW_VERSION" backend & un=$!
+          docker build -q --build-arg "DEPOT=$DEPOT" -t "$REGISTRE/xew-web:$XEW_VERSION" web & deux=$!
           wait $un && wait $deux
       - name: Déployer
         run: |
