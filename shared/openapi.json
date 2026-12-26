@@ -490,6 +490,73 @@
         "required" : [ "launchUrl", "method" ],
         "type" : "object"
       },
+      "OrderResponse" : {
+        "properties" : {
+          "acceptedXof" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "deliverables" : {
+            "items" : {
+              "enum" : [ "VIDEO", "POSTER", "GUEST_PDF", "SITE" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "eventId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "memories" : {
+            "type" : "boolean"
+          },
+          "names" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "paidXof" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "replies" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sentXof" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "state" : {
+            "enum" : [ "TO_CHECK", "NOT_FOUND", "PAID", "ONLINE" ],
+            "type" : "string"
+          },
+          "style" : {
+            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE", "PORTAIL_BOUGAINVILLIERS", "COFFRET_NACRE", "NUIT_LANTERNES", "MOUCHARABIEH", "MANUSCRIT_ENLUMINE" ],
+            "type" : "string"
+          },
+          "told" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "at", "deliverables", "eventId", "memories", "names", "reference", "replies", "state" ],
+        "type" : "object"
+      },
       "Outfit" : {
         "properties" : {
           "colors" : {
@@ -557,6 +624,9 @@
           "status" : {
             "enum" : [ "TO_PAY", "PAID", "NOT_AGREED" ],
             "type" : "string"
+          },
+          "transfer" : {
+            "$ref" : "#/components/schemas/Transfer"
           }
         },
         "required" : [ "deliverables", "memories", "methods", "simulated", "status" ],
@@ -583,6 +653,16 @@
           }
         },
         "required" : [ "later", "ready", "token" ],
+        "type" : "object"
+      },
+      "PriceRequest" : {
+        "properties" : {
+          "priceXof" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "priceXof" ],
         "type" : "object"
       },
       "ProfileRequest" : {
@@ -680,6 +760,16 @@
         "required" : [ "dress", "keepsMemories", "memories", "moments", "names", "openToGuests", "phase", "photos", "site", "slug", "story", "type", "words" ],
         "type" : "object"
       },
+      "ReceivedRequest" : {
+        "properties" : {
+          "amountXof" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "amountXof" ],
+        "type" : "object"
+      },
       "SectionsRequest" : {
         "properties" : {
           "dress" : {
@@ -700,6 +790,22 @@
           }
         },
         "required" : [ "dress", "story" ],
+        "type" : "object"
+      },
+      "SheetSentResponse" : {
+        "properties" : {
+          "eventId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "told" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "eventId", "phone", "told" ],
         "type" : "object"
       },
       "StoryDate" : {
@@ -761,6 +867,30 @@
         "required" : [ "response", "state" ],
         "type" : "object"
       },
+      "Transfer" : {
+        "properties" : {
+          "link" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "notFound" : {
+            "type" : "boolean"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "sent" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "notFound", "phone", "reference", "sent" ],
+        "type" : "object"
+      },
       "UserResponse" : {
         "properties" : {
           "displayName" : {
@@ -780,6 +910,23 @@
         },
         "required" : [ "id", "language", "phone" ],
         "type" : "object"
+      },
+      "VoiceNoteResponse" : {
+        "properties" : {
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "id", "phone" ],
+        "type" : "object"
       }
     }
   },
@@ -789,6 +936,222 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/v1/admin/orders" : {
+      "get" : {
+        "operationId" : "list_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/OrderResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "order-controller" ]
+      }
+    },
+    "/api/v1/admin/orders/{eventId}/not-found" : {
+      "post" : {
+        "operationId" : "notFound",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "eventId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "order-controller" ]
+      }
+    },
+    "/api/v1/admin/orders/{eventId}/received" : {
+      "post" : {
+        "operationId" : "received",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "eventId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReceivedRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "order-controller" ]
+      }
+    },
+    "/api/v1/admin/voice-notes" : {
+      "get" : {
+        "operationId" : "waiting",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VoiceNoteResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "voice-note-controller" ]
+      }
+    },
+    "/api/v1/admin/voice-notes/{id}" : {
+      "delete" : {
+        "operationId" : "remove",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "voice-note-controller" ]
+      },
+      "get" : {
+        "operationId" : "get_6",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoiceNoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "voice-note-controller" ]
+      }
+    },
+    "/api/v1/admin/voice-notes/{id}/event" : {
+      "post" : {
+        "operationId" : "fill",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EventDetails"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SheetSentResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "voice-note-controller" ]
+      }
+    },
+    "/api/v1/admin/voice-notes/{id}/sound" : {
+      "get" : {
+        "operationId" : "listen_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "voice-note-controller" ]
+      }
+    },
     "/api/v1/auth/codes" : {
       "post" : {
         "operationId" : "sendCode",
@@ -1396,6 +1759,43 @@
         "tags" : [ "event-controller" ]
       }
     },
+    "/api/v1/events/{id}/price" : {
+      "post" : {
+        "operationId" : "agree",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PriceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EventResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      }
+    },
     "/api/v1/events/{id}/publish" : {
       "post" : {
         "operationId" : "publish",
@@ -1906,6 +2306,32 @@
         "tags" : [ "public-payment-controller" ]
       }
     },
+    "/api/v1/public/payments/{token}/transfer" : {
+      "post" : {
+        "operationId" : "announce",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "public-payment-controller" ]
+      }
+    },
     "/api/v1/public/photos/{id}" : {
       "get" : {
         "operationId" : "get_3",
@@ -1966,6 +2392,41 @@
           }
         },
         "tags" : [ "public-preview-controller" ]
+      }
+    },
+    "/api/v1/public/voice-notes" : {
+      "post" : {
+        "operationId" : "leave",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "phone",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "voice" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "voice" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "voice-note-controller" ]
       }
     },
     "/api/v1/public/words/{id}" : {

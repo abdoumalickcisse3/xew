@@ -21,4 +21,7 @@
 - Avant, jour J et après sous le même lien, dans les neuf modèles : histoire, tenue conseillée, préparatifs, moment en cours, photos et mots (écrits ou à la voix) des invités, album et téléchargement.
 - Un album souvenir propre à chacun des neuf modèles.
 - Application : garder ou enlever ce que les invités envoient, remplir l'histoire et la tenue.
+- Formulaire sans IA sur le site (`/creer`) : le client remplit sa fiche, voit la vraie affiche avec ses prénoms, paie, ajoute ses photos et reçoit son invitation.
+- Envoi Wave de téléphone à téléphone, confirmé à la main dans la page des commandes (`/commandes`).
+- Message vocal du client, écouté par l'équipe qui remplit la fiche à sa place.
 - L'agent vocal ne s'entend plus parler.

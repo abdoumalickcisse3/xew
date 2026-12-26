@@ -8,6 +8,7 @@ export function Pricing() {
         <article><h3>Site complet</h3><p className="amt">60 000 <small>FCFA</small></p><ul><li>Le site d’invitation</li><li>Les réponses des invités</li><li>La vidéo, l’affiche et le PDF</li></ul></article>
         <article className="full"><h3>Site + souvenirs</h3><p className="amt">75 000 <small>FCFA</small></p><ul><li>Tout le site complet</li><li>L’album photo, avant, pendant et après la fête</li><li>Les photos ajoutées par les invités</li></ul></article>
       </div>
+      <p className="go"><a className="btn" href="/creer">Créer mon invitation</a></p>
       <div className="devis"><h3>Sur mesure</h3><p>Un design dessiné pour toi seul. On te rappelle et on t’envoie un devis.</p></div>
       <div className="pay"><b>Paye avec Wave ou Orange Money.</b><span>Sans carte bancaire. Ensuite, tu envoies le lieu et tes photos.</span></div>
     </section>

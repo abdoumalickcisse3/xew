@@ -34,6 +34,11 @@ public class EventSheets {
         return sheet(events.get(CurrentUser.XEW_TEAM, id));
     }
 
+    /** Pour la liste des commandes de l'équipe Xew. */
+    public OrderSheet order(UUID id) {
+        return events.order(id);
+    }
+
     public void markPaid(UUID id, int amountXof) {
         events.markPaid(id, amountXof);
     }

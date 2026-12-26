@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "posters": "node scripts/posters.mjs",
+    "predev": "npm run posters",
     "dev": "next dev",
+    "prebuild": "npm run posters",
     "build": "next build",
     "start": "next start",
     "types": "next typegen && tsc --noEmit",
@@ -28,6 +31,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }

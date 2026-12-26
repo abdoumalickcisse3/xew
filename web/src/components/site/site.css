@@ -222,6 +222,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .plans .full{background:var(--petrole);color:var(--lin);min-height:460px}
 .plans .what{margin:16px 0 auto}
 .carte li{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}.carte b{font:400 clamp(24px,2.200vw,32px)/1.200 "Young Serif",serif;white-space:nowrap}.carte small{font:600 13px Outfit,sans-serif}
+.price .go{display:grid;justify-content:center;margin:28px var(--g) 16px}.price .go .btn{background:var(--abysse);color:var(--lin)}.price .go .btn:hover{background:var(--petrole)}
 .devis{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;margin:12px auto 0;padding:26px clamp(24px,2.500vw,40px);width:min(1320px,100% - 2*var(--g));border-radius:var(--r);box-shadow:inset 0 0 0 2px var(--abysse)}.devis h3{font-size:28px}
 .plans h3{font-size:28px}
 .amt{font:400 clamp(38px,4.200vw,64px)/1 "Young Serif",serif;margin:16px 0 auto;letter-spacing:-.02em;white-space:nowrap}.full .amt{font-size:clamp(44px,6vw,92px)}

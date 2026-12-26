@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import studio.milk4code.xew.event.api.EventDetails;
 import studio.milk4code.xew.event.dto.request.LocationRequest;
+import studio.milk4code.xew.event.dto.request.PriceRequest;
 import studio.milk4code.xew.event.dto.request.SectionsRequest;
 import studio.milk4code.xew.event.dto.request.StyleRequest;
 import studio.milk4code.xew.event.dto.response.EventResponse;
@@ -161,6 +162,12 @@ class EventController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void removeWord(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @PathVariable UUID wordId) {
         words.remove(user, id, wordId);
+    }
+
+    /** Le client accepte le prix qu'il vient de lire. */
+    @PostMapping("/{id}/price")
+    EventResponse agree(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @Valid @RequestBody PriceRequest request) {
+        return events.agree(user, id, request.priceXof());
     }
 
     @PostMapping("/{id}/publish")

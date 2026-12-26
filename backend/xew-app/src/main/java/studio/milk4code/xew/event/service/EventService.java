@@ -18,6 +18,7 @@ import studio.milk4code.xew.audit.api.AuditLog;
 import studio.milk4code.xew.common.error.BusinessException;
 import studio.milk4code.xew.event.api.EventDetails.Location;
 import studio.milk4code.xew.event.api.EventDetails;
+import studio.milk4code.xew.event.api.OrderSheet;
 import studio.milk4code.xew.event.domain.Event;
 import studio.milk4code.xew.event.domain.EventPhoto;
 import studio.milk4code.xew.event.dto.request.SectionsRequest;
@@ -27,6 +28,7 @@ import studio.milk4code.xew.event.dto.response.MemoryPhotoResponse;
 import studio.milk4code.xew.event.dto.response.PublicEventResponse;
 import studio.milk4code.xew.event.repository.EventPhotoRepository;
 import studio.milk4code.xew.event.repository.EventRepository;
+import studio.milk4code.xew.event.repository.GuestReplyRepository;
 import studio.milk4code.xew.event.repository.GuestWordRepository;
 import studio.milk4code.xew.identity.api.CurrentUser;
 
@@ -38,13 +40,15 @@ public class EventService {
     private final EventRepository events;
     private final EventPhotoRepository photos;
     private final GuestWordRepository words;
+    private final GuestReplyRepository replies;
     private final AuditLog audit;
     private final Clock clock;
 
-    EventService(EventRepository events, EventPhotoRepository photos, GuestWordRepository words, AuditLog audit, Clock clock) {
+    EventService(EventRepository events, EventPhotoRepository photos, GuestWordRepository words, GuestReplyRepository replies, AuditLog audit, Clock clock) {
         this.events = events;
         this.photos = photos;
         this.words = words;
+        this.replies = replies;
         this.audit = audit;
         this.clock = clock;
     }
@@ -63,6 +67,14 @@ public class EventService {
     public EventResponse create(CurrentUser user, EventDetails details) {
         checkDetails(details);
         return response(events.saveAndFlush(new Event(user.id(), slug(details), details)));
+    }
+
+    /** Une fiche remplie par l'équipe Xew au nom d'un client. */
+    UUID createFor(UUID ownerId, EventDetails details) {
+        checkDetails(details);
+        var event = events.saveAndFlush(new Event(ownerId, slug(details), details));
+        audit.record("xew", "EVENT_CREATED_FOR_CUSTOMER", event.getId());
+        return event.getId();
     }
 
     public EventResponse update(CurrentUser user, UUID id, EventDetails details) {
@@ -111,12 +123,24 @@ public class EventService {
         return response(event);
     }
 
+    /** Le client dit oui sur le site. La fiche doit être complète : c'est elle qu'il vient de relire. */
+    public EventResponse agree(CurrentUser user, UUID id, int priceXof) {
+        checkComplete(find(user, id).getDetails());
+        return acceptPrice(user, id, priceXof);
+    }
+
     public EventResponse acceptPrice(CurrentUser user, UUID id, int priceXof) {
         var event = find(user, id);
         if (priceXof <= 0 || EventRules.priceXof(event.getDetails()) != priceXof) throw new BusinessException(HttpStatus.CONFLICT, "Le tarif a changé");
         event.acceptPrice(priceXof);
         audit.record(user.auditName(), "PRICE_ACCEPTED", id);
         return response(event);
+    }
+
+    @Transactional(readOnly = true)
+    public OrderSheet order(UUID id) {
+        var e = find(CurrentUser.XEW_TEAM, id);
+        return new OrderSheet(e.getOwnerId(), e.getSlug(), e.isPublished(), e.getDetails(), e.getAcceptedXof(), e.getPaidXof(), replies.countByEventId(id));
     }
 
     public void markPaid(UUID id, int amountXof) {
@@ -168,6 +192,11 @@ public class EventService {
 
     private void checkDetails(EventDetails details) {
         rejectIfAny(EventRules.errors(details, LocalDate.now(clock)));
+    }
+
+    private static void checkComplete(EventDetails details) {
+        var missing = EventRules.missing(details);
+        if (!missing.isEmpty()) throw BusinessException.invalid("Il manque : " + String.join(", ", missing));
     }
 
     private static void checkPublishable(EventDetails details) {

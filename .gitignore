@@ -10,6 +10,8 @@ playwright-report/
 .DS_Store
 .idea/
 next-env.d.ts
+# Fabriqué par web/scripts/posters.mjs.
+web/public/affiches/
 *.tsbuildinfo
 infra/backups/
 infra/.version

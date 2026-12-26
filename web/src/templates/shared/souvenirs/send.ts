@@ -1,4 +1,4 @@
-/** Envoie une photo ou un mot d'invité. Rend le message à montrer si l'envoi échoue. */
+/** Envoie un fichier au site. Rend le message à montrer si l'envoi échoue. */
 export async function sendToFamily(path: string, body: FormData): Promise<string | undefined> {
   try {
     const r = await fetch(path, { method: 'POST', body });

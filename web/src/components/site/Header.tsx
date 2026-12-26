@@ -24,7 +24,7 @@ export function Header() {
       <nav aria-label="Sections">
         <a href="#voix">La voix</a><a href="#styles">Les styles</a><a href="#espace">Avant, après</a><a href="#tarifs">Tarifs</a>
       </nav>
-      <a className="btn small" href="#date">Choisir ma date</a>
+      <a className="btn small" href="/creer">Créer mon invitation</a>
     </header>
   );
 }

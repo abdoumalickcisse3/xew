@@ -53,7 +53,15 @@ xew:
     # Vide : l'agent vocal est fermé.
     gemini-key: ${GEMINI_API_KEY:}
     model: ${XEW_ASSISTANT_MODEL:gemini-4-live}
+  # Le WhatsApp de l'équipe Xew, prévenu à chaque commande et à chaque message vocal. Vide : personne n'est prévenu.
+  team-phone: ${XEW_TEAM_PHONE:}
   payment:
+    # L'argent envoyé de téléphone à téléphone, confirmé à la main. Sans numéro, ce moyen n'est pas proposé.
+    transfer:
+      phone: ${XEW_TRANSFER_PHONE:}
+      name: ${XEW_TRANSFER_NAME:}
+      # Facultatif : un lien Wave Business, où {amount} est remplacé par le prix.
+      link: ${XEW_TRANSFER_LINK:}
     # Un faux opérateur, pour essayer sans argent. Refusé sur un site en https.
     simulator: ${XEW_PAYMENT_SIMULATOR:false}
     wave:

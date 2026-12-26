@@ -6,6 +6,7 @@ import type { Moment, PublicEvent } from '@/lib/api';
 import { cropPhoto, loadFonts, ornament, WIDTH } from '../shared/draw';
 import { posterFacts } from '../shared/facts';
 import { MOMENT_PATHS, momentKind } from '../shared/moments';
+import { picture } from '../shared/picture';
 
 export const COLORS = { pink: '#a80f52', lime: '#f9eee0', paper: '#fffaf2', ink: '#40241f', soft: '#735048', blue: '#123f8c', leaf: '#1f4a39', gold: '#a8752a' };
 const { pink, soft, leaf } = COLORS;
@@ -42,7 +43,7 @@ export async function loadKit(event: PublicEvent, width: number, photo?: string)
   const facts = posterFacts(event);
   const { firstNames, religion } = facts;
   const [plaster, shade, frame, bismillah, fonts, portrait] = await Promise.all([
-    ornament(`${FOLDER}/enduit.jpg`), ornament(`${FOLDER}/ombre.png`), ornament(`${FOLDER}/cadre.png`), ornament('ivoire-et-or/bism.png', [leaf, leaf]), loadFonts(), cutPhoto(photo),
+    ornament(`${FOLDER}/enduit.jpg`), ornament(`${FOLDER}/ombre.png`), ornament(`${FOLDER}/cadre.png`), ornament('ivoire-et-or/bism.png', [leaf, leaf]), loadFonts(), photo ? cutPhoto(photo) : picture(`cadre ${FOLDER}`, () => cutPhoto()),
   ]);
   const u = (n: number) => (n * width) / WIDTH;
   const { hole } = FRAME;
