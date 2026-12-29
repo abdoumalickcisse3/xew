@@ -24,7 +24,7 @@ jobs:
       COMPOSE_FILE: docker-compose.prod.yml:docker-compose.test.yml
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: shellcheck infra/deploy.sh infra/scripts/*.sh scripts/*.sh mobile/e2e/android/*.sh
       - name: Prendre les images de base chez un miroir qui répond
