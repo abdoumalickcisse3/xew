@@ -3,12 +3,10 @@ import 'server-only';
 import type { ReactNode } from 'react';
 import type { PublicEvent } from '@/lib/api';
 import { siteOf } from './bapteme/Baptism';
-import { BERCEAU_LUNE } from './bapteme/berceau-lune';
-import { CALEBASSE } from './bapteme/calebasse';
 import { posterOf } from './bapteme/poster';
 import type { Theme } from './bapteme/theme';
+import { THEMES } from './bapteme/themes';
 import { filmOf } from './bapteme/video';
-import { VOILE_FLEURI } from './bapteme/voile-fleuri';
 import { CoffretNacre } from './coffret-nacre/CoffretNacre';
 import { drawInvitation as coffretPoster } from './coffret-nacre/poster';
 import { filmAnnouncement as coffretFilm } from './coffret-nacre/video';
@@ -62,13 +60,12 @@ const WEDDINGS: Templates = {
 };
 
 const baptism = (theme: Theme): Template => ({ Site: siteOf(theme), drawInvitation: posterOf(theme), filmAnnouncement: filmOf(theme), photoInVideo: true, coverFromEnd: 1 });
-const FIRST_BAPTISM = baptism(CALEBASSE);
-const BAPTISMS: Templates = { CALEBASSE: FIRST_BAPTISM, BERCEAU_LUNE: baptism(BERCEAU_LUNE), VOILE_FLEURI: baptism(VOILE_FLEURI) };
+const BAPTISMS = Object.fromEntries(Object.entries(THEMES).map(([style, theme]) => [style, baptism(theme)])) as Record<keyof typeof THEMES, Template>;
 
 /** Chaque sorte de fête a ses modèles, et celui qui sert quand le style choisi n'est pas de la même sorte. Pas de ligne ici : pas encore de modèle. */
 const PARTIES: Partial<Record<PublicEvent['type'], { models: Templates; usual: Template }>> = {
   WEDDING: { models: WEDDINGS, usual: IVOIRE },
-  BAPTISM: { models: BAPTISMS, usual: FIRST_BAPTISM },
+  BAPTISM: { models: BAPTISMS, usual: BAPTISMS.TROUSSEAU_BRODE },
 };
 
 export const hasTemplate = ({ type }: Pick<PublicEvent, 'type'>) => type in PARTIES;

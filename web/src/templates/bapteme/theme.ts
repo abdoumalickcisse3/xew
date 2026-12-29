@@ -1,13 +1,19 @@
 import type { AlbumKind } from '../shared/souvenirs/steps';
 import type { lettersOf } from '../shared/letters';
 
-/** La scène de chaque modèle est filmée sur 1080 × 2340 : toutes les mesures d'un thème sont prises dessus. */
+/** Toutes les mesures d'un thème sont prises sur l'image de l'affiche et de la vidéo. */
+export const IMAGE = { width: 1080, height: 1920 };
+/** Sur le site, la même image continue en haut et en bas pour remplir un téléphone. */
 export const SCENE = { width: 1080, height: 2340 };
+export const MARGIN = (SCENE.height - IMAGE.height) / 2;
+
+/** La place laissée vide par l'image pour y écrire : de haut en bas, et la largeur au milieu. */
+export type Zone = { top: number; bottom: number; width: number };
 
 /**
  * Un modèle de baptême. Le site, l'affiche et la vidéo sont les mêmes pour tous : seuls changent la scène filmée,
- * les couleurs, l'écriture et les objets à toucher. Pour en ajouter un, il suffit d'un fichier comme `calebasse.ts`,
- * de ses images dans public/templates/bapteme/<id> et assets/bapteme/<id>, et de son style dans shared/styles.json.
+ * les couleurs, l'écriture et les objets à toucher. Pour en ajouter un : un thème dans `themes.ts`, ses images dans
+ * public/templates/bapteme/<id> et assets/bapteme/<id>, et son style dans shared/styles.json.
  */
 export type Theme = {
   id: string;
@@ -22,21 +28,17 @@ export type Theme = {
     card: string; ink: string; faint: string; accent: string; line: string;
     /** Les boutons. */
     key: string; onKey: string;
-    /** La pastille de la date, sur l'affiche et la vidéo. */
-    badge: string; onBadge: string;
-    /** Ce qui s'écrit sur la scène, et le voile de couleur dessous qui le rend lisible. */
-    name: string; words: string; glow: string;
+    /** Ce qui s'écrit sur la scène. */
+    name: string; words: string;
   };
-  /** Où s'écrivent les prénoms sur la scène, de haut en bas. */
-  zone: { top: number; bottom: number };
-  /** Ce qu'on garde quand l'écran est moins haut que la scène : 0 garde le haut, 1 garde le bas. */
-  anchor: number;
+  zone: Zone;
   /** L'objet à toucher pour ouvrir l'invitation. */
   opening: { hint: string; x: number; y: number };
-  /** La photo du bébé, ronde, posée dans la scène sur l'affiche et la vidéo. */
-  medal: { x: number; y: number; r: number };
-  /** La bande de la scène gardée sur une affiche haute, et sur une feuille A5. */
-  crop: { tall: number; print: number };
+  /** La photo du bébé : ronde et posée sur la scène, ou dans l'arche dessinée, derrière ses fleurs (`cadre.webp`). */
+  photo: { shape: 'medal'; x: number; y: number; r: number } | { shape: 'arch'; left: number; top: number; width: number; height: number };
+  /** De combien l'image remonte pour laisser la place au programme, et où l'on écrit alors, sur l'affiche haute et sur la feuille A5. */
+  tall: { lift: number; zone?: Zone };
+  print: { lift: number; zone?: Zone };
   date: string;
   reply: string;
   album: AlbumKind;

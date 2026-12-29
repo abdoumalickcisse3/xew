@@ -15,7 +15,7 @@ import { BIRTH_VERSES } from '../shared/verses';
 import { Animations } from './Animations';
 import { baptismFacts } from './facts';
 import { ObjectDate } from './ObjectDate';
-import { SCENE, type Theme } from './theme';
+import { MARGIN, SCENE, type Theme } from './theme';
 import '../shared/fonts.css';
 import './fonts.css';
 import './style.css';
@@ -38,8 +38,10 @@ export const siteOf = (theme: Theme) => function Baptism({ event, preview = fals
 
   const style = {
     ...Object.fromEntries(Object.entries(theme.colors).map(([k, v]) => [`--${k.toLowerCase()}`, v])),
-    '--script': `'${theme.font}'`, '--letters': lettersOf(lines, theme.font).widest, '--rows': lines.length, '--anchor': theme.anchor, '--grow': theme.grow,
-    '--sv-closed': `url(${IMG}/ferme.webp)`, '--sv-open': `url(${IMG}/ouvert.webp)`, '--img': `url(${IMG}/fond.webp)`,
+    '--script': `'${theme.font}'`, '--letters': lettersOf(lines, theme.font).widest, '--rows': lines.length, '--grow': theme.grow, '--room': `${(theme.zone.width / SCENE.width) * 100}cqw`, '--space': `${((theme.zone.bottom - theme.zone.top) / SCENE.height) * 100}cqh`,
+    // Dans l'album et à la fin, la scène est coupée en 4 sur 5 autour de l'objet qui s'ouvre.
+    '--end': percent(Math.min(1, Math.max(0, (theme.opening.y + MARGIN - SCENE.width * 0.625) / (SCENE.height - SCENE.width * 1.25))), 1),
+    '--sv-closed': `url(${IMG}/ferme.webp)`, '--sv-open': `url(${IMG}/ouvert.webp)`,
   } as CSSProperties;
 
   return (
@@ -58,12 +60,18 @@ export const siteOf = (theme: Theme) => function Baptism({ event, preview = fals
               <source src={`${IMG}/ouverture.webm`} type="video/webm" />
               <source src={`${IMG}/ouverture.mp4`} type="video/mp4" />
             </video>
+            {cover && theme.photo.shape === 'arch' && (
+              <div className="framed" aria-hidden="true">
+                <img src={cover} alt="" style={{ left: percent(theme.photo.left, SCENE.width), top: percent(theme.photo.top + MARGIN, SCENE.height), width: percent(theme.photo.width, SCENE.width), height: percent(theme.photo.height, SCENE.height) }} />
+                <img className="flowers" src={`${IMG}/cadre.webp`} alt="" />
+              </div>
+            )}
             <button type="button" className="gift" aria-label={`Ouvrir l’invitation : ${invite} ${named ? title : ''}`.trim()}>
               <span className="card label">{hosts && <b>{hosts}</b>}<span>{hosts ? invite.replace(/ (à un|au) .*/, '') : 'Vous êtes invités'} à un baptême</span></span>
-              <span className="spot" style={{ left: percent(theme.opening.x, SCENE.width), top: percent(theme.opening.y, SCENE.height) }}><Finger /></span>
+              <span className="spot" style={{ left: percent(theme.opening.x, SCENE.width), top: percent(theme.opening.y + MARGIN, SCENE.height) }}><Finger /></span>
               <span className="hint">{theme.opening.hint}</span>
             </button>
-            <div className="words" style={{ top: percent(theme.zone.top, SCENE.height), height: percent(theme.zone.bottom - theme.zone.top, SCENE.height) }}>
+            <div className="words" style={{ top: percent(theme.zone.top + MARGIN, SCENE.height), height: percent(theme.zone.bottom - theme.zone.top, SCENE.height) }}>
               {phase === 'BEFORE' ? <p>{hosts && <b>{hosts}</b>} {invite}</p> : <p>{phase === 'DURING' ? 'C’est aujourd’hui !' : 'Merci d’avoir été là'}</p>}
               <h1 className={named ? 'script' : 'script soon'} tabIndex={-1}>{name}</h1>
               {phase === 'BEFORE'
@@ -74,7 +82,7 @@ export const siteOf = (theme: Theme) => function Baptism({ event, preview = fals
           </div>
         </section>
 
-        {cover && <section className="portrait"><div className="ring rv"><img src={cover} alt={named ? title : 'Notre bébé'} /></div></section>}
+        {cover && theme.photo.shape === 'medal' && <section className="portrait"><div className="ring rv"><img src={cover} alt={named ? title : 'Notre bébé'} /></div></section>}
 
         {phase !== 'BEFORE' ? <Feast event={event} look={look} preview={preview} /> : (
           <>

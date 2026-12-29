@@ -55,11 +55,10 @@ Essayer avec un à quatre moments, des prénoms longs, sans photo, et un mariage
 
 ### Ajouter un modèle de baptême
 
-Les modèles de baptême partagent le même site, la même affiche et la même vidéo (`web/src/templates/bapteme/`). Un modèle n'est donc qu'un thème : un fichier comme `calebasse.ts` (écriture, couleurs, place des prénoms sur la scène, objet à toucher, album) et ses images.
+Les modèles de baptême partagent le même site, la même affiche et la même vidéo (`web/src/templates/bapteme/`). Un modèle n'est donc qu'un thème dans `themes.ts` (écriture, couleurs, place des mots et de la photo sur la scène, objet à toucher, album) et ses images. Les mesures se prennent sur le milieu de la scène (1080 × 1920) ; elle continue de 210 points en haut et en bas.
 
-1. La scène, filmée sur 1080 × 2340 : `ferme.webp`, `ouvert.webp`, `ouverture.webm` et `.mp4`, `objet.webp` (cache la date), `reponse.webp` dans `public/templates/bapteme/<id>/` ; `affiche.jpg`, `feuille.jpg`, `decor.mp4` et `musique.m4a` dans `assets/bapteme/<id>/`.
-2. Le thème dans `templates/index.ts` (`BAPTISMS`) et `scripts/posters-entry.ts`.
-3. Le style, comme aux points 4 et 5 ci-dessus.
+1. La scène, sur 1080 × 2340 : `ferme.webp`, `ouvert.webp`, `ouverture.webm` et `.mp4`, `objet.webp` (cache la date), `reponse.webp` dans `public/templates/bapteme/<id>/` ; `scene.jpg` (la scène ouverte), `decor.mp4` (l'ouverture filmée, 1080 × 1920) et `musique.m4a` dans `assets/bapteme/<id>/`. Si la photo se glisse dans une arche dessinée, `cadre.webp` dans les deux dossiers : la scène, percée à la place de la photo.
+2. Le thème dans `THEMES` : le site, l'affiche, la vidéo et les vignettes le prennent là.
 
 Essayer avec un prénom court, des jumeaux, un prénom gardé secret, une photo, et une famille chrétienne.
 
@@ -73,7 +72,7 @@ Le client voit la vraie affiche se remplir pendant qu'il écrit. `scripts/poster
 
 ### Les albums
 
-Chaque modèle a son objet, choisi par `LOOK.album` : cadres (`frames`), livre (`book`), enveloppe (`letters`), dépliant (`folding`), corde (`line`), médaillon (`lockets`), lanterne (`lanterns`), volets (`shutters`), rouleau (`scroll`), et pour un baptême calebasse (`calabash`), lune (`moon`) et voile (`veil`). `Album.tsx` tient ce qui est commun : chapitres, flèches, clavier, photo en grand, mosaïque. L'objet ne reçoit que les pages et la page ouverte.
+Chaque modèle a son objet, choisi par `LOOK.album` : cadres (`frames`), livre (`book`), enveloppe (`letters`), dépliant (`folding`), corde (`line`), médaillon (`lockets`), lanterne (`lanterns`), volets (`shutters`), rouleau (`scroll`), et pour un baptême des photos qui sortent de leur objet (`Keepsake`) : `layette`, `hands`, `lace`, `bow`, `clouds`, `garland`, `thread`. `Album.tsx` tient ce qui est commun : chapitres, flèches, clavier, photo en grand, mosaïque. L'objet ne reçoit que les pages et la page ouverte.
 
 ## Contrat
 

@@ -32,9 +32,13 @@ export const MODELS: Record<Party, Model[]> = { WEDDING: [
   { style: 'MOUCHARABIEH', name: 'Moucharabieh', about: 'Des portes de cèdre s’ouvrent sur une cour.', muslim: true },
   { style: 'MANUSCRIT_ENLUMINE', name: 'Manuscrit enluminé', about: 'Un livre ancien, bleu, or et vermillon.', muslim: true },
 ], BAPTISM: [
-  { style: 'CALEBASSE', name: 'Calebasse', about: 'Sur un pagne tissé, la calebasse s’ouvre et la lumière monte.' },
-  { style: 'BERCEAU_LUNE', name: 'Berceau de lune', about: 'Les nuages s’écartent, la couverture se soulève.' },
-  { style: 'VOILE_FLEURI', name: 'Voile et fleurs', about: 'Le voile du berceau s’écarte, noué de fleurs blanches.' },
+  { style: 'TROUSSEAU_BRODE', name: 'Trousseau brodé', about: 'Le prénom est brodé sur la couverture du bébé.' },
+  { style: 'MAINS_FAMILLE', name: 'Mains de la famille', about: 'La main du bébé dans celles de ses parents.' },
+  { style: 'PORTRAIT_FLEURI', name: 'Portrait fleuri', about: 'La photo du bébé dans une arche de roses et d’hibiscus.' },
+  { style: 'BRODERIE_BAZIN', name: 'Broderie sur bazin', about: 'Un bazin blanc brodé d’or et de bleu.' },
+  { style: 'LETTRE_DENTELLE', name: 'Lettre en dentelle', about: 'Une carte sort de son enveloppe bordée de dentelle.' },
+  { style: 'GRAND_NOEUD', name: 'Grand nœud', about: 'Un ruban de satin rose qui se dénoue.' },
+  { style: 'NUAGES_RELIEF', name: 'Nuages en relief', about: 'Des nuages sculptés, une lune et des étoiles dorées.' },
 ] };
 export const ALL_MODELS = Object.values(MODELS).flat();
 export const partyOf = (style: Style): Party => (MODELS.BAPTISM.some((m) => m.style === style) ? 'BAPTISM' : 'WEDDING');

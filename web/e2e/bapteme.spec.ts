@@ -8,9 +8,13 @@ const open = async (page: Page, ...args: string[]) => {
 };
 
 const MODELS = [
-  { style: 'CALEBASSE', reply: 'Touchez la calebasse pour répondre' },
-  { style: 'BERCEAU_LUNE', reply: 'Touchez la lune pour répondre' },
-  { style: 'VOILE_FLEURI', reply: 'Touchez le berceau pour répondre' },
+  { style: 'TROUSSEAU_BRODE', reply: 'Touchez le bonnet pour répondre' },
+  { style: 'MAINS_FAMILLE', reply: 'Touchez la petite main pour répondre' },
+  { style: 'LETTRE_DENTELLE', reply: 'Touchez l’enveloppe pour répondre' },
+  { style: 'GRAND_NOEUD', reply: 'Touchez le nœud pour répondre' },
+  { style: 'NUAGES_RELIEF', reply: 'Touchez la lune pour répondre' },
+  { style: 'PORTRAIT_FLEURI', reply: 'Touchez l’hibiscus pour répondre' },
+  { style: 'BRODERIE_BAZIN', reply: 'Touchez l’aiguille pour répondre' },
 ];
 for (const { style, reply } of MODELS) {
   test(`${style} s’ouvre, l’objet découvre la date et l’invité répond`, async ({ page }) => {
@@ -39,7 +43,7 @@ for (const { style, reply } of MODELS) {
 
 test('sans animation et sans prénom, tout reste lisible', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await open(page, 'CHRISTIAN', 'CALEBASSE', 'secret');
+  await open(page, 'CHRISTIAN', 'TROUSSEAU_BRODE', 'secret');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Un prénom sera donné');
   await expect(page.getByText('Marc 10:14')).toBeVisible();
   // Le prénom n'est écrit nulle part, pas même dans le code de la page.
