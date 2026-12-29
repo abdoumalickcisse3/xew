@@ -30,7 +30,7 @@ jobs:
       # Le téléphone simulé voit l'ordinateur à cette adresse.
       EXPO_PUBLIC_API_URL: http://10.0.2.2:8080
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 25, cache: maven }
       - name: Lancer le backend
