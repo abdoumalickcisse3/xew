@@ -49,6 +49,7 @@ test('une surprise sans animation : le secret est dit, l’âge caché ne l’es
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 'OTHER', 'UNE_JOURNAL', 'surprise');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chut, Awa ne sait rien');
+  await expect(page.locator('.scene video'), 'le journal est déplié').toHaveCSS('opacity', '0');
   await expect(page.locator('#infos')).toContainText('Tout le monde caché à 19 h 30');
   expect(await page.content()).not.toMatch(/40.ans/);
 });

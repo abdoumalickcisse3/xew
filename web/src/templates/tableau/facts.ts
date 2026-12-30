@@ -50,9 +50,16 @@ export function nameFit(lines: string[], theme: Theme, room: { width: number; he
 
 /** La taille du titre d'un journal : il remplit sa place sans couper un mot. */
 export function headlineFit(headline: string, theme: Theme, room: { width: number; height: number }, largest: number) {
-  const { widest: word } = lettersOf(headline.split(' '), theme.font);
-  const { widest: line } = lettersOf([headline], theme.font);
-  const fits = (size: number) => size * word <= room.width && Math.ceil((size * line * 1.14) / room.width) * size * 1.06 <= room.height;
+  const wide = (text: string) => lettersOf([text], theme.font).widest * 1.04;
+  // On va à la ligne comme la page : l'espace insécable ne se coupe pas.
+  const rows = (size: number) => headline.split(' ').reduce<string[]>((lines, word) => {
+    const longer = [lines.at(-1), word].filter(Boolean).join(' ');
+    return size * wide(longer) <= room.width ? [...lines.slice(0, -1), longer] : [...lines, word];
+  }, ['']).filter(Boolean);
+  const fits = (size: number) => {
+    const lines = rows(size);
+    return lines.every((line) => size * wide(line) <= room.width) && lines.length * size * 1.06 <= room.height;
+  };
   let size = largest;
   while (size > 24 && !fits(size)) size -= 2;
   return size;
