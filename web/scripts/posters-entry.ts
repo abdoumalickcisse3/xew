@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
 import type { Moment, PublicEvent } from '@/lib/api';
-import { BERCEAU_LUNE } from '@/templates/bapteme/berceau-lune';
-import { CALEBASSE } from '@/templates/bapteme/calebasse';
 import { posterOf } from '@/templates/bapteme/poster';
-import { VOILE_FLEURI } from '@/templates/bapteme/voile-fleuri';
+import type { Theme } from '@/templates/bapteme/theme';
+import { THEMES } from '@/templates/bapteme/themes';
 import { drawInvitation as coffret } from '@/templates/coffret-nacre/poster';
 import { drawInvitation as enveloppe } from '@/templates/enveloppe-de-lumiere/poster';
 import { drawInvitation as ivoire } from '@/templates/ivoire-et-or/poster';
@@ -17,7 +16,7 @@ import { drawInvitation as portes } from '@/templates/portes-bordeaux/poster';
 const POSTERS = {
   BISMILLAH_OR: ivoire, PORTES_BORDEAUX: portes, ENVELOPPE_LUMIERE: enveloppe, NOEUD_EMERAUDE: noeud, PORTAIL_BOUGAINVILLIERS: portail,
   COFFRET_NACRE: coffret, NUIT_LANTERNES: nuit, MOUCHARABIEH: moucharabieh, MANUSCRIT_ENLUMINE: manuscrit,
-  CALEBASSE: posterOf(CALEBASSE), BERCEAU_LUNE: posterOf(BERCEAU_LUNE), VOILE_FLEURI: posterOf(VOILE_FLEURI),
+  ...(Object.fromEntries(Object.entries(THEMES).map(([style, theme]: [string, Theme]) => [style, posterOf(theme)])) as Record<keyof typeof THEMES, ReturnType<typeof posterOf>>),
 };
 export const STYLES = Object.keys(POSTERS) as (keyof typeof POSTERS)[];
 

@@ -45,8 +45,8 @@ test('la fiche fait l’aller-retour sans perdre ce que le formulaire ne montre 
 
 test('un baptême a ses étapes, ses modèles, et un prénom qui peut attendre', () => {
   const started: Answers = { ...full, ...changeParty(full, 'BAPTISM') };
-  expect(started).toMatchObject({ moments: [], style: 'CALEBASSE' });
-  expect(modelsFor(started)).toHaveLength(3);
+  expect(started).toMatchObject({ moments: [], style: 'TROUSSEAU_BRODE' });
+  expect(modelsFor(started)).toHaveLength(7);
   expect(firstGap(started, TODAY)?.step).toBe('bebe');
   const secret: Answers = { ...started, baby: { gender: 'GIRL', secret: true, names: ['Mariama', ''], parents: ['Awa Diop', ''], sponsors: ['', ''] }, moments: [at('Cérémonie du prénom')] };
   expect(firstGap({ ...secret, baby: { ...secret.baby, parents: ['', ''] } }, TODAY)?.step).toBe('parents');

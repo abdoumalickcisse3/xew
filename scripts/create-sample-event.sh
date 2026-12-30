@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Crée et publie une fête inventée, puis affiche l'adresse de son invitation.
-# Usage : create-sample-event.sh [MUSLIM|CHRISTIAN|OTHER] [style, par exemple PORTES_BORDEAUX ou CALEBASSE] [secret]
+# Usage : create-sample-event.sh [MUSLIM|CHRISTIAN|OTHER] [style, par exemple PORTES_BORDEAUX ou TROUSSEAU_BRODE] [secret]
 set -euo pipefail
 API=${XEW_API_URL:-http://localhost:8080} WEB=${XEW_WEB_URL:-http://localhost:3000}
 appel() { curl -sS --fail-with-body -X POST "$API/api/v1/events$1" -H "Authorization: Bearer $XEW_ADMIN_TOKEN" -H 'Content-Type: application/json' -d "${2:-}"; }
 jour() { node -p "new Date(Date.now() + $1 * 864e5).toISOString().slice(0, 10)"; }
 # Un style de baptême donne un baptême. « secret » en troisième mot : le prénom n'est pas encore dit.
 case "${2:-}" in
-  CALEBASSE|BERCEAU_LUNE|VOILE_FLEURI)
+  TROUSSEAU_BRODE|MAINS_FAMILLE|LETTRE_DENTELLE|GRAND_NOEUD|NUAGES_RELIEF|PORTRAIT_FLEURI|BRODERIE_BAZIN)
     prenoms='"Mariama"' secret=false
     [ "${3:-}" = secret ] && prenoms='' secret=true
     fete="\"type\": \"BAPTISM\", \"names\": [$prenoms],

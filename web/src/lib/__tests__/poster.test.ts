@@ -9,7 +9,7 @@ const moments = [
   { name: 'Réception', main: false, date: '2027-06-12', time: '19:30', place: 'Les Almadies, Dakar' },
 ];
 
-const BAPTISMS = ['CALEBASSE', 'BERCEAU_LUNE', 'VOILE_FLEURI'];
+const BAPTISMS = ['TROUSSEAU_BRODE', 'MAINS_FAMILLE', 'LETTRE_DENTELLE', 'GRAND_NOEUD', 'NUAGES_RELIEF', 'PORTRAIT_FLEURI', 'BRODERIE_BAZIN'];
 const draws = async (event: object) => {
   const image = await (await drawPoster({ slug: 'essai', site: true, religion: 'MUSLIM', photos: [], moments, ...event } as unknown as Parameters<typeof drawPoster>[0], FORMATS.story)).arrayBuffer();
   expect(image.byteLength).toBeGreaterThan(10_000);

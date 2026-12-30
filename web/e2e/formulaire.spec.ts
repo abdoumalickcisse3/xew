@@ -146,7 +146,7 @@ test('un baptême se prépare avec un prénom secret, que la famille dévoile le
   await button(page, /^Le site complet/).click();
   await next(page);
   await expect(page.locator('.strip .here .affiche')).toContainText('Un prénom');
-  await expect(page.locator('.named small')).toHaveText('1 sur 3');
+  await expect(page.locator('.named small')).toHaveText('1 sur 7');
   await next(page);
   await giveNumber(page, phone);
   await expect(page.locator('.sum')).toContainText('Prénom gardé secret');

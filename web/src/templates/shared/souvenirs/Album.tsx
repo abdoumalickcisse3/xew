@@ -22,9 +22,13 @@ const PIECES: Record<AlbumKind, { Piece: (p: PieceProps) => ReactNode; hint: str
   lockets: { Piece: Lockets, hint: 'Touchez le médaillon pour l’ouvrir', start: -1 },
   lanterns: { Piece: Lanterns, hint: 'Touchez la lanterne pour l’allumer', start: -1 },
   shutters: { Piece: Shutters, hint: 'Touchez les volets pour les ouvrir', start: -1 },
-  calabash: { Piece: Keepsake, hint: 'Touchez la calebasse pour sortir les photos', start: -1 },
-  moon: { Piece: Keepsake, hint: 'Touchez les nuages pour voir les photos', start: -1 },
-  veil: { Piece: Keepsake, hint: 'Touchez le voile pour voir les photos', start: -1 },
+  layette: { Piece: Keepsake, hint: 'Touchez la couverture pour voir les photos', start: -1 },
+  hands: { Piece: Keepsake, hint: 'Touchez les mains pour voir les photos', start: -1 },
+  lace: { Piece: Keepsake, hint: 'Touchez l’enveloppe pour sortir les photos', start: -1 },
+  bow: { Piece: Keepsake, hint: 'Touchez le nœud pour voir les photos', start: -1 },
+  clouds: { Piece: Keepsake, hint: 'Touchez les nuages pour voir les photos', start: -1 },
+  garland: { Piece: Keepsake, hint: 'Touchez les fleurs pour voir les photos', start: -1 },
+  thread: { Piece: Keepsake, hint: 'Touchez la broderie pour voir les photos', start: -1 },
   scroll: { Piece: Scroll, hint: 'Glissez le doigt pour dérouler le manuscrit', start: 0 },
 };
 

@@ -81,8 +81,9 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
     if (note || opened || wanted) return;
     try {
       const kept = JSON.parse(localStorage.getItem(DRAFT) ?? 'null') as { answers: Answers; id?: string } | null;
-      // Un brouillon d'avant le baptême n'a pas toutes les cases.
+      // Un vieux brouillon n'a pas toutes les cases, et son modèle n'existe peut-être plus.
       const answers = kept?.answers && { ...EMPTY, ...kept.answers };
+      if (answers && answers.party === 'BAPTISM') answers.style = modelOf(answers.style, 'BAPTISM').style;
       if (answers && who(answers)) setDraft({ ...kept, answers });
     } catch { /* Un brouillon illisible ne doit pas bloquer la page. */ }
   }, []);
