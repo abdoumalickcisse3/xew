@@ -29,6 +29,11 @@ const PIECES: Record<AlbumKind, { Piece: (p: PieceProps) => ReactNode; hint: str
   clouds: { Piece: Keepsake, hint: 'Touchez les nuages pour voir les photos', start: -1 },
   garland: { Piece: Keepsake, hint: 'Touchez les fleurs pour voir les photos', start: -1 },
   thread: { Piece: Keepsake, hint: 'Touchez la broderie pour voir les photos', start: -1 },
+  candles: { Piece: Keepsake, hint: 'Touchez les bougies pour voir les photos', start: -1 },
+  shirt: { Piece: Keepsake, hint: 'Touchez le maillot pour voir les photos', start: -1 },
+  tulle: { Piece: Keepsake, hint: 'Touchez les voiles pour voir les photos', start: -1 },
+  newspaper: { Piece: Keepsake, hint: 'Touchez le journal pour voir les photos', start: -1 },
+  prints: { Piece: Keepsake, hint: 'Touchez les photos pour les étaler', start: -1 },
   scroll: { Piece: Scroll, hint: 'Glissez le doigt pour dérouler le manuscrit', start: 0 },
 };
 

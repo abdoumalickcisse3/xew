@@ -167,6 +167,53 @@ test('un baptême se prépare avec un prénom secret, que la famille dévoile le
   expect(await (await page.request.get(site)).text()).toContain('Baptême de Mariama');
 });
 
+test('les amis préparent un anniversaire surprise, et les invités gardent le secret', async ({ page, browser }) => {
+  test.setTimeout(120_000);
+  const phone = newPhone();
+  await page.goto('/creer');
+  await button(page, 'Créer mon invitation').click();
+  await button(page, /Un anniversaire/).click();
+  await page.getByLabel('Son prénom').fill('Awa');
+  await next(page);
+  await expect(page.locator('.foot')).toContainText('l’âge');
+  await page.getByLabel('Son âge').fill('40');
+  await expect(page.locator('.proof')).toContainText('Awa a 40 ans');
+  await button(page, /^Ne pas dire l’âge/).click();
+  await next(page);
+  await button(page, /^Ses proches/).click();
+  await page.getByLabel('Vos prénoms').fill('Bineta et Cheikh');
+  await page.getByLabel(/^Tout le monde caché/).fill('19:30');
+  await expect(page.locator('.proof')).toContainText('Chut, Awa ne sait rien');
+  await next(page);
+  await button(page, /^Dîner/).click();
+  await next(page);
+  await when(page, '12', '20:00', 'Les Almadies');
+  await page.getByLabel(/^La tenue/).fill('Une touche de rouge');
+  await button(page, /^Demander les allergies/).click();
+  await next(page);
+  await button(page, /^Le site complet/).click();
+  await next(page);
+  await expect(page.locator('.named small')).toHaveText('1 sur 5');
+  await button(page, 'Modèle suivant').click();
+  await expect(page.locator('.strip .here .affiche')).toContainText('ne sait rien');
+  await next(page);
+  await expect(page.locator('.page')).toContainText('jamais celui de la personne fêtée');
+  await giveNumber(page, phone);
+  await expect(page.locator('.sum')).toContainText('L’âge reste secret');
+  await expect(page.locator('.sum')).not.toContainText('Cérémonie');
+  await button(page, /^Les prénoms et les dates sont justes/).click();
+  await next(page);
+  const reference = (await page.locator('.wave').textContent())!.match(/XEW-\d+/)![0];
+  await next(page);
+  const office = await team(browser);
+  await office.locator('article', { hasText: reference }).getByRole('button', { name: 'J’ai reçu l’argent' }).click();
+  await expect(title(page)).toContainText('Paiement reçu', { timeout: 20_000 });
+  await next(page);
+  const site = await (await page.request.get((await page.getByRole('link', { name: 'Voir le site' }).getAttribute('href'))!)).text();
+  expect(site).toContain('Gardez le secret');
+  expect(site, 'l’âge caché ne part pas avec la page').not.toMatch(/40\s?ans/);
+});
+
 test('un message vocal devient une fiche que le client retrouve', async ({ browser }) => {
   const phone = newPhone();
   // Un vrai micro n'existe pas ici : le navigateur en joue un.

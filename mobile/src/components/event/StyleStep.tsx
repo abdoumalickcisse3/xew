@@ -14,15 +14,15 @@ import { Press } from '@/components/ui/Press';
 import { Txt } from '@/components/ui/Txt';
 
 const GROUPS = { MUSLIM: 'Musulman', CHRISTIAN: 'Chrétien', MODERN: 'Moderne' } as const;
-type Group = keyof typeof GROUPS | 'BAPTISM';
+type Group = keyof typeof GROUPS | 'BAPTISM' | 'BIRTHDAY';
 const STYLES = Object.keys(palettes) as Style[];
 
 /** Écran « Style » du prototype. Un modèle touché est gardé, puis on passe aux photos. */
 export function StyleStep({ sheet, language, talking, onChange, tell, onDone }: StepProps & { onDone: () => void }) {
   const { type, style, religion, names } = sheet.details;
-  // Un baptême a ses propres modèles : rien à trier.
-  const baptism = type === 'BAPTISM';
-  const usual: Group = baptism ? 'BAPTISM' : religion === 'MUSLIM' || religion === 'CHRISTIAN' ? religion : 'MODERN';
+  // Un baptême et un anniversaire ont leurs propres modèles : rien à trier.
+  const own = type === 'BAPTISM' || type === 'BIRTHDAY' ? type : undefined;
+  const usual: Group = own ?? (religion === 'MUSLIM' || religion === 'CHRISTIAN' ? religion : 'MODERN');
   const [group, setGroup] = useState<Group>(!style || palettes[style].groups.includes(usual) ? usual : (palettes[style].groups[0] as Group));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -55,7 +55,7 @@ export function StyleStep({ sheet, language, talking, onChange, tell, onDone }: 
   return (
     <View style={{ gap: 14 }}>
       {!talking && <Prompt clip="style" language={language} wolof="Léegi, tànnal sa model ! Bi la gëna neex, bësal ci kawam." french="Choisis un modèle pour ton invitation. Touche celui que tu préfères." />}
-      {!baptism && <View style={styles.groups}>
+      {!own && <View style={styles.groups}>
         {(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((g) => (
           <Press key={g} label={GROUPS[g]} accessibilityState={{ selected: g === group }} hitSlop={5} onPress={() => setGroup(g)} style={[styles.group, g === group && { backgroundColor: colors.petrole }]}>
             <Txt size={13} weight={500} color={g === group ? colors.blanc : colors.petrole}>{GROUPS[g]}</Txt>

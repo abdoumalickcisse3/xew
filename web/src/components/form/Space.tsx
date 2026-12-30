@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { decide, type FromGuest, finish, type Guests, guests, locate, type Ready, removePhoto, reveal } from '@/app/(form)/creer/actions';
+import { of } from '@/templates/anniversaire/facts';
 import type { Files, Party } from '@/lib/customer';
 import { shrink } from '@/lib/shrink';
-import { fromParty, twins, who } from './sheet';
+import { fromParty, heroes, twins, who } from './sheet';
 import { I, Row, whatsApp } from './ui';
 
 const MOST = 40;
@@ -129,7 +130,7 @@ export function ReadyToShare({ party, onChange, onExpired, onPhotos, onEdit }: R
   const names = who(answers);
   const { party: kind, baby } = answers;
   const hosts = baby.parents.filter(Boolean).join(' et ');
-  const news = kind === 'WEDDING' ? `${names} se marient !` : baby.secret ? `Baptême chez ${hosts} : ${twins(answers) ? 'deux prénoms seront donnés' : 'un prénom sera donné'}.` : `Baptême de ${names}.`;
+  const news = kind === 'WEDDING' ? `${names} se marient !` : kind === 'BIRTHDAY' ? `${answers.birthday.host === 'SURPRISE' ? 'Chut, c’est une surprise ! ' : ''}Anniversaire ${of(heroes(answers).join(' et '))}.` : baby.secret ? `Baptême chez ${hosts} : ${twins(answers) ? 'deux prénoms seront donnés' : 'un prénom sera donné'}.` : `Baptême de ${names}.`;
   const site = answers.pack !== 'FILES';
   const base = `/apercu/${ready.files.token}`;
   const link = () => `${location.origin}/i/${slug}`;
@@ -150,7 +151,7 @@ export function ReadyToShare({ party, onChange, onExpired, onPhotos, onEdit }: R
       <div className="list">
         {ORDER.filter((k) => ready.files.ready.includes(k)).map((k) => {
           const piece = PIECES[k]!;
-          return <a key={k} className="file" href={`${base}/${piece.file}?v=${version}`} download={`${piece.saved}-${answers.party === 'WEDDING' ? 'mariage' : 'bapteme'}${piece.file.slice(piece.file.lastIndexOf('.'))}`}><span><strong>{piece.name}</strong><small>{piece.about}</small></span><I n="down" /></a>;
+          return <a key={k} className="file" href={`${base}/${piece.file}?v=${version}`} download={`${piece.saved}-${{ WEDDING: 'mariage', BAPTISM: 'bapteme', BIRTHDAY: 'anniversaire' }[kind]}${piece.file.slice(piece.file.lastIndexOf('.'))}`}><span><strong>{piece.name}</strong><small>{piece.about}</small></span><I n="down" /></a>;
         })}
       </div>
       {ready.files.ready.includes('VIDEO') && <p className="fine">La vidéo se fabrique quand tu la demandes : attends une minute la première fois.</p>}
@@ -219,8 +220,8 @@ function FromGuests({ party, souvenirs, onExpired }: { party: Party; souvenirs: 
       {error && <p className="err" role="alert">{error}</p>}
       {news && (news.replies.total === 0 ? <p className="sub">Personne n’a encore répondu. Envoie le lien, les réponses arrivent ici.</p> : (
         <>
-          <p className="count"><b>{news.replies.people}</b> {news.replies.people > 1 ? 'personnes viennent' : 'personne vient'}, <b>{news.replies.total}</b> {news.replies.total > 1 ? 'réponses' : 'réponse'}</p>
-          <ul className="replies">{news.replies.replies.map((r, i) => <li key={i}><strong>{r.name}</strong><span>{r.attending ? (r.partySize > 1 ? `Vient à ${r.partySize}` : 'Vient') : 'Ne vient pas'}</span>{r.message && <p>{r.message}</p>}</li>)}</ul>
+          <p className="count"><b>{news.replies.people}</b> {news.replies.people > 1 ? 'personnes viennent' : 'personne vient'}{news.replies.children > 0 && `, dont ${news.replies.children} ${news.replies.children > 1 ? 'enfants' : 'enfant'}`}, <b>{news.replies.total}</b> {news.replies.total > 1 ? 'réponses' : 'réponse'}</p>
+          <ul className="replies">{news.replies.replies.map((r, i) => <li key={i}><strong>{r.name}</strong><span>{r.attending ? (r.partySize > 1 ? `Vient à ${r.partySize}` : 'Vient') : 'Ne vient pas'}{r.children > 0 && `, dont ${r.children} ${r.children > 1 ? 'enfants' : 'enfant'}`}</span>{r.allergies && <p>Allergies : {r.allergies}</p>}{r.message && <p>{r.message}</p>}</li>)}</ul>
         </>
       ))}
       {news && news.waiting.length > 0 && (

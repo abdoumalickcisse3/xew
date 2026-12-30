@@ -13,7 +13,8 @@ import { SealedReply } from '../shared/SealedReply';
 import { About, Dress, Feast, type Look, Preparations, Shortcuts, Story, thanks } from '../shared/souvenirs/sections';
 import { BIRTH_VERSES } from '../shared/verses';
 import { Animations } from './Animations';
-import { baptismFacts } from './facts';
+import { goodToKnow } from '../anniversaire/facts';
+import { headlineFit, nameFit, siteFacts, written } from './facts';
 import { ObjectDate } from './ObjectDate';
 import { MARGIN, SCENE, type Theme } from './theme';
 import '../shared/fonts.css';
@@ -22,11 +23,14 @@ import './style.css';
 
 const percent = (n: number, of: number) => `${(n / of) * 100}%`;
 
-/** Le site d'un baptême. Le thème donne la scène filmée, les couleurs et les objets ; tout le reste vient de la fiche. */
-export const siteOf = (theme: Theme) => function Baptism({ event, preview = false }: { event: PublicEvent; preview?: boolean }) {
-  const { moments, main, date, place, religion, cover, gallery, location, maps, yango, lines, named, title, hosts, invite, sponsors, event: party } = baptismFacts(event);
-  const IMG = `/templates/bapteme/${theme.id}`;
-  const verse = religion === 'OTHER' ? null : BIRTH_VERSES[religion];
+/** Le site d'un baptême ou d'un anniversaire. Le thème donne la scène filmée, les couleurs et les objets ; tout le reste vient de la fiche. */
+export const siteOf = (theme: Theme) => function Site({ event, preview = false }: { event: PublicEvent; preview?: boolean }) {
+  const { moments, main, date, place, religion, cover, gallery, location, maps, yango, lines: told, named, title, hosts, invite, note, number, headline, ...words } = siteFacts(event);
+  const IMG = `/templates/${theme.id}`;
+  const lines = written(told, theme);
+  const know = goodToKnow(event);
+  // Une grande personne et un enfant n'ont pas de verset : il parle d'une naissance.
+  const verse = religion === 'OTHER' || event.type !== 'BAPTISM' ? null : BIRTH_VERSES[religion];
   const { phase } = event;
 
   const Title = ({ small, children }: { small: string; children: string }) => (
@@ -36,18 +40,28 @@ export const siteOf = (theme: Theme) => function Baptism({ event, preview = fals
   const name = <>{lines.map((l, i) => <span key={i}>{l}{' '}</span>)}</>;
   const seal = <img className="seal" src={`${IMG}/reponse.webp`} alt="" loading="lazy" />;
 
+  /** Une taille prise sur l'image, qui grandit et rétrécit avec elle. */
+  const scaled = (n: number) => `${((n / SCENE.width) * 100).toFixed(2)}cqw`;
+  const { zone, head } = theme, space = zone.bottom - zone.top;
+  const spot = (z: typeof zone) => ({ top: percent(z.top + MARGIN, SCENE.height), height: percent(z.bottom - z.top, SCENE.height), left: percent((SCENE.width - z.width) / 2, SCENE.width), width: percent(z.width, SCENE.width) });
+  const above = phase === 'BEFORE' ? (hosts || invite) && <p>{hosts && <b>{hosts}</b>} {invite}</p> : <p>{phase === 'DURING' ? 'C’est aujourd’hui !' : 'Merci d’avoir été là'}</p>;
+  const below = phase === 'BEFORE'
+    ? note && <p className="note">{note.label ? <>{note.label} : <b>{note.text}</b></> : note.text}</p>
+    : <p>{phase === 'DURING' ? 'Entrez dans la fête' : event.keepsMemories ? 'Une place vous attend dans l’album' : words.thanks}</p>;
+  const down = <a className="down" href={phase === 'BEFORE' ? '#date' : phase === 'DURING' ? '#maintenant' : event.keepsMemories ? '#album' : '#merci'} aria-label="Continuer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg></a>;
+
   const style = {
     ...Object.fromEntries(Object.entries(theme.colors).map(([k, v]) => [`--${k.toLowerCase()}`, v])),
-    '--script': `'${theme.font}'`, '--letters': lettersOf(lines, theme.font).widest, '--rows': lines.length, '--grow': theme.grow, '--room': `${(theme.zone.width / SCENE.width) * 100}cqw`, '--space': `${((theme.zone.bottom - theme.zone.top) / SCENE.height) * 100}cqh`,
+    '--script': `'${theme.font}'`, '--letters': lettersOf(lines, theme.font).widest, '--rows': lines.length, '--grow': theme.grow, '--room': `${(zone.width / SCENE.width) * 100}cqw`, '--space': `${(space / SCENE.height) * 100}cqh`,
     // Dans l'album et à la fin, la scène est coupée en 4 sur 5 autour de l'objet qui s'ouvre.
     '--end': percent(Math.min(1, Math.max(0, (theme.opening.y + MARGIN - SCENE.width * 0.625) / (SCENE.height - SCENE.width * 1.25))), 1),
     '--sv-closed': `url(${IMG}/ferme.webp)`, '--sv-open': `url(${IMG}/ouvert.webp)`,
   } as CSSProperties;
 
   return (
-    <div className={`bapteme ${theme.id}`} style={style}>
+    <div className={['tableau', theme.layout, theme.night && 'night'].filter(Boolean).join(' ')} style={style}>
       <noscript>
-        <style>{'.bapteme .gift,.bapteme .reveal,.bapteme .press{display:none!important}.bapteme .rv,.bapteme .words{opacity:1!important;transform:none!important}.bapteme .hidden-date,.bapteme .after{visibility:visible!important;height:auto!important;opacity:1!important}.bapteme .unfold{grid-template-rows:1fr!important;visibility:visible!important}'}</style>
+        <style>{'.tableau .gift,.tableau .reveal,.tableau .press{display:none!important}.tableau .rv,.tableau .words{opacity:1!important;transform:none!important}.tableau .hidden-date,.tableau .after{visibility:visible!important;height:auto!important;opacity:1!important}.tableau .unfold{grid-template-rows:1fr!important;visibility:visible!important}'}</style>
       </noscript>
       <Animations />
       <canvas className="wind" aria-hidden="true" />
@@ -61,24 +75,44 @@ export const siteOf = (theme: Theme) => function Baptism({ event, preview = fals
               <source src={`${IMG}/ouverture.mp4`} type="video/mp4" />
             </video>
             {cover && theme.photo.shape === 'arch' && (
-              <div className="framed" aria-hidden="true">
+              <div className={theme.photo.gray ? 'framed gray' : 'framed'} aria-hidden="true">
                 <img src={cover} alt="" style={{ left: percent(theme.photo.left, SCENE.width), top: percent(theme.photo.top + MARGIN, SCENE.height), width: percent(theme.photo.width, SCENE.width), height: percent(theme.photo.height, SCENE.height) }} />
                 <img className="flowers" src={`${IMG}/cadre.webp`} alt="" />
               </div>
             )}
-            <button type="button" className="gift" aria-label={`Ouvrir l’invitation : ${invite} ${named ? title : ''}`.trim()}>
-              <span className="card label">{hosts && <b>{hosts}</b>}<span>{hosts ? invite.replace(/ (à un|au) .*/, '') : 'Vous êtes invités'} à un baptême</span></span>
+            <button type="button" className="gift" aria-label={`Ouvrir l’invitation : ${words.spoken}`}>
+              <span className="card label">{hosts && <b>{hosts}</b>}<span>{words.card}</span></span>
               <span className="spot" style={{ left: percent(theme.opening.x, SCENE.width), top: percent(theme.opening.y + MARGIN, SCENE.height) }}><Finger /></span>
               <span className="hint">{theme.opening.hint}</span>
             </button>
-            <div className="words" style={{ top: percent(theme.zone.top + MARGIN, SCENE.height), height: percent(theme.zone.bottom - theme.zone.top, SCENE.height) }}>
-              {phase === 'BEFORE' ? <p>{hosts && <b>{hosts}</b>} {invite}</p> : <p>{phase === 'DURING' ? 'C’est aujourd’hui !' : 'Merci d’avoir été là'}</p>}
-              <h1 className={named ? 'script' : 'script soon'} tabIndex={-1}>{name}</h1>
-              {phase === 'BEFORE'
-                ? sponsors && <p className="sponsors">{sponsors.label} : <b>{sponsors.names}</b></p>
-                : <p>{phase === 'DURING' ? 'Entrez dans la fête' : event.keepsMemories ? 'Une place vous attend dans l’album' : 'Sa famille vous remercie de tout cœur'}</p>}
-              <a className="down" href={phase === 'BEFORE' ? '#date' : phase === 'DURING' ? '#maintenant' : event.keepsMemories ? '#album' : '#merci'} aria-label="Continuer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg></a>
-            </div>
+            {theme.layout === 'paper' ? (
+              <>
+                <div className="words" style={spot(zone)}>
+                  <p className="masthead">Le Grand Jour</p>
+                  <p className="dated">{longDate(date)}</p>
+                  <h1 className="script" tabIndex={-1} style={{ fontSize: scaled(headlineFit(headline, theme, { width: zone.width, height: space - 232 }, 128)) }}>{headline}</h1>
+                  {phase === 'BEFORE' ? <p>{words.spoken}</p> : above}
+                </div>
+                {head && <div className="words" style={spot(head)}>{phase !== 'BEFORE' && below}{down}</div>}
+              </>
+            ) : theme.layout === 'shirt' ? (
+              <>
+                {head && <div className="words" style={spot(head)}>{above}</div>}
+                <div className="words" style={spot(zone)}>
+                  <h1 className="script" tabIndex={-1} aria-label={title} style={{ fontSize: scaled(nameFit(lines, theme, { width: zone.width, height: space * (number === undefined ? 0.4 : lines.length > 1 ? 0.3 : 0.18) }, 190)) }}>{name}</h1>
+                  {number !== undefined && <p className="script number" style={{ fontSize: scaled(Math.min(space * 0.52, zone.width / (0.7 * String(number).length))) }}>{number}</p>}
+                  {below}
+                  {down}
+                </div>
+              </>
+            ) : (
+              <div className="words" style={spot(zone)}>
+                {above}
+                <h1 className={named ? 'script' : 'script soon'} tabIndex={-1}>{name}</h1>
+                {below}
+                {down}
+              </div>
+            )}
           </div>
         </section>
 
@@ -103,7 +137,7 @@ export const siteOf = (theme: Theme) => function Baptism({ event, preview = fals
             <ObjectDate image={`${IMG}/objet.webp`} hint={theme.date} date={longDate(date).replace(/^\S+\s/, '')}>
               <p className="script full">{weekday(date)}</p>
               <Countdown until={`${date}T${main.time ?? '00:00'}:00Z`} />
-              <a className="line" href={calendarLink(party, date, main.time, place)} target="_blank" rel="noopener">Ajouter à mon agenda</a>
+              <a className="line" href={calendarLink(words.event, date, main.time, place)} target="_blank" rel="noopener">Ajouter à mon agenda</a>
             </ObjectDate>
           </section>
 
@@ -125,12 +159,19 @@ export const siteOf = (theme: Theme) => function Baptism({ event, preview = fals
             </ol>
           </section>
 
+          {know.length > 0 && (
+            <section className="know" id="infos">
+              <Title small="Bon à savoir">Avant de venir</Title>
+              <dl className="card rv">{know.map((k) => <div key={k.title}><dt>{k.title}</dt><dd>{k.text}</dd></div>)}</dl>
+            </section>
+          )}
+
           <Dress event={event} look={look} />
 
           {gallery.length > 0 && (
             <section className="album" id="photos">
-              <Title small="Ses premiers jours">Nos photos</Title>
-              <Gallery photos={gallery} title={party} />
+              <Title small={words.photos[0]}>{words.photos[1]}</Title>
+              <Gallery photos={gallery} title={words.event} />
             </section>
           )}
 
@@ -159,16 +200,16 @@ export const siteOf = (theme: Theme) => function Baptism({ event, preview = fals
             <Title small="Votre réponse">Serez-vous là ?</Title>
             {preview
               ? <>{seal}<p className="msg">Vos invités répondront ici, dès que l’invitation sera en ligne.</p></>
-              : <SealedReply seal={seal} hint={theme.reply}><GuestReplyForm slug={event.slug} type={event.type} /></SealedReply>}
+              : <SealedReply seal={seal} hint={theme.reply}><GuestReplyForm slug={event.slug} event={event} /></SealedReply>}
           </section>
           </>
         )}
 
         <section className="thanks" id="merci">
           <div className="rv">
-            <p className="script honor">{thanks(event) ?? 'Vous nous ferez honneur'}</p>
-            <p>Vos prières et votre présence sont le plus beau des cadeaux.</p>
-            <p className="sign">{hosts || title}</p>
+            <p className="script honor">{thanks(event) ?? words.closing}</p>
+            <p>{words.wish}</p>
+            <p className="sign">{words.sign}</p>
             <div className="caps">{shortDate(date)} · {place}</div>
           </div>
         </section>

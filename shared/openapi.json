@@ -44,6 +44,57 @@
         "required" : [ "gender" ],
         "type" : "object"
       },
+      "Birthday" : {
+        "properties" : {
+          "age" : {
+            "format" : "int32",
+            "maximum" : 120,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "allergies" : {
+            "type" : "boolean"
+          },
+          "child" : {
+            "type" : "boolean"
+          },
+          "hiddenAt" : {
+            "format" : "time-local",
+            "type" : "string"
+          },
+          "hideAge" : {
+            "type" : "boolean"
+          },
+          "host" : {
+            "enum" : [ "SELF", "PARENTS", "SURPRISE" ],
+            "type" : "string"
+          },
+          "hosts" : {
+            "items" : {
+              "maxLength" : 60,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 2,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "parentsStay" : {
+            "type" : "boolean"
+          },
+          "pickup" : {
+            "format" : "time-local",
+            "type" : "string"
+          },
+          "word" : {
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "host" ],
+        "type" : "object"
+      },
       "CodeRequest" : {
         "properties" : {
           "language" : {
@@ -124,6 +175,9 @@
           "baby" : {
             "$ref" : "#/components/schemas/Baby"
           },
+          "birthday" : {
+            "$ref" : "#/components/schemas/Birthday"
+          },
           "customerRole" : {
             "maxLength" : 40,
             "minLength" : 0,
@@ -187,7 +241,7 @@
             "type" : "array"
           },
           "style" : {
-            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE", "PORTAIL_BOUGAINVILLIERS", "COFFRET_NACRE", "NUIT_LANTERNES", "MOUCHARABIEH", "MANUSCRIT_ENLUMINE", "TROUSSEAU_BRODE", "MAINS_FAMILLE", "LETTRE_DENTELLE", "GRAND_NOEUD", "NUAGES_RELIEF", "PORTRAIT_FLEURI", "BRODERIE_BAZIN" ],
+            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE", "PORTAIL_BOUGAINVILLIERS", "COFFRET_NACRE", "NUIT_LANTERNES", "MOUCHARABIEH", "MANUSCRIT_ENLUMINE", "TROUSSEAU_BRODE", "MAINS_FAMILLE", "LETTRE_DENTELLE", "GRAND_NOEUD", "NUAGES_RELIEF", "PORTRAIT_FLEURI", "BRODERIE_BAZIN", "GATEAU_BOUGIES", "MAILLOT_NUMERO", "ROBE_TULLE", "UNE_JOURNAL", "PHOTOS_VIE" ],
             "type" : "string"
           },
           "type" : {
@@ -296,8 +350,19 @@
       },
       "GuestReplyRequest" : {
         "properties" : {
+          "allergies" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
           "attending" : {
             "type" : "boolean"
+          },
+          "children" : {
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 0,
+            "type" : "integer"
           },
           "message" : {
             "maxLength" : 500,
@@ -325,6 +390,10 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "children" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "people" : {
             "format" : "int32",
             "type" : "integer"
@@ -340,7 +409,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "attending", "people", "replies", "total" ],
+        "required" : [ "attending", "children", "people", "replies", "total" ],
         "type" : "object"
       },
       "GuestWordResponse" : {
@@ -367,8 +436,15 @@
       },
       "Item" : {
         "properties" : {
+          "allergies" : {
+            "type" : "string"
+          },
           "attending" : {
             "type" : "boolean"
+          },
+          "children" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "createdAt" : {
             "format" : "date-time",
@@ -385,7 +461,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "attending", "createdAt", "message", "name", "partySize" ],
+        "required" : [ "allergies", "attending", "children", "createdAt", "message", "name", "partySize" ],
         "type" : "object"
       },
       "Location" : {
@@ -583,7 +659,7 @@
             "type" : "string"
           },
           "style" : {
-            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE", "PORTAIL_BOUGAINVILLIERS", "COFFRET_NACRE", "NUIT_LANTERNES", "MOUCHARABIEH", "MANUSCRIT_ENLUMINE", "TROUSSEAU_BRODE", "MAINS_FAMILLE", "LETTRE_DENTELLE", "GRAND_NOEUD", "NUAGES_RELIEF", "PORTRAIT_FLEURI", "BRODERIE_BAZIN" ],
+            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE", "PORTAIL_BOUGAINVILLIERS", "COFFRET_NACRE", "NUIT_LANTERNES", "MOUCHARABIEH", "MANUSCRIT_ENLUMINE", "TROUSSEAU_BRODE", "MAINS_FAMILLE", "LETTRE_DENTELLE", "GRAND_NOEUD", "NUAGES_RELIEF", "PORTRAIT_FLEURI", "BRODERIE_BAZIN", "GATEAU_BOUGIES", "MAILLOT_NUMERO", "ROBE_TULLE", "UNE_JOURNAL", "PHOTOS_VIE" ],
             "type" : "string"
           },
           "told" : {
@@ -721,6 +797,9 @@
           "baby" : {
             "$ref" : "#/components/schemas/Baby"
           },
+          "birthday" : {
+            "$ref" : "#/components/schemas/Birthday"
+          },
           "dress" : {
             "items" : {
               "$ref" : "#/components/schemas/Outfit"
@@ -782,7 +861,7 @@
             "type" : "array"
           },
           "style" : {
-            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE", "PORTAIL_BOUGAINVILLIERS", "COFFRET_NACRE", "NUIT_LANTERNES", "MOUCHARABIEH", "MANUSCRIT_ENLUMINE", "TROUSSEAU_BRODE", "MAINS_FAMILLE", "LETTRE_DENTELLE", "GRAND_NOEUD", "NUAGES_RELIEF", "PORTRAIT_FLEURI", "BRODERIE_BAZIN" ],
+            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE", "PORTAIL_BOUGAINVILLIERS", "COFFRET_NACRE", "NUIT_LANTERNES", "MOUCHARABIEH", "MANUSCRIT_ENLUMINE", "TROUSSEAU_BRODE", "MAINS_FAMILLE", "LETTRE_DENTELLE", "GRAND_NOEUD", "NUAGES_RELIEF", "PORTRAIT_FLEURI", "BRODERIE_BAZIN", "GATEAU_BOUGIES", "MAILLOT_NUMERO", "ROBE_TULLE", "UNE_JOURNAL", "PHOTOS_VIE" ],
             "type" : "string"
           },
           "type" : {
@@ -887,7 +966,7 @@
       "StyleRequest" : {
         "properties" : {
           "style" : {
-            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE", "PORTAIL_BOUGAINVILLIERS", "COFFRET_NACRE", "NUIT_LANTERNES", "MOUCHARABIEH", "MANUSCRIT_ENLUMINE", "TROUSSEAU_BRODE", "MAINS_FAMILLE", "LETTRE_DENTELLE", "GRAND_NOEUD", "NUAGES_RELIEF", "PORTRAIT_FLEURI", "BRODERIE_BAZIN" ],
+            "enum" : [ "BISMILLAH_OR", "TERANGA_VERT", "NUIT_DOREE", "ALLIANCE_ROSE", "CORNICHE_BLEUE", "STUDIO_BLANC", "PORTES_BORDEAUX", "ENVELOPPE_LUMIERE", "NOEUD_EMERAUDE", "PORTAIL_BOUGAINVILLIERS", "COFFRET_NACRE", "NUIT_LANTERNES", "MOUCHARABIEH", "MANUSCRIT_ENLUMINE", "TROUSSEAU_BRODE", "MAINS_FAMILLE", "LETTRE_DENTELLE", "GRAND_NOEUD", "NUAGES_RELIEF", "PORTRAIT_FLEURI", "BRODERIE_BAZIN", "GATEAU_BOUGIES", "MAILLOT_NUMERO", "ROBE_TULLE", "UNE_JOURNAL", "PHOTOS_VIE" ],
             "type" : "string"
           }
         },

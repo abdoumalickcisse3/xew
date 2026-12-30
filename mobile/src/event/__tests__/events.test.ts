@@ -12,7 +12,7 @@ test('une carte résume la fête comme sur la maquette', () => {
   const wedding = toCard(event({ type: 'WEDDING', names: ['Mamadou Ba', 'Fatou Sy'], moments: on('2027-01-02') }), today);
   expect(wedding).toMatchObject({ title: 'Mamadou & Fatou', initials: 'M&F', summary: 'Mariage · 2 janv. 2027', countdown: 'J-12', past: false });
   expect(toCard(event({ type: 'BAPTISM', names: ['Awa'] }), today).title).toBe('Baptême d’Awa');
-  expect(toCard(event({ type: 'BAPTISM', names: ['Modou'] }), today).title).toBe('Baptême de Modou');
+  expect(toCard(event({ type: 'BIRTHDAY', names: ['Modou'] }), today).title).toBe('Anniversaire de Modou');
 });
 
 test('une fiche vide reste lisible', () => {

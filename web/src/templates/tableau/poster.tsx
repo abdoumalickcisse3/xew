@@ -10,13 +10,13 @@ import { qrPath } from '../shared/qr';
 import { loadKit } from './kit';
 import type { Theme } from './theme';
 
-/** L'affiche d'un baptême : la scène du modèle avec le faire-part écrit dedans, et le programme sur le papier dessous. */
+/** L'affiche : la scène du modèle avec le faire-part écrit dedans, et le programme sur le papier dessous. */
 export const posterOf = (theme: Theme) => async function drawInvitation(event: PublicEvent, { width, height }: { width: number; height: number }, photo: string | undefined, headers: Record<string, string>, button?: string) {
-  const kit = await loadKit(event, theme, width, photo);
+  const tall = height / width > 1.6;
+  const { lift, zone = theme.zone, head, medal, photoHeight } = tall ? theme.tall : theme.print;
+  const kit = await loadKit(event, theme, width, photo, { picture: theme.poster, photoHeight });
   const { u, shown, date, place, main } = kit;
   const { back, text, soft, title, line, card, ink } = kit.paper;
-  const tall = height / width > 1.6;
-  const { lift, zone = theme.zone } = tall ? theme.tall : theme.print;
   const code = event.site ? encode(siteUrl(event), { ecc: 'M', border: 0 }) : undefined;
   const action = button ?? (tall && code ? 'Itinéraire & confirmer ma présence' : undefined);
   const column = Math.floor(960 / Math.max(shown.length, 2));
@@ -26,8 +26,8 @@ export const posterOf = (theme: Theme) => async function drawInvitation(event: P
       <div style={{ width, height, display: 'flex', position: 'relative', overflow: 'hidden', textAlign: 'center', fontFamily: 'Jost', fontWeight: 400, color: text, background: back }}>
         {kit.scene(lift)}
         <div style={{ position: 'absolute', left: 0, bottom: 0, width, height: u(tall ? 640 : 540), background: `linear-gradient(${back}00, ${back} ${tall ? 30 : 26}%)` }} />
-        {kit.medal(lift)}
-        {kit.words(zone, lift, <div style={{ display: 'flex', fontWeight: 500, fontSize: u(35) }}>{longDate(date)}</div>)}
+        {kit.medal(lift, medal)}
+        {kit.words(zone, lift, <div style={{ display: 'flex', fontWeight: 500, fontSize: u(35) }}>{longDate(date)}</div>, { head })}
 
         <div style={{ position: 'absolute', left: 0, bottom: u(48), width, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <div style={{ display: 'flex', justifyContent: 'center' }}>

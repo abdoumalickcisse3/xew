@@ -23,6 +23,15 @@ Sur `/creer`, le client répond écran par écran, choisit son modèle rempli av
 
 Pour un baptême, la famille peut garder le prénom secret. Le serveur ne l'envoie alors jamais au site : l'invitation dit « Un prénom sera donné », et le lien porte le nom des parents. Le jour venu, la famille écrit le prénom dans son espace et touche « Dévoiler le prénom » (`POST /events/{id}/reveal`) : le site, l'affiche, le PDF et la vidéo le montrent, sous le même lien.
 
+### L'anniversaire
+
+On dit qui fête (une personne ou deux, et l'âge, que l'on peut cacher) et qui invite : la personne elle-même, ses parents, ou ses proches qui préparent une surprise.
+
+- Un âge caché n'est jamais envoyé au site : seul l'espace du client le garde.
+- Une surprise prévient les invités de garder le secret et dit à quelle heure se cacher. Une fois la fête passée, le site ne parle plus de secret. Le numéro demandé est celui de la personne qui organise.
+- En dessous de 13 ans, c'est une fête d'enfant : ses modèles viennent en premier, les parents savent s'ils restent et à quelle heure revenir, et la réponse demande combien d'enfants et combien d'adultes viennent.
+- Si la famille le demande, la réponse accepte une allergie. Seul l'espace du client la montre.
+
 ## Commandes
 
 `/commandes` s'ouvre avec `XEW_ADMIN_TOKEN`. On y écoute les messages vocaux et on confirme l'argent reçu. `XEW_TEAM_PHONE` reçoit un message WhatsApp à chaque commande.

@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import studio.milk4code.xew.event.api.EventDetails;
+import studio.milk4code.xew.event.api.EventDetails.Host;
 import studio.milk4code.xew.event.api.EventDetails.Memory;
 import studio.milk4code.xew.event.api.EventDetails.Moment;
 import studio.milk4code.xew.event.api.EventDetails.Type;
@@ -25,6 +26,7 @@ final class EventRules {
         // Un prénom gardé secret peut attendre la cérémonie : l'invitation se fait alors au nom des parents.
         if (!d.hidesName() && d.names().size() < (d.type() == Type.WEDDING ? 2 : 1)) missing.add("names");
         if (d.hidesName() && d.baby().parents().isEmpty()) missing.add("parents");
+        if (d.birthday() != null && d.birthday().host() != Host.SELF && d.birthday().hosts().isEmpty()) missing.add("hosts");
         if ((d.type() == Type.WEDDING || d.type() == Type.BAPTISM) && d.religion() == null) missing.add("religion");
         if (main.map(Moment::date).isEmpty()) missing.add("date");
         if (d.deliverables().isEmpty()) missing.add("deliverables");
@@ -42,12 +44,13 @@ final class EventRules {
         for (var m : d.moments()) if (m.date() != null && m.date().isBefore(today)) errors.add(m.name() + " : cette date est déjà passée");
         if (!d.memories().isEmpty() && !d.deliverables().contains(SITE)) errors.add("Les souvenirs demandent le site complet");
         if (d.baby() != null && d.type() != null && d.type() != Type.BAPTISM) errors.add("Seul un baptême a un bébé dans sa fiche");
+        if (d.birthday() != null && d.type() != null && d.type() != Type.BIRTHDAY) errors.add("Seul un anniversaire a un âge et des surprises dans sa fiche");
         return errors;
     }
 
     /** Les fêtes qui ont leurs modèles de site, d'affiche et de vidéo. */
     static boolean hasModels(Type type) {
-        return type == Type.WEDDING || type == Type.BAPTISM;
+        return type == Type.WEDDING || type == Type.BAPTISM || type == Type.BIRTHDAY;
     }
 
     /** Avant, pendant ou après la fête. Elle commence le jour du moment principal et finit avec le dernier moment. */

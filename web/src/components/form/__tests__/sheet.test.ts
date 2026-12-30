@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { type Answers, changeParty, changeReligion, couple, EMPTY, firstGap, fromParty, isPhone, modelsFor, packName, priceOf, toggleMoment, toSheet, typedPhone, whatIsMissing, who } from '../sheet';
+import { type Answers, changeParty, changeReligion, couple, EMPTY, firstGap, fromParty, heroProof, isPhone, modelsFor, packName, priceOf, toggleMoment, toSheet, typedPhone, usualFor, whatIsMissing, who } from '../sheet';
 
 const TODAY = '2027-01-10';
 const at = (name: string, date = '2027-06-12') => ({ name, date, time: '17:00', place: 'Yoff', mark: '' });
@@ -22,8 +22,8 @@ test('un mariage chrétien ne garde ni le takk ni un modèle musulman', () => {
   const next = changeReligion({ ...full, style: 'MOUCHARABIEH' }, 'CHRISTIAN');
   expect(next.moments.map((m) => m.name)).toEqual(['Réception']);
   expect(next.style).toBe('BISMILLAH_OR');
-  expect(modelsFor({ party: 'WEDDING', religion: 'CHRISTIAN' })).toHaveLength(6);
-  expect(modelsFor({ party: 'WEDDING', religion: 'MUSLIM' })).toHaveLength(9);
+  expect(modelsFor({ ...EMPTY, religion: 'CHRISTIAN' })).toHaveLength(6);
+  expect(modelsFor({ ...EMPTY, religion: 'MUSLIM' })).toHaveLength(9);
 });
 
 test('la première réponse qui manque est retrouvée', () => {
@@ -58,6 +58,29 @@ test('un baptême a ses étapes, ses modèles, et un prénom qui peut attendre',
   const told: Answers = { ...secret, her: '', him: '', baby: { ...secret.baby, gender: 'TWINS', secret: false, names: ['Mariama', 'Moussa'] } };
   expect(fromParty({ details: toSheet(told) })).toEqual(told);
   expect(who(told)).toBe('Mariama & Moussa');
+});
+
+test('un anniversaire se prépare sans cérémonie, et l’âge range les étapes et les modèles', () => {
+  const started: Answers = { ...EMPTY, ...changeParty(EMPTY, 'BIRTHDAY'), pack: 'SITE' };
+  expect(firstGap(started, TODAY)?.step).toBe('heros');
+  const child: Answers = { ...started, birthday: { ...EMPTY.birthday, names: ['Modou', ''], age: '8', host: 'PARENTS', hosts: 'Awa Diop et Modou Fall', pickup: '18:30', allergies: true, word: 'En maillot de foot' }, moments: [at('Goûter')] };
+  expect(usualFor(child).map(([n]) => n)).toEqual(['Goûter', 'Jeux', 'Gâteau']);
+  expect(modelsFor(child).map((m) => m.style).slice(0, 2)).toEqual(['MAILLOT_NUMERO', 'ROBE_TULLE']);
+  expect(modelsFor(child)).toHaveLength(5);
+  expect(firstGap({ ...child, birthday: { ...child.birthday, hosts: ' ' } }, TODAY)?.step).toBe('hote');
+  expect(firstGap(child, TODAY)).toBeUndefined();
+  expect(toSheet(child)).toMatchObject({ type: 'BIRTHDAY', religion: 'OTHER', names: ['Modou'], birthday: { age: 8, child: true, host: 'PARENTS', hosts: ['Awa Diop', 'Modou Fall'], pickup: '18:30', parentsStay: true, allergies: true } });
+  expect(fromParty({ details: toSheet(child) })).toEqual({ ...child, religion: 'OTHER' });
+  expect(heroProof(child)).toBe('Modou a 8 ans');
+});
+
+test('une surprise dit qui la prépare, et un adulte n’a pas d’heure de sortie', () => {
+  const awa: Answers = { ...EMPTY, ...changeParty(EMPTY, 'BIRTHDAY'), birthday: { ...EMPTY.birthday, names: ['Awa', ''], age: '40', hideAge: true, host: 'SURPRISE', hosts: 'Bineta', hiddenAt: '19:30', pickup: '18:30' }, moments: [at('Dîner')], pack: 'SITE' };
+  expect(usualFor(awa).map(([n]) => n)).toEqual(['Déjeuner', 'Dîner', 'Gâteau', 'Soirée']);
+  expect(heroProof(awa)).toBe('Awa fête son anniversaire');
+  expect(toSheet(awa).birthday).toMatchObject({ child: false, hideAge: true, hosts: ['Bineta'], hiddenAt: '19:30', pickup: undefined, parentsStay: false });
+  expect(toSheet({ ...awa, birthday: { ...awa.birthday, host: 'SELF' } }).birthday).toMatchObject({ hosts: [], hiddenAt: undefined });
+  expect(toSheet({ ...awa, ...changeParty(awa, 'WEDDING') }).birthday).toBeUndefined();
 });
 
 test('un numéro s’écrit du Sénégal ou de l’étranger', () => {

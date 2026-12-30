@@ -9,23 +9,25 @@ import { Transfer, useConfirmation } from './Pay';
 import { Poster } from './Poster';
 import { Recorder } from './Recorder';
 import {
-  type Answers, type Baby, changeParty, changeReligion, couple, EMPTY, firstGap, firstName, fromParty, isDone, isPhone, modelOf, modelsFor, MODELS, type Moment, money, type Party as Kind, packName, PRICES, priceOf, type Religion, RELIGIONS,
-  toggleMoment, toSheet, twins, typedPhone, usualFor, whatBabyNeeds, whatIsMissing, who,
+  type Answers, type Baby, type Birthday, changeParty, changeReligion, couple, EMPTY, firstGap, firstName, fromParty, heroProof, heroes, type Host, isChild, isDone, isPhone, modelOf, modelsFor, MODELS, type Moment, money, type Party as Kind, packName, PRICES, priceOf, type Religion, RELIGIONS,
+  toggleMoment, toSheet, twins, typedPhone, usualFor, whatBabyNeeds, whatHeroNeeds, whatHostNeeds, whatIsMissing, who,
 } from './sheet';
 import { PhotosAndPlace, ReadyToShare } from './Space';
 import { Brand, I, Phone, Row, whatsApp } from './ui';
 
-type Step = 'accueil' | 'fete' | 'noms' | 'bebe' | 'parents' | 'religion' | 'moments' | 'quand' | 'principal' | 'formule' | 'modele' | 'numero' | 'code' | 'choix' | 'resume' | 'payer' | 'attente' | 'photos' | 'pret' | 'vocal' | 'vocal-envoye' | 'fiche-envoyee';
-const LAST: Step[] = ['quand', 'principal', 'formule', 'modele', 'numero', 'code', 'resume', 'payer'];
+type Step = 'accueil' | 'fete' | 'noms' | 'bebe' | 'parents' | 'heros' | 'hote' | 'religion' | 'moments' | 'quand' | 'principal' | 'mot' | 'formule' | 'modele' | 'numero' | 'code' | 'choix' | 'resume' | 'payer' | 'attente' | 'photos' | 'pret' | 'vocal' | 'vocal-envoye' | 'fiche-envoyee';
+const WHEN: Step[] = ['quand', 'principal'];
+const LAST: Step[] = ['formule', 'modele', 'numero', 'code', 'resume', 'payer'];
 /** Les écrans de chaque fête, que compte la barre d'avancement. */
 const BARS: Record<Kind, Step[]> = {
-  WEDDING: ['fete', 'noms', 'religion', 'moments', ...LAST],
-  BAPTISM: ['fete', 'bebe', 'religion', 'parents', 'moments', ...LAST],
+  WEDDING: ['fete', 'noms', 'religion', 'moments', ...WHEN, ...LAST],
+  BAPTISM: ['fete', 'bebe', 'religion', 'parents', 'moments', ...WHEN, ...LAST],
+  BIRTHDAY: ['fete', 'heros', 'hote', 'moments', ...WHEN, 'mot', ...LAST],
 };
 /** Pas de retour depuis ceux-ci : ce qui précède est fait. */
 const ARRIVED: Step[] = ['accueil', 'attente', 'photos', 'pret', 'choix', 'vocal-envoye', 'fiche-envoyee'];
 /** Sur un ordinateur, l'affiche se remplit à côté de ceux-là. */
-const BESIDE: Step[] = ['noms', 'bebe', 'parents', 'religion', 'moments', 'quand', 'principal', 'formule', 'modele', 'numero', 'code', 'resume', 'payer', 'attente'];
+const BESIDE: Step[] = ['noms', 'bebe', 'parents', 'heros', 'hote', 'religion', 'moments', 'quand', 'principal', 'mot', 'formule', 'modele', 'numero', 'code', 'resume', 'payer', 'attente'];
 
 const DRAFT = 'xew-fiche';
 const localToday = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
@@ -83,7 +85,7 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
       const kept = JSON.parse(localStorage.getItem(DRAFT) ?? 'null') as { answers: Answers; id?: string } | null;
       // Un vieux brouillon n'a pas toutes les cases, et son modèle n'existe peut-être plus.
       const answers = kept?.answers && { ...EMPTY, ...kept.answers };
-      if (answers && answers.party === 'BAPTISM') answers.style = modelOf(answers.style, 'BAPTISM').style;
+      if (answers && answers.party !== 'WEDDING') answers.style = modelOf(answers.style, answers.party).style;
       if (answers && who(answers)) setDraft({ ...kept, answers });
     } catch { /* Un brouillon illisible ne doit pas bloquer la page. */ }
   }, []);
@@ -104,7 +106,7 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
   const back = () => {
     if (fixing) { setFixing(false); return go('resume'); }
     if (step === 'quand' && at > 0) return go('quand', at - 1);
-    if (step === 'principal' || (step === 'formule' && a.moments.length === 1)) return go('quand', a.moments.length - 1);
+    if (step === 'principal' || (step === BAR[BAR.indexOf('principal') + 1] && a.moments.length === 1)) return go('quand', a.moments.length - 1);
     if (step === 'numero' && finding.current) return go('accueil');
     if (step === 'resume') return go(paid ? 'pret' : 'modele');
     if (note && step === 'fete') return void location.assign('/commandes');
@@ -229,6 +231,13 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
   useConfirmation({ pay, onChange: paymentChanged }, (step === 'attente' || step === 'payer') && step);
 
   const BAR = BARS[a.party];
+  const setBirthday = (p: Partial<Birthday>) => put({ birthday: { ...a.birthday, ...p } });
+  /** Le prénom fêté, ou l'un des deux. */
+  const hero = (i: 0 | 1, label: string) => (
+    <label>{label}<input id={`hero${i}`} value={a.birthday.names[i]} maxLength={60} autoComplete="off" autoCapitalize="words" placeholder="Prénom" onChange={(e) => setBirthday({ names: i ? [a.birthday.names[0], e.target.value] : [e.target.value, a.birthday.names[1]] })} /></label>
+  );
+  /** Après le dernier moment : un mot pour les invités d'un anniversaire, sinon la formule. */
+  const afterWhen: Step = a.party === 'BIRTHDAY' ? 'mot' : 'formule';
   const setBaby = (p: Partial<Baby>) => put({ baby: { ...a.baby, ...p } });
   /** Une case d'une paire : jumeaux, parents, parrain et marraine. */
   const one = (key: 'names' | 'parents' | 'sponsors', i: 0 | 1, label: ReactNode, id: string) => (
@@ -293,10 +302,9 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
       </div>),
     fete: () => <>{title('Quelle fête prépares-tu ?')}
       <div className="list">
-        {([['WEDDING', 'Un mariage', 'noms'], ['BAPTISM', 'Un baptême', 'bebe']] as const).map(([kind, name, first]) => (
+        {([['WEDDING', 'Un mariage', 'noms'], ['BAPTISM', 'Un baptême', 'bebe'], ['BIRTHDAY', 'Un anniversaire', 'heros']] as const).map(([kind, name, first]) => (
           <button key={kind} type="button" className="big" onClick={() => { put(changeParty(a, kind)); go(first); }}><strong>{name}</strong><small>{MODELS[kind].length} modèles</small><I n="next" /></button>
-        ))}
-        <p className="soon"><strong>Un anniversaire</strong><small>bientôt</small></p></div></>,
+        ))}</div></>,
     noms: () => <>{title('Qui se marie ?', 'Écris les prénoms exactement comme tu veux les lire sur l’invitation.')}
       <label>La mariée<input id="her" value={a.her} maxLength={60} autoComplete="off" autoCapitalize="words" placeholder="Prénom et nom" onChange={(e) => put({ her: e.target.value })} /></label>
       <label>Le marié<input id="him" value={a.him} maxLength={60} autoComplete="off" autoCapitalize="words" placeholder="Prénom et nom" onChange={(e) => put({ him: e.target.value })} /></label>
@@ -307,6 +315,24 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
       {!a.baby.secret && a.baby.gender && (twins(a) ? <div className="two same">{one('names', 0, 'Le premier', 'baby')}{one('names', 1, 'Le deuxième', 'baby2')}</div> : one('names', 0, 'Le prénom', 'baby'))}
       <div className="list"><Row box on={a.baby.secret} title="Garder le prénom secret" sub={`L’invitation dit « ${twins(a) ? 'Deux prénoms seront donnés' : 'Un prénom sera donné'} ». Tu le dévoiles d’un bouton, le jour venu.`} onClick={() => setBaby({ secret: !a.baby.secret })} /></div>
       {cta('Continuer', () => next('religion'), whatBabyNeeds(a) || false)}</>,
+    heros: () => { const b = a.birthday, proof = heroProof(a); return <>{title('Qui fête son anniversaire ?')}
+      <div className="list"><Row on={!b.twins} title="Une personne" onClick={() => setBirthday({ twins: false })} /><Row on={b.twins} title="Des jumeaux" onClick={() => setBirthday({ twins: true })} /></div>
+      {b.twins ? <div className="two same">{hero(0, 'Le premier')}{hero(1, 'Le deuxième')}</div> : hero(0, 'Son prénom')}
+      <label>{b.twins ? 'Leur âge' : 'Son âge'}<input id="age" inputMode="numeric" value={b.age} maxLength={3} autoComplete="off" onChange={(e) => setBirthday({ age: e.target.value.replace(/\D/g, '') })} /></label>
+      <div className="list"><Row box on={b.hideAge} title="Ne pas dire l’âge" sub={`L’invitation dit seulement « ${b.twins ? 'leur' : 'son'} anniversaire ».`} onClick={() => setBirthday({ hideAge: !b.hideAge })} /></div>
+      {proof && <p className="proof"><small>Sur l’invitation</small><span>{proof}</span></p>}
+      {cta('Continuer', () => next('hote'), whatHeroNeeds(a) || false)}</>; },
+    hote: () => { const b = a.birthday, many = heroes(a).length > 1, secret = b.host === 'SURPRISE'; return <>{title('Qui invite ?')}
+      <div className="list">{([['SELF', many ? 'Nous, c’est notre anniversaire' : 'Moi, c’est mon anniversaire'], ['PARENTS', many ? 'Leurs parents' : 'Ses parents'], ['SURPRISE', many ? 'Leurs proches, et c’est une surprise' : 'Ses proches, et c’est une surprise', 'L’invitation demande à chacun de garder le secret.']] as [Host, string, string?][]).map(([k, name, sub]) => <Row key={k} on={b.host === k} title={name} sub={sub} onClick={() => setBirthday({ host: k })} />)}</div>
+      {b.host && b.host !== 'SELF' && <label>{secret ? 'Vos prénoms' : 'Les parents'}<input id="hosts" value={b.hosts} maxLength={60} autoComplete="off" autoCapitalize="words" placeholder={secret ? 'Bineta et Cheikh' : 'Awa Diop et Modou Fall'} onChange={(e) => setBirthday({ hosts: e.target.value })} /></label>}
+      {secret && <label>Tout le monde caché à <em>si tu veux</em><input id="hidden" type="time" value={b.hiddenAt} onChange={(e) => setBirthday({ hiddenAt: e.target.value })} /></label>}
+      {secret && <p className="proof"><small>Sur l’invitation</small><span>Chut, {heroes(a).join(' et ')} ne {many ? 'savent' : 'sait'} rien</span></p>}
+      {cta('Continuer', () => next('moments'), whatHostNeeds(a) || false)}</>; },
+    mot: () => { const b = a.birthday, child = isChild(a); return <>{title('Un mot pour les invités ?', 'Tout est facultatif. Tu peux passer.')}
+      <label>La tenue ou la couleur <em>si tu veux</em><input id="word" value={b.word} maxLength={160} placeholder={child ? 'Un maillot de foot' : 'Une touche de rouge'} onChange={(e) => setBirthday({ word: e.target.value })} /></label>
+      {child && <div className="list"><Row on={b.stay} title="Les parents peuvent rester" onClick={() => setBirthday({ stay: true })} /><Row on={!b.stay} title="On garde les enfants" sub={b.pickup ? `Les parents reviennent à ${readableTime(b.pickup)}.` : 'Les parents les déposent et reviennent les chercher.'} onClick={() => setBirthday({ stay: false })} /></div>}
+      <div className="list"><Row box on={b.allergies} title="Demander les allergies" sub="La question apparaît quand un invité répond oui." onClick={() => setBirthday({ allergies: !b.allergies })} /></div>
+      {cta('Continuer', () => next('formule'))}</>; },
     parents: () => <>{title('Qui invite ?', 'Les noms des parents, tels qu’on les lira sur l’invitation. Un seul suffit.')}
       {one('parents', 0, 'La maman', 'mother')}
       {one('parents', 1, 'Le papa', 'father')}
@@ -337,10 +363,11 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
       <label>Le lieu<input id="place" value={m.place} maxLength={120} placeholder="Salle, mosquée, maison, quartier" onChange={(e) => setM({ place: e.target.value })} /></label>
       {before?.place && !m.place && <button type="button" className="chip" onClick={() => setM({ place: before.place, mark: before.mark })}>Au même endroit, {before.place}</button>}
       <label>Un repère <em>si tu veux</em><input id="mark" value={m.mark} maxLength={200} placeholder="En face de la pharmacie" onChange={(e) => setM({ mark: e.target.value })} /></label>
-      {cta('Continuer', () => (at + 1 < a.moments.length && !fixing ? go('quand', at + 1) : next(a.moments.length > 1 ? 'principal' : 'formule')), whatIsMissing(m, today))}</> : null; },
+      {a.party === 'BIRTHDAY' && isChild(a) && at === a.moments.length - 1 && <label>Venir chercher les enfants à <em>si tu veux</em><input id="pickup" type="time" value={a.birthday.pickup} onChange={(e) => setBirthday({ pickup: e.target.value })} /></label>}
+      {cta('Continuer', () => (at + 1 < a.moments.length && !fixing ? go('quand', at + 1) : next(a.moments.length > 1 ? 'principal' : afterWhen)), whatIsMissing(m, today))}</> : null; },
     principal: () => <>{title('Quel moment compte le plus pour tes invités ?', 'Sa date s’écrit en grand, et le compte à rebours va jusqu’à lui.')}
       <div className="list">{a.moments.map((x, k) => <Row key={x.name} on={k === a.main} title={x.name} sub={x.date ? `${longDate(x.date)}, ${readableTime(x.time)}` : undefined} onClick={() => put({ main: k })} />)}</div>
-      {cta('Continuer', () => next('formule'))}</>,
+      {cta('Continuer', () => next(afterWhen))}</>,
     formule: () => <>{title('Qu’est-ce que tu veux ?', 'Tu paies une seule fois.')}
       <div className="list packs">
         <Row on={a.pack === 'SITE'} title="Le site complet" sub="Un lien à partager : compte à rebours, programme, itinéraire, réponses des invités. La vidéo, l’affiche et le PDF sont compris." right={<b>{money(PRICES.SITE)}</b>} onClick={() => put({ pack: 'SITE' })} />
@@ -356,7 +383,7 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
       <div className="named"><button type="button" aria-label="Modèle précédent" disabled={place === 0} onClick={() => slide(place - 1)}><I n="back" /></button><div aria-live="polite"><strong>{model.name}</strong><small>{place + 1} sur {models.length}</small></div><button type="button" aria-label="Modèle suivant" disabled={place === models.length - 1} onClick={() => slide(place + 1)}><I n="next" /></button></div>
       <p className="about">{model.about} <a href={`/modeles/${model.style}?ceremonie=${a.religion || 'OTHER'}`} target="_blank" rel="noopener">L’essayer comme un invité</a></p>
       {cta('Je prends celui-là', chosen)}</>,
-    numero: () => <>{title(finding.current ? 'Retrouve ta fête' : 'Ton numéro WhatsApp', finding.current ? 'Avec le numéro WhatsApp que tu nous as donné.' : 'Pour garder ton invitation et te prévenir quand elle avance.')}
+    numero: () => <>{title(finding.current ? 'Retrouve ta fête' : 'Ton numéro WhatsApp', finding.current ? 'Avec le numéro WhatsApp que tu nous as donné.' : a.birthday.host === 'SURPRISE' && a.party === 'BIRTHDAY' ? `Le tien, jamais celui de la personne fêtée : la surprise serait gâchée.` : 'Pour garder ton invitation et te prévenir quand elle avance.')}
       <button type="button" className="hear" onClick={() => listen('numero')}><I n="ear" />Écouter en wolof</button>
       <Phone id="phone" value={phone} onChange={(t) => { setSaid(''); setPhone(typedPhone(t)); }} />
       {cta('Recevoir mon code', () => void sendCode(), !isPhone(phone) && 'Un numéro du Sénégal a 9 chiffres. Depuis un autre pays, commence par +.', false)}</>,
@@ -368,10 +395,13 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
       <div className="list">{choices.map((p) => <Row key={p.id} title={who(fromParty(p)) || 'Sans prénoms'} sub={p.paidXof != null ? 'Payée' : 'Pas encore payée'} onClick={() => void run(async () => { const answer = await open(p.id); if (answer.error !== undefined) return answer.error; show(answer.opened); })} />)}</div>{problem}</>,
     resume: () => { const gone = firstGap(a, today); return <>{title(paid ? 'Ce que lisent tes invités' : note ? 'Relis la fiche' : 'Relis bien avant de payer')}
       <div className="sum">
-        {a.party === 'WEDDING' ? <button type="button" onClick={() => correct('noms')}><small>Les mariés</small><strong>{a.her.trim()} et {a.him.trim()}</strong><I n="edit" /></button> : <>
+        {a.party === 'WEDDING' ? <button type="button" onClick={() => correct('noms')}><small>Les mariés</small><strong>{a.her.trim()} et {a.him.trim()}</strong><I n="edit" /></button> : a.party === 'BIRTHDAY' ? <>
+          <button type="button" onClick={() => correct('heros')}><small>L’anniversaire</small><strong>{heroProof(a)}</strong>{a.birthday.hideAge && <span>L’âge reste secret</span>}<I n="edit" /></button>
+          <button type="button" onClick={() => correct('hote')}><small>Qui invite</small><strong>{a.birthday.host === 'SELF' ? who(a) : a.birthday.hosts}</strong>{a.birthday.host === 'SURPRISE' && <span>C’est une surprise{a.birthday.hiddenAt && `, tout le monde caché à ${readableTime(a.birthday.hiddenAt)}`}</span>}<I n="edit" /></button>
+          <button type="button" onClick={() => correct('mot')}><small>Pour les invités</small><strong>{a.birthday.word.trim() || 'Pas de mot'}</strong>{(isChild(a) || a.birthday.allergies) && <span>{[isChild(a) && (a.birthday.stay ? 'Les parents peuvent rester' : 'On garde les enfants'), a.birthday.allergies && 'On demande les allergies'].filter(Boolean).join(', ')}</span>}<I n="edit" /></button></> : <>
           <button type="button" onClick={() => correct('bebe')}><small>{{ GIRL: 'Une fille', BOY: 'Un garçon', TWINS: 'Des jumeaux', '': 'Le bébé' }[a.baby.gender]}</small><strong>{a.baby.secret ? 'Prénom gardé secret' : who(a)}</strong><I n="edit" /></button>
           <button type="button" onClick={() => correct('parents')}><small>Les parents</small><strong>{a.baby.parents.filter(Boolean).join(' et ')}</strong>{a.baby.sponsors.some(Boolean) && <span>{a.religion === 'MUSLIM' ? 'Homonyme' : 'Parrain et marraine'} : {a.baby.sponsors.filter(Boolean).join(' et ')}</span>}<I n="edit" /></button></>}
-        <button type="button" onClick={() => correct('religion')}><small>Cérémonie</small><strong>{a.religion && RELIGIONS[a.religion]}</strong><I n="edit" /></button>
+        {a.party !== 'BIRTHDAY' && <button type="button" onClick={() => correct('religion')}><small>Cérémonie</small><strong>{a.religion && RELIGIONS[a.religion]}</strong><I n="edit" /></button>}
         {a.moments.map((x, k) => <button type="button" key={x.name} onClick={() => correct('quand', k)}><small>{x.name}{k === a.main && a.moments.length > 1 ? ', moment principal' : ''}</small><strong>{x.date ? longDate(x.date) : 'Jour à choisir'}{x.time && `, ${readableTime(x.time)}`}</strong><span>{x.place}{x.mark && `, ${x.mark}`}</span><I n="edit" /></button>)}
         <button type="button" onClick={() => correct('moments')}><small>Le programme</small><strong>Ajouter ou enlever un moment</strong><I n="edit" /></button>
         <button type="button" onClick={() => correct('modele')}><small>Modèle</small><strong>{model.name}</strong><I n="edit" /></button>

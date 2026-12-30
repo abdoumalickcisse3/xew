@@ -132,7 +132,12 @@
                 "grand_noeud",
                 "nuages_relief",
                 "portrait_fleuri",
-                "broderie_bazin"
+                "broderie_bazin",
+                "gateau_bougies",
+                "maillot_numero",
+                "robe_tulle",
+                "une_journal",
+                "photos_vie"
               ],
               "description": "Modèle choisi par la personne, seulement après le paiement"
             },

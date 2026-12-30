@@ -25,6 +25,8 @@ const FONTS = [
   ['Italianno', 'italianno-latin-400-normal.woff', 400, 'normal'],
   ['Quintessential', 'quintessential-latin-400-normal.woff', 400, 'normal'],
   ['Parisienne', 'parisienne-latin-400-normal.woff', 400, 'normal'],
+  ['Graduate', 'graduate-latin-400-normal.woff', 400, 'normal'],
+  ['Playfair Display', 'playfair-display-latin-900-normal.woff', 900, 'normal'],
   ['Jost', 'jost-latin-400-normal.woff', 400, 'normal'],
   ['Jost', 'jost-latin-500-normal.woff', 500, 'normal'],
   ['Jost', 'jost-latin-600-normal.woff', 600, 'normal'],

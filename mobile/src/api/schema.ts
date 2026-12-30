@@ -771,6 +771,22 @@ export interface components {
             secret?: boolean;
             sponsors?: string[];
         };
+        Birthday: {
+            /** Format: int32 */
+            age?: number;
+            allergies?: boolean;
+            child?: boolean;
+            /** Format: time-local */
+            hiddenAt?: string;
+            hideAge?: boolean;
+            /** @enum {string} */
+            host: "SELF" | "PARENTS" | "SURPRISE";
+            hosts?: string[];
+            parentsStay?: boolean;
+            /** Format: time-local */
+            pickup?: string;
+            word?: string;
+        };
         CodeRequest: {
             /** @enum {string} */
             language: "WO" | "FR";
@@ -801,6 +817,7 @@ export interface components {
         };
         EventDetails: {
             baby?: components["schemas"]["Baby"];
+            birthday?: components["schemas"]["Birthday"];
             customerRole?: string;
             deliverables?: ("VIDEO" | "POSTER" | "GUEST_PDF" | "SITE")[];
             dress?: components["schemas"]["Outfit"][];
@@ -812,7 +829,7 @@ export interface components {
             religion?: "MUSLIM" | "CHRISTIAN" | "OTHER";
             story?: components["schemas"]["StoryDate"][];
             /** @enum {string} */
-            style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE" | "TROUSSEAU_BRODE" | "MAINS_FAMILLE" | "LETTRE_DENTELLE" | "GRAND_NOEUD" | "NUAGES_RELIEF" | "PORTRAIT_FLEURI" | "BRODERIE_BAZIN";
+            style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE" | "TROUSSEAU_BRODE" | "MAINS_FAMILLE" | "LETTRE_DENTELLE" | "GRAND_NOEUD" | "NUAGES_RELIEF" | "PORTRAIT_FLEURI" | "BRODERIE_BAZIN" | "GATEAU_BOUGIES" | "MAILLOT_NUMERO" | "ROBE_TULLE" | "UNE_JOURNAL" | "PHOTOS_VIE";
             /** @enum {string} */
             type?: "WEDDING" | "BAPTISM" | "BIRTHDAY" | "OTHER";
             wishes?: string[];
@@ -849,7 +866,10 @@ export interface components {
             priceXof: number;
         };
         GuestReplyRequest: {
+            allergies?: string;
             attending: boolean;
+            /** Format: int32 */
+            children?: number;
             message?: string;
             name: string;
             /** Format: int32 */
@@ -858,6 +878,8 @@ export interface components {
         GuestReplySummary: {
             /** Format: int64 */
             attending: number;
+            /** Format: int32 */
+            children: number;
             /** Format: int32 */
             people: number;
             replies: components["schemas"]["Item"][];
@@ -873,7 +895,10 @@ export interface components {
             voice: boolean;
         };
         Item: {
+            allergies: string;
             attending: boolean;
+            /** Format: int32 */
+            children: number;
             /** Format: date-time */
             createdAt: string;
             message: string;
@@ -951,7 +976,7 @@ export interface components {
             /** @enum {string} */
             state: "TO_CHECK" | "NOT_FOUND" | "PAID" | "ONLINE";
             /** @enum {string} */
-            style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE" | "TROUSSEAU_BRODE" | "MAINS_FAMILLE" | "LETTRE_DENTELLE" | "GRAND_NOEUD" | "NUAGES_RELIEF" | "PORTRAIT_FLEURI" | "BRODERIE_BAZIN";
+            style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE" | "TROUSSEAU_BRODE" | "MAINS_FAMILLE" | "LETTRE_DENTELLE" | "GRAND_NOEUD" | "NUAGES_RELIEF" | "PORTRAIT_FLEURI" | "BRODERIE_BAZIN" | "GATEAU_BOUGIES" | "MAILLOT_NUMERO" | "ROBE_TULLE" | "UNE_JOURNAL" | "PHOTOS_VIE";
             told?: boolean;
         };
         Outfit: {
@@ -990,6 +1015,7 @@ export interface components {
         };
         PublicEventResponse: {
             baby?: components["schemas"]["Baby"];
+            birthday?: components["schemas"]["Birthday"];
             dress: components["schemas"]["Outfit"][];
             keepsMemories: boolean;
             location?: components["schemas"]["Location"];
@@ -1006,7 +1032,7 @@ export interface components {
             slug: string;
             story: components["schemas"]["StoryDate"][];
             /** @enum {string} */
-            style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE" | "TROUSSEAU_BRODE" | "MAINS_FAMILLE" | "LETTRE_DENTELLE" | "GRAND_NOEUD" | "NUAGES_RELIEF" | "PORTRAIT_FLEURI" | "BRODERIE_BAZIN";
+            style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE" | "TROUSSEAU_BRODE" | "MAINS_FAMILLE" | "LETTRE_DENTELLE" | "GRAND_NOEUD" | "NUAGES_RELIEF" | "PORTRAIT_FLEURI" | "BRODERIE_BAZIN" | "GATEAU_BOUGIES" | "MAILLOT_NUMERO" | "ROBE_TULLE" | "UNE_JOURNAL" | "PHOTOS_VIE";
             /** @enum {string} */
             type: "WEDDING" | "BAPTISM" | "BIRTHDAY" | "OTHER";
             words: components["schemas"]["GuestWordResponse"][];
@@ -1035,7 +1061,7 @@ export interface components {
         };
         StyleRequest: {
             /** @enum {string} */
-            style: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE" | "TROUSSEAU_BRODE" | "MAINS_FAMILLE" | "LETTRE_DENTELLE" | "GRAND_NOEUD" | "NUAGES_RELIEF" | "PORTRAIT_FLEURI" | "BRODERIE_BAZIN";
+            style: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE" | "TROUSSEAU_BRODE" | "MAINS_FAMILLE" | "LETTRE_DENTELLE" | "GRAND_NOEUD" | "NUAGES_RELIEF" | "PORTRAIT_FLEURI" | "BRODERIE_BAZIN" | "GATEAU_BOUGIES" | "MAILLOT_NUMERO" | "ROBE_TULLE" | "UNE_JOURNAL" | "PHOTOS_VIE";
         };
         ToolRequest: {
             args?: {

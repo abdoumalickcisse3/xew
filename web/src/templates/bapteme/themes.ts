@@ -1,8 +1,8 @@
-import type { Theme } from './theme';
+import type { Theme } from '../tableau/theme';
 
 /** Le trousseau du bébé : le prénom est brodé sur sa couverture. */
 export const TROUSSEAU_BRODE: Theme = {
-  id: 'trousseau-brode', font: 'Allura', grow: 1.2,
+  id: 'bapteme/trousseau-brode', font: 'Allura', grow: 1.2,
   colors: {
     back: '#faf5ec', text: '#4a4438', soft: '#6f6858', title: '#8f4854',
     card: '#fffdf8', ink: '#4a4438', faint: '#6f6858', accent: '#8f4854', line: '#d3a9a6',
@@ -17,7 +17,7 @@ export const TROUSSEAU_BRODE: Theme = {
 
 /** La main du bébé dans celles de ses parents. */
 export const MAINS_FAMILLE: Theme = {
-  id: 'mains-famille', font: 'Allura', grow: 1.2,
+  id: 'bapteme/mains-famille', font: 'Allura', grow: 1.2,
   colors: {
     back: '#f7ecdc', text: '#4b3320', soft: '#74573c', title: '#7a4417',
     card: '#fffaf1', ink: '#4b3320', faint: '#74573c', accent: '#8a4f1d', line: '#cfa56c',
@@ -32,7 +32,7 @@ export const MAINS_FAMILLE: Theme = {
 
 /** Une carte bordée de dentelle sort de son enveloppe bleue. */
 export const LETTRE_DENTELLE: Theme = {
-  id: 'lettre-dentelle', font: 'Pinyon Script', grow: 1.12,
+  id: 'bapteme/lettre-dentelle', font: 'Pinyon Script', grow: 1.12,
   colors: {
     back: '#f7f1e6', text: '#3f4c5c', soft: '#5f6c7c', title: '#3f638a',
     card: '#fffdf7', ink: '#3f4c5c', faint: '#5f6c7c', accent: '#3f638a', line: '#a9bfd6',
@@ -47,7 +47,7 @@ export const LETTRE_DENTELLE: Theme = {
 
 /** Un grand ruban de satin autour de la carte : le nœud se défait. */
 export const GRAND_NOEUD: Theme = {
-  id: 'grand-noeud', font: 'Allura', grow: 1.2,
+  id: 'bapteme/grand-noeud', font: 'Allura', grow: 1.2,
   colors: {
     back: '#fbf4ec', text: '#5a4340', soft: '#7d625e', title: '#a34f5b',
     card: '#fffdf9', ink: '#5a4340', faint: '#7d625e', accent: '#a34f5b', line: '#dfb2ad',
@@ -62,7 +62,7 @@ export const GRAND_NOEUD: Theme = {
 
 /** Des nuages sculptés dans le plâtre, une lune et des étoiles à la feuille d'or. */
 export const NUAGES_RELIEF: Theme = {
-  id: 'nuages-relief', font: 'Parisienne', grow: 1,
+  id: 'bapteme/nuages-relief', font: 'Parisienne', grow: 1,
   colors: {
     back: '#f6eedd', text: '#594a31', soft: '#77674a', title: '#8a6220',
     card: '#fffaef', ink: '#594a31', faint: '#77674a', accent: '#8a6220', line: '#d3b06a',
@@ -77,7 +77,7 @@ export const NUAGES_RELIEF: Theme = {
 
 /** La photo du bébé dans une arche dorée couverte de roses et d'hibiscus. */
 export const PORTRAIT_FLEURI: Theme = {
-  id: 'portrait-fleuri', font: 'Allura', grow: 1.2,
+  id: 'bapteme/portrait-fleuri', font: 'Allura', grow: 1.2,
   colors: {
     back: '#f4ecdf', text: '#4f4637', soft: '#73664f', title: '#8a6220',
     card: '#fffaf2', ink: '#4f4637', faint: '#73664f', accent: '#a34a58', line: '#d1ab6b',
@@ -92,7 +92,7 @@ export const PORTRAIT_FLEURI: Theme = {
 
 /** Un boubou de bazin blanc brodé d'or et de bleu : le prénom est au milieu de la broderie. */
 export const BRODERIE_BAZIN: Theme = {
-  id: 'broderie-bazin', font: 'Parisienne', grow: 1,
+  id: 'bapteme/broderie-bazin', font: 'Parisienne', grow: 1,
   colors: {
     back: '#f3f4f8', text: '#3d4a68', soft: '#5d6a88', title: '#7f5a17',
     card: '#ffffff', ink: '#3d4a68', faint: '#5d6a88', accent: '#8a6420', line: '#cfae67',

@@ -11,7 +11,7 @@ export function Animations() {
   const anchor = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const page = anchor.current!.closest<HTMLElement>('.bapteme')!;
+    const page = anchor.current!.closest<HTMLElement>('.tableau')!;
     const one = <T extends Element>(s: string) => page.querySelector<T>(s)!;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const abort = new AbortController();

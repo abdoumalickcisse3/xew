@@ -53,14 +53,16 @@ Le back-office viendra dans `(admin)`. L'IA remplit une fiche, elle n'écrit jam
 
 Essayer avec un à quatre moments, des prénoms longs, sans photo, et un mariage chrétien. Le décor d'une vidéo se filme une seule fois, sans rien du client (`assets/portes-bordeaux/decor.webm`) ; ffmpeg pose ensuite les prénoms, la date et la photo.
 
-### Ajouter un modèle de baptême
+### Ajouter un modèle de baptême ou d'anniversaire
 
-Les modèles de baptême partagent le même site, la même affiche et la même vidéo (`web/src/templates/bapteme/`). Un modèle n'est donc qu'un thème dans `themes.ts` (écriture, couleurs, place des mots et de la photo sur la scène, objet à toucher, album) et ses images. Les mesures se prennent sur le milieu de la scène (1080 × 1920) ; elle continue de 210 points en haut et en bas.
+Ces modèles partagent le même site, la même affiche et la même vidéo (`web/src/templates/tableau/`). Chaque fête garde ses mots dans son `facts.ts` et ses thèmes dans son `themes.ts` (`bapteme/`, `anniversaire/`). Un modèle n'est donc qu'un thème (écriture, couleurs, place des mots et de la photo sur la scène, objet à toucher, album) et ses images. Les mesures se prennent sur le milieu de la scène (1080 × 1920) ; elle continue de 210 points en haut et en bas.
 
-1. La scène, sur 1080 × 2340 : `ferme.webp`, `ouvert.webp`, `ouverture.webm` et `.mp4`, `objet.webp` (cache la date), `reponse.webp` dans `public/templates/bapteme/<id>/` ; `scene.jpg` (la scène ouverte), `decor.mp4` (l'ouverture filmée, 1080 × 1920) et `musique.m4a` dans `assets/bapteme/<id>/`. Si la photo se glisse dans une arche dessinée, `cadre.webp` dans les deux dossiers : la scène, percée à la place de la photo.
+1. La scène, sur 1080 × 2340 : `ferme.webp`, `ouvert.webp`, `ouverture.webm` et `.mp4`, `objet.webp` (cache la date), `reponse.webp` dans `public/templates/<fête>/<id>/` ; `scene.jpg` (la scène ouverte), `decor.mp4` (l'ouverture filmée, 1080 × 1920) et `musique.m4a` dans `assets/<fête>/<id>/`. Si la photo se glisse dans une arche dessinée, `cadre.webp` dans les deux dossiers : la scène, percée à la place de la photo.
 2. Le thème dans `THEMES` : le site, l'affiche, la vidéo et les vignettes le prennent là.
 
-Essayer avec un prénom court, des jumeaux, un prénom gardé secret, une photo, et une famille chrétienne.
+`layout` change la façon d'écrire le prénom : `shirt` le pose sur un maillot avec l'âge en numéro, `paper` en fait le titre d'un journal. `night` passe les mots en clair sur une scène sombre.
+
+Essayer avec un prénom court, des jumeaux et une photo ; pour un baptême, un prénom gardé secret et une famille chrétienne ; pour un anniversaire, sans âge, un âge à deux chiffres et une surprise.
 
 ### Ajouter une fête
 
@@ -72,7 +74,7 @@ Le client voit la vraie affiche se remplir pendant qu'il écrit. `scripts/poster
 
 ### Les albums
 
-Chaque modèle a son objet, choisi par `LOOK.album` : cadres (`frames`), livre (`book`), enveloppe (`letters`), dépliant (`folding`), corde (`line`), médaillon (`lockets`), lanterne (`lanterns`), volets (`shutters`), rouleau (`scroll`), et pour un baptême des photos qui sortent de leur objet (`Keepsake`) : `layette`, `hands`, `lace`, `bow`, `clouds`, `garland`, `thread`. `Album.tsx` tient ce qui est commun : chapitres, flèches, clavier, photo en grand, mosaïque. L'objet ne reçoit que les pages et la page ouverte.
+Chaque modèle a son objet, choisi par `LOOK.album` : cadres (`frames`), livre (`book`), enveloppe (`letters`), dépliant (`folding`), corde (`line`), médaillon (`lockets`), lanterne (`lanterns`), volets (`shutters`), rouleau (`scroll`), et pour un baptême des photos qui sortent de leur objet (`Keepsake`) : `layette`, `hands`, `lace`, `bow`, `clouds`, `garland`, `thread` ; pour un anniversaire : `candles`, `shirt`, `tulle`, `newspaper`, `prints`. `Album.tsx` tient ce qui est commun : chapitres, flèches, clavier, photo en grand, mosaïque. L'objet ne reçoit que les pages et la page ouverte.
 
 ## Contrat
 

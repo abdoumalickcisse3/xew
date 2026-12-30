@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -28,7 +30,8 @@ public record EventDetails(
         Style style,
         @Size(max = 5) List<@NotNull @Valid StoryDate> story,
         @Size(max = 2) List<@NotNull @Valid Outfit> dress,
-        @Valid Baby baby) {
+        @Valid Baby baby,
+        @Valid Birthday birthday) {
 
     public enum Type { WEDDING, BAPTISM, BIRTHDAY, OTHER }
 
@@ -39,8 +42,8 @@ public record EventDetails(
     /** Souvenirs gardés sur le site : avant, pendant, après. */
     public enum Memory { BEFORE, DURING, AFTER }
 
-    /** Les modèles de l'écran « Style » : ceux du mariage, puis ceux du baptême. Leurs couleurs sont dans shared/styles.json. */
-    public enum Style { BISMILLAH_OR, TERANGA_VERT, NUIT_DOREE, ALLIANCE_ROSE, CORNICHE_BLEUE, STUDIO_BLANC, PORTES_BORDEAUX, ENVELOPPE_LUMIERE, NOEUD_EMERAUDE, PORTAIL_BOUGAINVILLIERS, COFFRET_NACRE, NUIT_LANTERNES, MOUCHARABIEH, MANUSCRIT_ENLUMINE, TROUSSEAU_BRODE, MAINS_FAMILLE, LETTRE_DENTELLE, GRAND_NOEUD, NUAGES_RELIEF, PORTRAIT_FLEURI, BRODERIE_BAZIN }
+    /** Les modèles de l'écran « Style » : ceux du mariage, du baptême, puis de l'anniversaire. Leurs couleurs sont dans shared/styles.json. */
+    public enum Style { BISMILLAH_OR, TERANGA_VERT, NUIT_DOREE, ALLIANCE_ROSE, CORNICHE_BLEUE, STUDIO_BLANC, PORTES_BORDEAUX, ENVELOPPE_LUMIERE, NOEUD_EMERAUDE, PORTAIL_BOUGAINVILLIERS, COFFRET_NACRE, NUIT_LANTERNES, MOUCHARABIEH, MANUSCRIT_ENLUMINE, TROUSSEAU_BRODE, MAINS_FAMILLE, LETTRE_DENTELLE, GRAND_NOEUD, NUAGES_RELIEF, PORTRAIT_FLEURI, BRODERIE_BAZIN, GATEAU_BOUGIES, MAILLOT_NUMERO, ROBE_TULLE, UNE_JOURNAL, PHOTOS_VIE }
 
     public record Moment(
             @NotBlank @Size(max = 60) String name,
@@ -84,6 +87,36 @@ public record EventDetails(
 
     public enum Gender { GIRL, BOY, TWINS }
 
+    /**
+     * Ce qu'une fiche d'anniversaire dit en plus. Le prénom fêté, ou les deux des jumeaux, restent dans `names`.
+     * `hideAge` : l'âge sert à préparer la fiche, mais les invités ne le reçoivent pas.
+     * `child` : une fête d'enfants. L'invitation parle aux parents : `pickup` est l'heure pour venir les chercher.
+     * `hiddenAt` : pour une surprise, l'heure où tout le monde doit être caché.
+     */
+    public record Birthday(
+            @Min(1) @Max(120) Integer age,
+            boolean hideAge,
+            boolean child,
+            @NotNull Host host,
+            @Size(max = 2) List<@NotBlank @Size(max = 60) String> hosts,
+            @JsonFormat(pattern = "HH:mm") LocalTime hiddenAt,
+            @JsonFormat(pattern = "HH:mm") LocalTime pickup,
+            boolean parentsStay,
+            boolean allergies,
+            @Size(max = 160) String word) {
+        public Birthday {
+            hosts = hosts == null ? List.of() : List.copyOf(hosts);
+        }
+
+        /** Ce que les invités reçoivent : un âge caché n'y est pas. */
+        public Birthday shown() {
+            return hideAge ? new Birthday(null, true, child, host, hosts, hiddenAt, pickup, parentsStay, allergies, word) : this;
+        }
+    }
+
+    /** Qui invite : la personne fêtée, ses parents, ou ses proches qui lui préparent une surprise. */
+    public enum Host { SELF, PARENTS, SURPRISE }
+
     public record Location(
             @DecimalMin("-90") @DecimalMax("90") double lat,
             @DecimalMin("-180") @DecimalMax("180") double lon) {}
@@ -99,20 +132,20 @@ public record EventDetails(
     }
 
     public EventDetails at(Location location) {
-        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, baby);
+        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, baby, birthday);
     }
 
     public EventDetails in(Style style) {
-        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, baby);
+        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, baby, birthday);
     }
 
     public EventDetails telling(List<StoryDate> story, List<Outfit> dress) {
-        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, baby);
+        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, baby, birthday);
     }
 
     /** La cérémonie a eu lieu : le prénom n'est plus un secret. */
     public EventDetails naming(List<String> names) {
-        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, new Baby(baby.gender(), baby.parents(), baby.sponsors(), false));
+        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, new Baby(baby.gender(), baby.parents(), baby.sponsors(), false), birthday);
     }
 
     public boolean hidesName() {
