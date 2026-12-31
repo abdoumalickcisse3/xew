@@ -9,10 +9,10 @@ const words = (event: Partial<Sheet>) => babyWords({ names: ['Mariama'], baby, r
 
 test('l’invitation nomme le bébé, ses parents et son homonyme', () => {
   expect(words({})).toMatchObject({
-    lines: ['Mariama'], invite: 'vous invitent au baptême de', event: 'Baptême de Mariama', sponsors: { label: 'Homonyme', names: 'Aïssatou Ndiaye' },
+    lines: ['Mariama'], invite: 'vous invitent au baptême de', event: 'Baptême de Mariama', note: { label: 'Homonyme', text: 'Aïssatou Ndiaye' },
   });
   expect(words({ names: ['Awa', 'Adama'] }).lines).toEqual(['Awa', '& Adama']);
-  expect(words({ religion: 'CHRISTIAN', baby: { ...baby, sponsors: ['Jean', 'Rose'] } }).sponsors).toEqual({ label: 'Parrain et marraine', names: 'Jean et Rose' });
+  expect(words({ religion: 'CHRISTIAN', baby: { ...baby, sponsors: ['Jean', 'Rose'] } }).note).toEqual({ label: 'Parrain et marraine', text: 'Jean et Rose' });
 });
 
 test('un prénom gardé secret se promet, sans jamais laisser un vide', () => {

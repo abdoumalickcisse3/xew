@@ -2,11 +2,8 @@ import 'server-only';
 
 import type { ReactNode } from 'react';
 import type { PublicEvent } from '@/lib/api';
-import { siteOf } from './bapteme/Baptism';
-import { posterOf } from './bapteme/poster';
-import type { Theme } from './bapteme/theme';
-import { THEMES } from './bapteme/themes';
-import { filmOf } from './bapteme/video';
+import { THEMES as BIRTHDAY_THEMES } from './anniversaire/themes';
+import { THEMES as BAPTISM_THEMES } from './bapteme/themes';
 import { CoffretNacre } from './coffret-nacre/CoffretNacre';
 import { drawInvitation as coffretPoster } from './coffret-nacre/poster';
 import { filmAnnouncement as coffretFilm } from './coffret-nacre/video';
@@ -34,6 +31,10 @@ import { filmAnnouncement as portailFilm } from './portail-bougainvilliers/video
 import { PortesBordeaux } from './portes-bordeaux/PortesBordeaux';
 import { drawInvitation as portesPoster } from './portes-bordeaux/poster';
 import { filmAnnouncement as portesFilm } from './portes-bordeaux/video';
+import { posterOf } from './tableau/poster';
+import { siteOf } from './tableau/Site';
+import type { Theme } from './tableau/theme';
+import { filmOf } from './tableau/video';
 
 /** Un modèle : son site, son affiche (qui sert aussi au PDF) et sa vidéo, tous remplis par la même fiche. */
 export type Template = {
@@ -59,13 +60,18 @@ const WEDDINGS: Templates = {
   MANUSCRIT_ENLUMINE: { Site: ManuscritEnlumine, drawInvitation: manuscritPoster, filmAnnouncement: manuscritFilm, photoInVideo: true },
 };
 
-const baptism = (theme: Theme): Template => ({ Site: siteOf(theme), drawInvitation: posterOf(theme), filmAnnouncement: filmOf(theme), photoInVideo: true, coverFromEnd: 1 });
-const BAPTISMS = Object.fromEntries(Object.entries(THEMES).map(([style, theme]) => [style, baptism(theme)])) as Record<keyof typeof THEMES, Template>;
+/** Les modèles du baptême et de l'anniversaire ne sont que des thèmes : un seul code les dessine tous. */
+const dressed = <K extends string>(themes: Record<K, Theme>) => Object.fromEntries(
+  Object.entries<Theme>(themes).map(([style, theme]) => [style, { Site: siteOf(theme), drawInvitation: posterOf(theme), filmAnnouncement: filmOf(theme), photoInVideo: true, coverFromEnd: 1 }]),
+) as Record<K, Template>;
+const BAPTISMS = dressed(BAPTISM_THEMES);
+const BIRTHDAYS = dressed(BIRTHDAY_THEMES);
 
 /** Chaque sorte de fête a ses modèles, et celui qui sert quand le style choisi n'est pas de la même sorte. Pas de ligne ici : pas encore de modèle. */
 const PARTIES: Partial<Record<PublicEvent['type'], { models: Templates; usual: Template }>> = {
   WEDDING: { models: WEDDINGS, usual: IVOIRE },
   BAPTISM: { models: BAPTISMS, usual: BAPTISMS.TROUSSEAU_BRODE },
+  BIRTHDAY: { models: BIRTHDAYS, usual: BIRTHDAYS.GATEAU_BOUGIES },
 };
 
 export const hasTemplate = ({ type }: Pick<PublicEvent, 'type'>) => type in PARTIES;

@@ -23,7 +23,7 @@ for (const { style, reply } of MODELS) {
     page.on('response', (r) => r.status() >= 400 && r.url().startsWith('http://localhost') && errors.push(`${r.status()} ${r.url()}`));
     await open(page, 'MUSLIM', style);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mariama');
-    await expect(page.locator('.sponsors')).toHaveText('Homonyme : Aïssatou Ndiaye');
+    await expect(page.locator('.words .note')).toHaveText('Homonyme : Aïssatou Ndiaye');
 
     await expect(page.locator('.after')).toBeHidden();
     await page.getByRole('button', { name: 'Voir la date' }).click();

@@ -32,13 +32,13 @@ export function toCard({ id, slug, status, details, acceptedXof, paidXof }: Even
   const date = details.moments?.find((m) => m.main)?.date;
   const days = date ? daysUntil(date, today) : null;
   const people = names.join(' & ');
-  // « Baptême d’Awa », « Baptême de Modou » : le h muet et le y ne s'élident pas dans nos prénoms.
+  // « Baptême d’Awa », « Anniversaire de Modou » : le h muet et le y ne s'élident pas dans nos prénoms.
   const ofPeople = `${/^[aeiouàâéèêëîïôöùûü]/i.test(people) ? 'd’' : 'de '}${people}`;
   return {
     id,
     slug,
     type,
-    title: !people ? `${TYPES[type]} à compléter` : type === 'BAPTISM' ? `Baptême ${ofPeople}` : people,
+    title: !people ? `${TYPES[type]} à compléter` : type === 'BAPTISM' || type === 'BIRTHDAY' ? `${TYPES[type]} ${ofPeople}` : people,
     initials: initialsOf(details.names),
     summary: [TYPES[type], date ? mediumDate(date) : 'date à préciser'].join(' · '),
     published: status === 'PUBLISHED',

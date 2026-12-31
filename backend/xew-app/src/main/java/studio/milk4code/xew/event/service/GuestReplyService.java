@@ -28,7 +28,7 @@ public class GuestReplyService {
     public void reply(String slug, GuestReplyRequest r) {
         UUID eventId = events.findPublished(slug).getId();
         if (replies.countByEventId(eventId) >= MAX_REPLIES) throw new BusinessException(HttpStatus.TOO_MANY_REQUESTS, "Trop de réponses");
-        replies.save(new GuestReply(eventId, r.name().strip(), r.attending(), r.partySize(), r.message() == null ? "" : r.message().strip()));
+        replies.save(new GuestReply(eventId, r.name().strip(), r.attending(), r.partySize(), r.message() == null ? "" : r.message().strip(), r.children() == null ? 0 : r.children(), r.allergies() == null ? "" : r.allergies().strip()));
     }
 
     @Transactional(readOnly = true)

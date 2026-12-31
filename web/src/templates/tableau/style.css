@@ -1,5 +1,5 @@
-/* Le baptême. Les couleurs et l'écriture viennent du thème, en variables. */
-.bapteme{
+/* Le baptême et l’anniversaire. Les couleurs et l'écriture viennent du thème, en variables. */
+.tableau{
   color-scheme:light;--w:min(100vw,600px);
   --sv-card:var(--card);--sv-on:var(--ink);--sv-soft:var(--faint);--sv-title:var(--accent);--sv-key:var(--key);--sv-on-key:var(--onkey);--sv-rule:var(--line);--sv-mark:var(--accent);--sv-head:400 calc(24px*var(--grow))/1.3 var(--script),serif;--sv-page:var(--title);
   min-height:100svh;background:var(--back);color:var(--text);font:400 17px/1.6 Jost,sans-serif;overflow-wrap:anywhere;
@@ -28,31 +28,46 @@
   .scene{--g:min(var(--w),56svh);position:absolute;left:50%;top:calc((100svh - var(--h))*.5);--h:calc(var(--g)*2.1667);width:var(--g);height:var(--h);margin-left:calc(var(--g)/-2);container-type:size}
   .hero:before{content:"";position:absolute;inset:-30px;background:var(--sv-open) center/cover;filter:blur(18px)}
   .scene>:is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  &.opened .scene video{pointer-events:none}
+  /* Sans vidéo (arrêtée, refusée ou animations réduites), son image fermée resterait devant la scène ouverte. */
+  &.opened .scene video{pointer-events:none;opacity:0;transition:opacity .5s}
   .framed{position:absolute;inset:0;opacity:0}
   &.opened .framed{opacity:1;transition:opacity .9s}
   .framed img{position:absolute;object-fit:cover;object-position:50% 25%}
   .framed .flowers{inset:0;width:100%;height:100%}
+  /* L'encre d'un journal : ni tout à fait noire, ni tout à fait blanche. */
+  .framed.gray>img:first-child{filter:grayscale(1) contrast(.78) brightness(1.02) sepia(.22)}
   .gift{position:absolute;inset:0;z-index:3;width:100%;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .4s,visibility .4s}
   .gift>*{position:absolute}
   &.opening .gift{opacity:0;visibility:hidden}
   .gift .label{left:0;right:0;top:calc((var(--h) - 100svh)*.5 + max(4svh,18px));width:max-content;max-width:86cqw;padding:12px 24px 13px;font:400 16px/1.35 Jost,sans-serif;text-wrap:balance}
   .label b{display:block;font-weight:500;font-size:18px;color:var(--accent)}
   .spot{width:0;height:0}
-  .hint{left:0;right:0;bottom:calc((var(--h) - 100svh)*(1 - .5) + max(4.5svh,24px));width:max-content;margin:auto;padding:11px 26px;border-radius:26px;background:var(--key);color:var(--onkey);font:500 17px Jost,sans-serif;box-shadow:0 0 0 2px var(--line),0 6px 18px #0006;animation:bp-breathe 2.6s ease-in-out infinite}
-  .words{position:absolute;z-index:2;left:calc((100% - var(--room))/2);width:var(--room);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--words);opacity:0;visibility:hidden}
+  .hint{left:0;right:0;bottom:calc((var(--h) - 100svh)*(1 - .5) + max(4.5svh,24px));width:max-content;margin:auto;padding:11px 26px;border-radius:26px;background:var(--key);color:var(--onkey);font:500 17px Jost,sans-serif;box-shadow:0 0 0 2px var(--line),0 6px 18px #0006;animation:tb-breathe 2.6s ease-in-out infinite}
+  .words{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--words);opacity:0;visibility:hidden}
   &.opened .words{opacity:1;visibility:visible;transition:opacity 1s}
-  &.opened .words>*{animation:bp-rise 1s both}
+  &.opened .words>*{animation:tb-rise 1s both}
   &.opened .words h1{animation-delay:.35s}
   &.opened .words h1~*{animation-delay:.8s}
   .words p{margin:0;font-size:clamp(14px,3.9cqw,23px);line-height:1.35;text-wrap:balance}
+  &.paper .words p:nth-child(4){font-size:3.5cqw;line-height:1.25}
   .words p b{font-weight:500}
   .words p:first-child b{display:block;text-wrap:balance}
   .words h1{padding:.06em 0 .1em;color:var(--name);font-size:min(20cqw*var(--grow),var(--room)/var(--letters),13cqh/var(--rows),var(--space)*.42/var(--rows));line-height:1.1;outline:0;white-space:nowrap}
   .words h1 span{display:block}
   .words h1.soon{font-size:min(15cqw*var(--grow),var(--room)*.94/var(--letters),11cqh/var(--rows),var(--space)*.36/var(--rows))}
+  /* Le dos d'un maillot : le prénom, puis l'âge en grand numéro. */
+  &.shirt .words{font-weight:500;text-shadow:0 .06em .2em #02140ccc}
+  &.shirt .words h1{padding:0;line-height:1.05;text-shadow:0 .03em .05em #02140ccc}
+  &.shirt .number{color:var(--name);line-height:1.05;text-shadow:0 .015em .02em #02140ccc}
+  &.shirt .note{color:var(--title);font-weight:500}
+  /* La une d'un journal. */
+  &.paper .words{color:var(--words)}
+  &.paper .words h1{padding:.12em 0 .1em;line-height:1.06;white-space:normal;text-wrap:balance}
+  .masthead,&.paper :is(.script,h2,h3){font-family:var(--script),serif;font-weight:900}
+  .words p.masthead{font-size:6.3cqw;line-height:1.1}
+  .words p.dated{width:100%;margin-top:.3em;padding:.2em 0;border-top:.28cqw solid;border-bottom:.14cqw solid;font-weight:500;font-size:max(2.4cqw,11px)}
   .down{color:inherit;width:44px;height:44px;margin:-6px 0 -10px;display:grid;place-items:center}
-  .down svg{width:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:bp-down 2s ease-in-out infinite}
+  .down svg{width:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:tb-down 2s ease-in-out infinite}
   .wind{position:fixed;inset:0;z-index:30;width:var(--w);height:100%;margin:auto;pointer-events:none}
 
   .portrait{padding-bottom:20px}
@@ -65,13 +80,13 @@
   /* La date derrière son objet */
   .secret{position:relative;max-width:440px;margin:auto}
   .object{display:block;width:min(calc(var(--w)*.46),220px);margin:auto;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .object img{width:100%;aspect-ratio:1.15;object-fit:contain;filter:drop-shadow(0 14px 14px #0004);animation:bp-breathe 3s ease-in-out infinite;transition:width 1s}
+  .object img{width:100%;aspect-ratio:1.15;object-fit:contain;filter:drop-shadow(0 14px 14px #0004);animation:tb-breathe 3s ease-in-out infinite;transition:width 1s}
   .done .object{cursor:default}
-  .done .object img{animation:bp-turn 1.1s cubic-bezier(.3,.8,.3,1);width:52%;margin:auto}
+  .done .object img{animation:tb-turn 1.1s cubic-bezier(.3,.8,.3,1);width:52%;margin:auto}
   .hidden-date{display:block;visibility:hidden;height:0;opacity:0;font:400 calc(clamp(32px,var(--w)*.1,56px)*var(--grow))/1.2 var(--script),serif;color:var(--title)}
   .done .hidden-date{visibility:visible;height:auto;opacity:1;transition:opacity 1.2s .4s}
   .after{visibility:hidden;opacity:0;height:0;overflow:hidden}
-  .done .after{visibility:visible;height:auto;opacity:1;animation:bp-rise 1s .8s both}
+  .done .after{visibility:visible;height:auto;opacity:1;animation:tb-rise 1s .8s both}
   .full{margin:0;font-size:clamp(28px,calc(var(--w)*.08),44px);line-height:1.25;color:var(--soft)}
   .cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px;margin:12px auto 24px}
   .cd>div{padding:10px 0 8px;border-radius:14px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
@@ -81,6 +96,10 @@
   .program ol{list-style:none;margin:0;padding:0;display:grid;gap:16px}
   .program li{width:100%;display:grid;grid-template-columns:58px 1fr;gap:16px;align-items:start;text-align:left}
   .program svg{width:58px;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+  .know dl{display:grid;gap:18px;margin:auto}
+  .know dt{font:500 18px/1.3 Jost,sans-serif;color:var(--accent)}
+  .know dd{margin:4px 0 0;line-height:1.45}
 
   .album{padding-inline:0}
   .gal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 14% 34px;scrollbar-width:none}
@@ -107,7 +126,7 @@
 
   .seal{width:min(calc(var(--w)*.56),280px);aspect-ratio:1.1;object-fit:contain;margin:0 auto 6px;filter:drop-shadow(0 16px 16px #0004)}
   .press{display:block;margin:auto;padding:0;border:0;background:none;cursor:pointer;color:inherit}
-  .press:not(:disabled) .seal{animation:bp-breathe 3s ease-in-out infinite}
+  .press:not(:disabled) .seal{animation:tb-breathe 3s ease-in-out infinite}
   .open .seal{width:min(calc(var(--w)*.36),180px);transition:width .6s}
   .press .caps{display:block;color:var(--title)}
   .open .press .caps{display:none}
@@ -118,6 +137,8 @@
   .reply form{display:grid;gap:14px;text-align:left}
   .reply label{display:grid;gap:6px;font-size:16px}
   .reply :is(input:not([type=radio]),select,textarea){width:100%;min-height:50px;padding:12px 14px;border:1px solid #a9a79f;border-radius:12px;background:#fff;color:var(--ink);font:400 17px/1.4 Jost}
+  /* Celui qui ne vient pas n'a ni enfants ni allergies à compter. */
+  .reply form:has([value=no]:checked) .coming{display:none}
   .choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .choice label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:8px;border:1px solid #a9a79f;border-radius:12px;background:#fff;cursor:pointer;line-height:1.25}
   .choice label:has(:checked){background:color-mix(in srgb,var(--line) 30%,#fff);border-color:var(--accent)}
@@ -141,12 +162,12 @@
   .rv.on{opacity:1;transform:none}
 
 }
-@keyframes bp-breathe{50%{transform:translateY(-4px)}}
-@keyframes bp-down{50%{transform:translateY(5px)}}
-@keyframes bp-rise{from{opacity:0;transform:translateY(16px)}}
-@keyframes bp-turn{from{transform:rotate(-200deg) scale(1.5)}}
-html:has(.bapteme){scroll-behavior:smooth}
+@keyframes tb-breathe{50%{transform:translateY(-4px)}}
+@keyframes tb-down{50%{transform:translateY(5px)}}
+@keyframes tb-rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes tb-turn{from{transform:rotate(-200deg) scale(1.5)}}
+html:has(.tableau){scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){
-  html:has(.bapteme){scroll-behavior:auto}
-  .bapteme :is(.rv,.down svg,.object img,.hidden-date,.after,.hint,.unfold,.seal,.words,.words>*){transition:none!important;animation:none!important}
+  html:has(.tableau){scroll-behavior:auto}
+  .tableau :is(.rv,.down svg,.object img,.hidden-date,.after,.hint,.unfold,.seal,.words,.words>*){transition:none!important;animation:none!important}
 }

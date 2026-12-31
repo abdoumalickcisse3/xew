@@ -35,6 +35,19 @@ function sample(style: Style, religion: Religion, secret: boolean): PublicEvent 
       ],
     };
   }
+  if (partyOf(style) === 'BIRTHDAY') {
+    const place = 'Hann Maristes, Dakar', at = (name: string, time: string, main = false) => ({ name, main, date: day, time, place });
+    const boy = style === 'MAILLOT_NUMERO';
+    return boy || style === 'ROBE_TULLE' ? {
+      ...common, ...lists, type: 'BIRTHDAY', names: [boy ? 'Modou' : 'Khady'],
+      birthday: { age: boy ? 8 : 5, hideAge: false, child: true, host: 'PARENTS', hosts: ['Awa Diop', 'Modou Fall'], pickup: '19:00', parentsStay: true, allergies: true, word: boy ? 'Venez en maillot de foot.' : 'Venez avec une touche de rose.' },
+      moments: [at('Goûter', '16:00', true), at('Jeux', '17:00'), at('Gâteau', '18:00')],
+    } : {
+      ...common, ...lists, type: 'BIRTHDAY', names: [style === 'PHOTOS_VIE' ? 'Fatou' : 'Awa'],
+      birthday: { age: style === 'PHOTOS_VIE' ? 60 : 40, hideAge: false, child: false, host: style === 'UNE_JOURNAL' ? 'SURPRISE' : 'SELF', hosts: style === 'UNE_JOURNAL' ? ['Bineta et Cheikh'] : [], hiddenAt: style === 'UNE_JOURNAL' ? '19:30' : undefined, parentsStay: false, allergies: false, word: 'Venez avec une touche de rouge.' },
+      moments: [at('Dîner', '20:00', true), at('Gâteau', '22:00'), at('Soirée', '22:30')],
+    };
+  }
   const ceremony = { MUSLIM: { name: 'Takk', place: 'Mosquée, Sacré-Cœur 3' }, CHRISTIAN: { name: 'Messe', place: 'Église, Sacré-Cœur' }, OTHER: { name: 'Cérémonie', place: 'Mairie, Dakar' } }[religion];
   return {
     ...common, ...lists, type: 'WEDDING', names: ['Khady', 'Ibrahima'],

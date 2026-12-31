@@ -22,7 +22,7 @@ const TITLES = { WEDDING: 'Nous nous marions', BAPTISM: 'Baptême', BIRTHDAY: 'A
 /** Le téléphone la garde le temps de passer d'un écran à l'autre. Pour en avoir une neuve, il change l'adresse (?v=). */
 const headers = { 'Cache-Control': 'private, max-age=300' };
 
-/** Dessine une affiche dans les couleurs du style choisi. Un mariage et un baptême ont leurs modèles ; les autres fêtes attendent les leurs. */
+/** Dessine une affiche dans les couleurs du style choisi. Un mariage, un baptême et un anniversaire ont leurs modèles ; les autres fêtes attendent les leurs. */
 export async function drawPoster(event: PublicEvent, format: Format, photo?: string, button?: string) {
   if (hasTemplate(event)) return templateOf(event).drawInvitation(event, format, photo, headers, button);
   const { width, height, unit } = format;

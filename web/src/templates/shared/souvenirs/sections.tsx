@@ -102,7 +102,7 @@ const GuestPhotos = ({ event, look, preview }: Props & { preview: boolean }) => 
   return (
     <section className={`sv-share ${look.plain ?? ''}`} id="vos-photos">
       {look.title('Vous êtes nos photographes', 'Ajoutez vos photos')}
-      <AddPhotos slug={event.slug} hosts={hostsOf(event.type)} preview={preview} />
+      <AddPhotos slug={event.slug} hosts={hostsOf(event)} preview={preview} />
       {event.phase === 'DURING' && photos.length > 0 && (
         <div className="polas">{photos.slice(0, 12).map((p) => <figure className="pola rv" key={p.id}><img src={p.small} alt={caption(p)} loading="lazy" /><figcaption>{caption(p)}</figcaption></figure>)}</div>
       )}
@@ -115,9 +115,9 @@ const GuestWords = ({ event, look, preview }: Props & { preview: boolean }) => {
   if (!open && !event.words.length) return null;
   return (
     <section className={`sv-words ${look.strong ?? ''}`} id="mots">
-      {look.title(open ? 'Écrit ou à la voix' : 'Ce que vous nous avez dit', open ? `Un mot pour ${hostsOf(event.type)}` : 'Vos mots')}
+      {look.title(open ? 'Écrit ou à la voix' : 'Ce que vous nous avez dit', open ? `Un mot pour ${hostsOf(event)}` : 'Vos mots')}
       {event.words.length > 0 && <Words words={event.words} />}
-      {open && <LeaveWord slug={event.slug} hosts={hostsOf(event.type)} preview={preview} />}
+      {open && <LeaveWord slug={event.slug} hosts={hostsOf(event)} preview={preview} />}
     </section>
   );
 };

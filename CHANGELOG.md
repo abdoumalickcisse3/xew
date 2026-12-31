@@ -27,4 +27,6 @@
 - Message vocal du client, écouté par l'équipe qui remplit la fiche à sa place.
 - Le baptême, avec sept modèles photographiés et filmés : « Le trousseau brodé », « Les mains de la famille », « La lettre en dentelle », « Le grand nœud », « Les nuages en relief », « Le portrait fleuri » et « La broderie sur bazin », en site, affiche, PDF, vidéo et album.
 - Baptême : bébé seul ou jumeaux, homonyme ou parrain et marraine, et un prénom que la famille peut garder secret puis dévoiler sous le même lien.
+- L'anniversaire, avec cinq modèles photographiés et filmés : « Le gâteau aux bougies », « Le maillot numéroté », « La robe de tulle », « La une du journal » et « Les photos d'une vie », en site, affiche, PDF, vidéo et album.
+- Anniversaire : une personne ou des jumeaux, âge que l'on peut cacher, invitation par la personne fêtée, ses parents ou ses proches en surprise, heure pour venir chercher les enfants, allergies.
 - L'agent vocal ne s'entend plus parler.

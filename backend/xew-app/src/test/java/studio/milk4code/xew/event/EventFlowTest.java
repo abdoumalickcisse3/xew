@@ -87,6 +87,25 @@ class EventFlowTest {
     }
 
     @Test
+    void aHiddenAgeStaysHiddenAndParentsAnswerForTheirChildren() {
+        String birthday = DETAILS.replace("WEDDING", "BIRTHDAY").replace("\"religion\":\"MUSLIM\",", "").replace("[\"Khady Sarr\",\"Ibrahima Bâ\"]", "[\"Modou\"]")
+                .replace("\"customerRole\"", "\"birthday\":{\"age\":87,\"hideAge\":true,\"child\":true,\"host\":\"PARENTS\",\"hosts\":[\"Awa Diop\"],\"pickup\":\"18:30\",\"parentsStay\":true,\"allergies\":true},\"customerRole\"");
+        var created = admin(POST, EVENTS, birthday);
+        assertThat(created).hasStatus(201);
+        String event = EVENTS + "/" + read(created, "$.id"), page = "/api/v1/public/events/" + read(created, "$.slug");
+        assertThat(admin(POST, event + "/publish", "")).hasStatusOk();
+        var view = guest(GET, page, "");
+        assertThat(read(view, "$.birthday.pickup")).isEqualTo("18:30");
+        assertThat(view).bodyText().doesNotContain("\"age\":87");
+
+        assertThat(guest(POST, page + "/replies", "{\"name\":\"Fatou\",\"attending\":true,\"partySize\":3,\"children\":2,\"allergies\":\"arachide\"}")).hasStatus(201);
+        var summary = admin(GET, event + "/replies", "");
+        assertThat(read(summary, "$.people")).isEqualTo("3");
+        assertThat(read(summary, "$.children")).isEqualTo("2");
+        assertThat(read(summary, "$.replies[0].allergies")).isEqualTo("arachide");
+    }
+
+    @Test
     void aCustomerOnlySeesTheirOwnEvents() {
         String awa = api.newCustomer(), moussa = api.newCustomer();
         String event = EVENTS + "/" + read(api.call(POST, EVENTS, awa, DETAILS), "$.id");

@@ -16,23 +16,22 @@ const TURN = 8.6;
 /** Un peu après la fin : rien ne s'efface sur la dernière image, celle qu'on garde. */
 const END = LASTS + 1;
 
-/** L'annonce animée d'un baptême. La scène qui s'ouvre est filmée d'avance (decor.mp4) : elle ne contient rien du client. */
+/** L'annonce animée. La scène qui s'ouvre est filmée d'avance (decor.mp4) : elle ne contient rien du client. */
 export const filmOf = (theme: Theme) => async function filmAnnouncement(event: PublicEvent, output: string, photo?: string) {
   const kit = await loadKit(event, theme, W, photo);
-  const { lines, shown, date, place, main } = kit;
-  const { back, card, text, soft, title, line, key, onKey } = kit.paper;
+  const { shown, date, place, main, parts } = kit;
+  const { back, card, line, key, onKey } = kit.paper;
+  const { text, soft, title } = kit.onCard;
 
   type Item = Omit<Layer, 'file' | 'x' | 'y'> & { node: ReactNode };
   const item = (from: number, to: number, node: ReactNode, write = false): Item => ({ from, to, node, write });
   const framed = photo && theme.photo.shape === 'arch';
 
   // Tout est mis en page à chaque fois, avec un seul morceau visible : chacun tombe à sa place exacte.
-  const words = (only: number) => kit.words(theme.zone, 0, <div style={{ display: 'flex', fontWeight: 500, fontSize: 36 }}>{longDate(date)}</div>, only);
+  const words = (only: number) => kit.words(theme.zone, 0, <div style={{ display: 'flex', fontWeight: 500, fontSize: 36 }}>{longDate(date)}</div>, { only, head: theme.head });
   const first: Item[] = [
     ...(framed ? [item(OPEN - 0.4, TURN + 1, kit.scene(0))] : []),
-    item(OPEN + 0.2, TURN + 1, words(0)),
-    ...lines.map((_, i) => item(OPEN + 0.8 + i * 0.5, TURN + 1, words(i + 1), true)),
-    item(OPEN + 1.9, TURN + 1, words(lines.length + 1)),
+    ...parts.map(({ at, write }, i) => item(OPEN + (i === parts.length - 1 ? 1.9 : at ? 0.3 + at * 0.5 : 0.2), TURN + 1, words(at), write)),
     ...(photo && !framed ? [item(OPEN + 1.4, TURN + 1, <div style={{ position: 'absolute', inset: 0, display: 'flex' }}>{kit.medal(0)}</div>)] : []),
   ];
 
@@ -56,7 +55,7 @@ export const filmOf = (theme: Theme) => async function filmAnnouncement(event: P
         ))}
       </div>
     ))),
-    item(TURN + 3.8, END, row(1330, 'Vous nous ferez honneur', { fontFamily: theme.font, fontSize: 72 * theme.grow, lineHeight: 1.3 / theme.grow, color: title })),
+    item(TURN + 3.8, END, row(1330, kit.closing, { fontFamily: theme.font, fontSize: 72 * theme.grow, lineHeight: 1.3 / theme.grow, color: title })),
   ];
   /** Une carte du même papier, posée sur la scène qu'on devine encore autour. */
   const page = (
