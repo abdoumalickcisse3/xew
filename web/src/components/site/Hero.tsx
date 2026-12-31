@@ -130,8 +130,8 @@ export function Hero() {
         <div className="film" aria-hidden="true"><canvas width={WIDTH} height={HEIGHT} /><b className="num">10</b><div className="shade" /></div>
         <svg className="bigx" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M14 14L86 86" /><path pathLength="1" d="M86 14L14 86" /></svg>
         <div className="lead">
-          <h1>Parle. Xew crée ton invitation.</h1>
-          <p>Mariage, baptême, anniversaire : raconte ta fête en wolof ou en français. Tu reçois le site, les affiches et l’album, sans rien écrire.</p>
+          <h1>Raconte ta fête. Xew crée ton invitation.</h1>
+          <p>Mariage, baptême, anniversaire : réponds à quelques questions ou laisse un message vocal en wolof. Tu reçois le site, l’affiche et la vidéo.</p>
           <div className="row"><a className="btn" href="#date">Choisir ma date</a><a className="btn ghost" href="#voix"><svg><use href="#i-play" /></svg>Voir la démo</a></div>
         </div>
         <div className="cap">

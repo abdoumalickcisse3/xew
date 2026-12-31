@@ -7,8 +7,8 @@ import { Wave } from './Wave';
 
 const FACTS = [
   ['Wolof ou français', 'Tu passes de l’un à l’autre dans la même phrase, comme à la maison.'],
-  ['Tout se lit à voix haute', 'Chaque bouton, chaque question et chaque prix a son haut-parleur.'],
-  ['Une image, un oui', 'L’IA répète la date et le lieu. Tu touches « Oui », et c’est noté.'],
+  ['Une vraie personne', 'Quelqu’un de Xew écoute ton message et remplit ta fiche à ta place.'],
+  ['Tu relis avant de payer', 'Ta fiche arrive sur WhatsApp. Tu corriges, tu choisis ton modèle, puis tu paies.'],
 ] as const;
 
 /** Une grand-mère envoie son vocal, et la démo répond. */
@@ -30,7 +30,7 @@ export function Voice() {
     <section className="voice" id="voix">
       <div className="voice-top">
         <h2>Si tu sais parler, tu sais t’en servir</h2>
-        <p>Pas de formulaire, pas de mot de passe. Tu appuies sur un bouton, tu racontes, et l’IA de Xew pose les bonnes questions.</p>
+        <p>Tu préfères ne pas remplir le formulaire ? Laisse un message vocal. Une personne de Xew t’écoute, prépare ta fiche et te l’envoie sur WhatsApp.</p>
       </div>
       <div className="voice-main">
         <figure className="mamie">

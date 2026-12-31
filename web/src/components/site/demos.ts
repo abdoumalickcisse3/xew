@@ -3,7 +3,7 @@ import type { Kind } from './Invitation';
 /** Une phrase en wolof, puis en français. */
 export type Line = readonly [wolof: string, french: string];
 export type Step =
-  | { who: 'me' | 'ai'; line: Line }
+  | { who: 'me' | 'xew'; line: Line }
   | { fact: 'cal' | 'pin'; text: string }
   | { styles: string[] }
   | { card: Kind; photo: string; date?: string };
@@ -19,20 +19,17 @@ const DEMOS = {
 export type DemoKey = keyof typeof DEMOS;
 export const demoNames = Object.entries(DEMOS).map(([key, { name }]) => ({ key: key as DemoKey, name }));
 
-/** La conversation, dans l'ordre. La date que la personne a cochée remplace celle de l'exemple. */
+/** Le message vocal, puis la réponse de l'équipe Xew. La date que la personne a cochée remplace celle de l'exemple. */
 export function conversation(key: DemoKey, chosen?: string): Beat[] {
-  const d = DEMOS[key];
+  const d = DEMOS[key], when: Line = chosen ? ['Bés bi ma tànn.', 'Le jour que j’ai coché.'] : d.when;
   return [
-    { before: 1000, step: { who: 'me', line: d.me }, done: 1 },
-    { before: 850, step: { who: 'ai', line: ['Waaw ! Kañ la xew mi di am ?', 'Super ! C’est pour quand ?'] }, done: 1 },
-    { before: 2300, step: { who: 'me', line: chosen ? ['Bés bi ma tànn.', 'Le jour que j’ai coché.'] : d.when }, done: 1 },
+    { before: 1000, step: { who: 'me', line: [`${d.me[0]} ${when[0]} ${d.where[0]}`, `${d.me[1]} ${when[1]} ${d.where[1]}`] }, done: 1 },
+    { before: 2600, step: { who: 'xew', line: ['Jërëjëf !', 'Merci ! Ta fiche est prête, relis-la.'] }, done: 1 },
     { before: 1100, step: { fact: 'cal', text: chosen ?? d.date }, done: 2 },
-    { before: 850, step: { who: 'ai', line: ['Fan la ?', 'C’est où ?'] }, done: 2 },
-    { before: 2100, step: { who: 'me', line: d.where }, done: 2 },
-    { before: 1100, step: { fact: 'pin', text: d.place }, done: 3 },
-    { before: 850, step: { who: 'ai', line: ['Tànnal benn.', 'Choisis une ambiance.'] }, done: 3 },
+    { before: 900, step: { fact: 'pin', text: d.place }, done: 3 },
+    { before: 850, step: { who: 'xew', line: ['Tànnal benn.', 'Choisis ton modèle.'] }, done: 3 },
     { before: 700, step: { styles: [...d.styles] }, done: 3 },
-    { before: 2300, step: { who: 'ai', line: ['Pare na !', 'Ton invitation est prête !'] }, done: 5 },
+    { before: 2300, step: { who: 'xew', line: ['Pare na !', 'Ton invitation est prête !'] }, done: 5 },
     { before: 900, step: { card: d.card, photo: d.styles[0], date: chosen }, done: 5 },
   ];
 }

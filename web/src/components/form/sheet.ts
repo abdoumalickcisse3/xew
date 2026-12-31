@@ -19,9 +19,9 @@ export type Baby = { gender: Gender | ''; secret: boolean; names: Pair; parents:
 export type Host = NonNullable<Sheet['birthday']>['host'];
 export type Birthday = { twins: boolean; names: Pair; age: string; hideAge: boolean; host: Host | ''; hosts: string; hiddenAt: string; pickup: string; stay: boolean; allergies: boolean; word: string };
 type Pair = readonly [string, string];
-export type Answers = { party: Party; her: string; him: string; baby: Baby; birthday: Birthday; religion: Religion | ''; moments: Moment[]; main: number; pack: Pack | ''; style: Style };
+export type Answers = { party: Party; her: string; him: string; baby: Baby; birthday: Birthday; religion: Religion | ''; /** Le client accepte que Xew garde la religion de la cérémonie. */ consent: boolean; moments: Moment[]; main: number; pack: Pack | ''; style: Style };
 const NOBODY: Pair = ['', ''];
-export const EMPTY: Answers = { party: 'WEDDING', her: '', him: '', baby: { gender: '', secret: false, names: NOBODY, parents: NOBODY, sponsors: NOBODY }, birthday: { twins: false, names: NOBODY, age: '', hideAge: false, host: '', hosts: '', hiddenAt: '', pickup: '', stay: true, allergies: false, word: '' }, religion: '', moments: [], main: 0, pack: '', style: 'BISMILLAH_OR' };
+export const EMPTY: Answers = { party: 'WEDDING', her: '', him: '', baby: { gender: '', secret: false, names: NOBODY, parents: NOBODY, sponsors: NOBODY }, birthday: { twins: false, names: NOBODY, age: '', hideAge: false, host: '', hosts: '', hiddenAt: '', pickup: '', stay: true, allergies: false, word: '' }, religion: '', consent: false, moments: [], main: 0, pack: '', style: 'BISMILLAH_OR' };
 
 type Model = { style: Style; name: string; about: string; muslim?: boolean; kid?: boolean };
 /** Les modèles proposés pour chaque sorte de fête. Un modèle nettement musulman n'est pas montré pour une fête chrétienne. */
@@ -174,13 +174,16 @@ export function heroProof(a: Pick<Answers, 'birthday'>) {
   return !age || hideAge ? `${names} fête${many ? 'nt leur' : ' son'} anniversaire` : `${names} ${many ? 'ont' : 'a'} ${age} ${Number(age) > 1 ? 'ans' : 'an'}`;
 }
 
-/** Le premier écran qui n'a pas encore sa réponse, ou rien si la fiche est prête à être relue. */
-export function firstGap(a: Answers, today: string): { step: 'noms' | 'bebe' | 'heros' | 'hote' | 'parents' | 'religion' | 'moments' | 'quand' | 'formule'; at: number } | undefined {
+/** La religion est une donnée sensible : il faut un accord écrit. Une cérémonie civile n'en dit rien. */
+export const needsConsent = ({ party, religion }: Pick<Answers, 'party' | 'religion'>) => party !== 'BIRTHDAY' && (religion === 'MUSLIM' || religion === 'CHRISTIAN');
+
+/** Le premier écran qui n'a pas encore sa réponse, ou rien si la fiche est prête à être relue. `byTeam` : l'équipe remplit, le client donnera son accord en relisant. */
+export function firstGap(a: Answers, today: string, byTeam = false): { step: 'noms' | 'bebe' | 'heros' | 'hote' | 'parents' | 'religion' | 'moments' | 'quand' | 'formule'; at: number } | undefined {
   if (a.party === 'WEDDING' && (!firstName(a.her) || !firstName(a.him))) return { step: 'noms', at: 0 };
   if (a.party === 'BAPTISM' && whatBabyNeeds(a)) return { step: 'bebe', at: 0 };
   if (a.party === 'BIRTHDAY' && whatHeroNeeds(a)) return { step: 'heros', at: 0 };
   if (a.party === 'BIRTHDAY' && whatHostNeeds(a)) return { step: 'hote', at: 0 };
-  if (a.party !== 'BIRTHDAY' && !a.religion) return { step: 'religion', at: 0 };
+  if (a.party !== 'BIRTHDAY' && (!a.religion || (needsConsent(a) && !a.consent && !byTeam))) return { step: 'religion', at: 0 };
   if (a.party === 'BAPTISM' && !filled(a.baby.parents).length) return { step: 'parents', at: 0 };
   if (!a.moments.length) return { step: 'moments', at: 0 };
   const at = a.moments.findIndex((m) => !isDone(m, today));
@@ -208,6 +211,7 @@ export function toSheet(a: Answers, before?: Sheet, paid = false): Sheet {
     ...before,
     type: a.party,
     religion: (a.party !== 'BIRTHDAY' && a.religion) || 'OTHER',
+    religionConsent: needsConsent(a) && a.consent ? true : undefined,
     names: a.party === 'WEDDING' ? [a.her.trim(), a.him.trim()] : a.party === 'BIRTHDAY' ? heroes(a) : a.baby.secret ? [] : babyNames(a),
     baby: a.party === 'BAPTISM' ? { gender: a.baby.gender || 'GIRL', secret: a.baby.secret, parents: filled(a.baby.parents), sponsors: filled(a.baby.sponsors) } : undefined,
     birthday: a.party === 'BIRTHDAY' ? toBirthday(a) : undefined,
@@ -230,6 +234,7 @@ export function fromParty({ details: d }: Pick<Saved, 'details'>): Answers {
     birthday: b ? { twins: (d.names?.length ?? 0) > 1, names: pair(d.names), age: b.age ? String(b.age) : '', hideAge: b.hideAge ?? false, host: b.host, hosts: b.hosts?.join(' et ') ?? '', hiddenAt: b.hiddenAt ?? '', pickup: b.pickup ?? '', stay: b.parentsStay || !b.child, allergies: b.allergies ?? false, word: b.word ?? '' } : EMPTY.birthday,
     baby: party === 'BAPTISM' ? { gender: d.baby?.gender ?? '', secret: d.baby?.secret ?? false, names: pair(d.names), parents: pair(d.baby?.parents), sponsors: pair(d.baby?.sponsors) } : EMPTY.baby,
     religion: d.religion ?? '',
+    consent: d.religionConsent ?? false,
     moments: moments.map((m) => ({ name: m.name, date: m.date ?? '', time: m.time ?? '', place: m.place ?? '', mark: m.landmark ?? '' })),
     main: Math.max(0, moments.findIndex((m) => m.main)),
     pack: site ? (d.memories?.length ? 'SOUVENIRS' : 'SITE') : deliverables.length ? 'FILES' : '',

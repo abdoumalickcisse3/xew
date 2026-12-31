@@ -57,6 +57,9 @@ services:
     <<: *commun
     image: ghcr.io/abdoumalickcisse3/xew-web:${XEW_VERSION:?}
     environment:
+      XEW_CONTACT_PHONE: ${XEW_CONTACT_PHONE:-}
+      XEW_CONTACT_EMAIL: ${XEW_CONTACT_EMAIL:-}
+      XEW_COMPANY: ${XEW_COMPANY:-}
       XEW_API_URL: http://backend:8080
       XEW_WEB_URL: ${XEW_WEB_URL:?}
     depends_on: { backend: { condition: service_healthy } }

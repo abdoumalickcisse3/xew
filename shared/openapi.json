@@ -232,6 +232,9 @@
             "enum" : [ "MUSLIM", "CHRISTIAN", "OTHER" ],
             "type" : "string"
           },
+          "religionConsent" : {
+            "type" : "boolean"
+          },
           "story" : {
             "items" : {
               "$ref" : "#/components/schemas/StoryDate"
@@ -1501,6 +1504,24 @@
       }
     },
     "/api/v1/events/{id}" : {
+      "delete" : {
+        "operationId" : "erase",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "event-controller" ]
+      },
       "get" : {
         "operationId" : "get",
         "parameters" : [ {

@@ -63,6 +63,8 @@ export const announce = async (token: string) => attempt(async () => ({ page: aw
 
 export const locate = async (id: string, where: { position?: { lat: number; lon: number }; link?: string }) => connected(async (token) => ({ party: await api.locateParty(token, id, where) }));
 export const reveal = async (id: string, names: string[]) => connected(async (token) => ({ party: await api.reveal(token, id, names) }));
+/** Efface la fête, le site, les photos et les réponses. */
+export const erase = async (id: string) => connected(async (token) => { await api.eraseParty(token, id); return { erased: true }; });
 export const removePhoto = async (id: string, photo: string) => connected(async (token) => ({ party: await api.removePhoto(token, id, photo) }));
 
 export type Ready = { party: Party; files: Files };

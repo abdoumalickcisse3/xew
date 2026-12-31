@@ -21,6 +21,7 @@ export const closeSession = (token: string) => call<void>('/auth/sessions/curren
 export const listParties = (token: string) => call<Party[]>('/events', { token });
 export const getParty = (token: string, id: string) => call<Party>(at(id), { token });
 export const saveParty = (token: string, id: string | undefined, sheet: Sheet) => call<Party>(id ? at(id) : '/events', { method: id ? 'PUT' : 'POST', body: sheet, token });
+export const eraseParty = (token: string, id: string) => call<void>(at(id), { method: 'DELETE', token });
 export const agreeToPrice = (token: string, id: string, priceXof: number) => call<Party>(`${at(id)}/price`, { method: 'POST', body: { priceXof }, token });
 export const publishParty = (token: string, id: string) => call<Party>(`${at(id)}/publish`, { method: 'POST', token });
 export const locateParty = (token: string, id: string, body: Schemas['LocationRequest']) => call<Party>(`${at(id)}/location`, { method: 'PUT', body, token });

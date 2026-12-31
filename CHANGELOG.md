@@ -30,3 +30,6 @@
 - L'anniversaire, avec cinq modèles photographiés et filmés : « Le gâteau aux bougies », « Le maillot numéroté », « La robe de tulle », « La une du journal » et « Les photos d'une vie », en site, affiche, PDF, vidéo et album.
 - Anniversaire : une personne ou des jumeaux, âge que l'on peut cacher, invitation par la personne fêtée, ses parents ou ses proches en surprise, heure pour venir chercher les enfants, allergies.
 - L'agent vocal ne s'entend plus parler.
+- Accueil du site : seulement ce qui est ouvert (formulaire, message vocal écouté par l'équipe, Wave).
+- Pages Confidentialité, Conditions de vente et Contact.
+- Accord demandé avant de garder la religion de la cérémonie, et bouton pour effacer sa fête.

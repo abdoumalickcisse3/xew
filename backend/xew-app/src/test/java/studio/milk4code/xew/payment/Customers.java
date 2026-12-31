@@ -18,7 +18,7 @@ import studio.milk4code.xew.identity.api.CurrentUser;
 record Customers(TestApi api, String token, String eventId, String page) {
     static String wedding(String deliverables) {
         return """
-                {"type":"WEDDING","religion":"MUSLIM","names":["Khady Sarr","Ibrahima Bâ"],
+                {"type":"WEDDING","religion":"MUSLIM","religionConsent":true,"names":["Khady Sarr","Ibrahima Bâ"],
                  "moments":[{"name":"Mariage","main":true,"date":"%s","time":"17:00","place":"Yoff"}],"deliverables":%s}""".formatted(LocalDate.now().plusMonths(2), deliverables);
     }
 

@@ -21,8 +21,15 @@ find "$dossier" -maxdepth 1 -name 'xew-*.dump' -mtime +14 -delete
 distant=${XEW_BACKUP_REMOTE:-$(sed -n 's/^XEW_BACKUP_REMOTE=//p' .env 2>/dev/null || true)}
 if [[ $distant ]]; then
   rclone copy "$fichier" "$distant"
-  # Une photo ne change jamais : seules les nouvelles partent.
-  rclone copy --immutable --include '*.jpg' "$(docker volume inspect -f '{{.Mountpoint}}' xew_photos)" "${distant%/}/photos"
+  # Une photo ne change jamais : seules les nouvelles partent. Une photo effacée attend 30 jours à part, puis disparaît.
+  racine=${distant%/}
+  rclone sync --immutable --include '*.jpg' --backup-dir "$racine/photos-effacees/$(date -u +%Y%m%d)" "$(docker volume inspect -f '{{.Mountpoint}}' xew_photos)" "$racine/photos"
+  # La page Confidentialité promet que rien d'effacé ne reste plus de 35 jours dans les copies.
+  rclone delete --max-depth 1 --include 'xew-*.dump' --min-age 30d "$racine"
+  limite=$(date -u -d '30 days ago' +%Y%m%d)
+  rclone lsf --dirs-only "$racine/photos-effacees" 2>/dev/null | tr -d / | while read -r jour; do
+    if [[ $jour =~ ^[0-9]{8}$ && $jour -lt $limite ]]; then rclone purge "$racine/photos-effacees/$jour"; fi
+  done || true
 else
   echo "Attention : aucune copie hors du serveur (XEW_BACKUP_REMOTE est vide)" >&2
 fi

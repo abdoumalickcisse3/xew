@@ -53,7 +53,7 @@ export function PickDate() {
       <div className="date-l">
         <h2>Et toi, c’est quel jour ?</h2>
         <p id="dmsg" aria-live="polite">{date ? `${date}. ${left === 1 ? 'C’est demain' : `C’est dans ${left} jours`}. On commence ?` : 'Coche la date. On s’occupe du reste.'}</p>
-        {date && <a className="btn" href="#demo">Continuer à la voix</a>}
+        {date && <a className="btn" href="/creer">Créer mon invitation</a>}
       </div>
       <div className="month">
         <div className="mh">

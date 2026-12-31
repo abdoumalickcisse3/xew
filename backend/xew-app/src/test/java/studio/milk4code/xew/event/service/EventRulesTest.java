@@ -15,7 +15,7 @@ class EventRulesTest {
     static final LocalDate TODAY = LocalDate.of(2026, 12, 21);
 
     static EventDetails wedding(Set<Deliverable> deliverables, Set<Memory> memories, Moment... moments) {
-        return new EventDetails(Type.WEDDING, Religion.MUSLIM, List.of("Khady Sarr", "Ibrahima Ba"), null, List.of(moments), deliverables, memories, null, null, null, null, null, null, null);
+        return new EventDetails(Type.WEDDING, Religion.MUSLIM, List.of("Khady Sarr", "Ibrahima Ba"), null, List.of(moments), deliverables, memories, null, null, null, null, null, null, null, null);
     }
 
     static Moment ceremony(LocalDate date, LocalTime time, String place) {
@@ -39,7 +39,7 @@ class EventRulesTest {
 
     @Test
     void aWeddingNeedsTwoNamesAndAReligion() {
-        var details = new EventDetails(Type.WEDDING, null, List.of("Khady"), null, null, null, null, null, null, null, null, null, null, null);
+        var details = new EventDetails(Type.WEDDING, null, List.of("Khady"), null, null, null, null, null, null, null, null, null, null, null, null);
         assertThat(EventRules.missing(details)).containsExactly("names", "religion", "date", "deliverables");
     }
 
@@ -52,7 +52,7 @@ class EventRulesTest {
     }
 
     private static EventDetails baptism(List<String> names, Baby baby) {
-        return new EventDetails(Type.BAPTISM, Religion.MUSLIM, names, null, List.of(ceremony(LocalDate.of(2027, 2, 20), LocalTime.of(10, 0), "Yoff")), Set.of(SITE), null, null, null, null, null, null, baby, null);
+        return new EventDetails(Type.BAPTISM, Religion.MUSLIM, names, null, List.of(ceremony(LocalDate.of(2027, 2, 20), LocalTime.of(10, 0), "Yoff")), Set.of(SITE), null, null, null, null, null, null, baby, null, null);
     }
 
     @Test
@@ -64,7 +64,7 @@ class EventRulesTest {
     }
 
     private static EventDetails birthday(Birthday birthday) {
-        return new EventDetails(Type.BIRTHDAY, null, List.of("Awa"), null, List.of(ceremony(LocalDate.of(2027, 2, 20), LocalTime.of(20, 0), "Ngor")), Set.of(SITE), null, null, null, null, null, null, null, birthday);
+        return new EventDetails(Type.BIRTHDAY, null, List.of("Awa"), null, List.of(ceremony(LocalDate.of(2027, 2, 20), LocalTime.of(20, 0), "Ngor")), Set.of(SITE), null, null, null, null, null, null, null, birthday, null);
     }
 
     @Test

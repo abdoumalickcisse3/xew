@@ -11,6 +11,8 @@ public interface EventPhotoRepository extends JpaRepository<EventPhoto, UUID> {
     /** Les photos de l'invitation, dans l'ordre d'arrivée : la première est la couverture. */
     List<EventPhoto> findByEventIdInAndMomentIsNullOrderByCreatedAtAscIdAsc(Collection<UUID> eventIds);
 
+    List<EventPhoto> findByEventId(UUID eventId);
+
     int countByEventIdAndMomentIsNull(UUID eventId);
 
     Optional<EventPhoto> findByIdAndEventIdAndMomentIsNull(UUID id, UUID eventId);

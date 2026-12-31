@@ -8,7 +8,6 @@ import { calm, ScrollTrigger, useNarrow } from './motion';
 const COMING = 184;
 const ANSWERS = [
   { label: 'Viennent', count: COMING, width: '100%' },
-  { label: 'Pas encore répondu', count: 37, width: '20%' },
   { label: 'Ne viennent pas', count: 12, width: '6.5%' },
 ];
 
@@ -38,7 +37,7 @@ function Count({ on }: { on: boolean }) {
       <ul className="ppl">
         <li><i>TB</i><b>Tata Bineta</b><span>vient avec 4 personnes</span></li>
         <li><i>MS</i><b>Moussa Sarr</b><span>vient</span></li>
-        <li><i>OD</i><b>Oncle Demba</b><span className="ask">à relancer</span></li>
+        <li><i>OD</i><b>Oncle Demba</b><span>ne vient pas</span></li>
       </ul>
     </>
   );
@@ -52,8 +51,8 @@ const Meet = () => (
 );
 
 const BEATS: { title: string; text: string; scene: (on: boolean) => ReactNode }[] = [
-  { title: 'J-30, on annonce', text: 'Le site part sur WhatsApp en un geste. Les affiches sont prêtes pour le statut, le post et l’imprimeur, dans le même style.', scene: () => <Announce /> },
-  { title: 'J-7, on compte', text: 'Les invités répondent sur le site, sans rien installer. Tu vois qui vient, et un bouton relance ceux qui n’ont pas répondu.', scene: (on) => <Count on={on} /> },
+  { title: 'J-30, on annonce', text: 'Le site part sur WhatsApp en un geste. L’affiche est prête pour le statut et pour l’imprimeur, dans le même style.', scene: () => <Announce /> },
+  { title: 'J-7, on compte', text: 'Les invités répondent sur le site, sans rien installer. Tu vois qui vient, et à combien.', scene: (on) => <Count on={on} /> },
   { title: 'Le grand jour, on se retrouve', text: 'L’itinéraire s’ouvre dans Google Maps, la course se commande sur Yango. Plus personne n’appelle pour demander le chemin.', scene: () => <Meet /> },
 ];
 

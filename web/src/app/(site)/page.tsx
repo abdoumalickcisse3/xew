@@ -15,8 +15,8 @@ import { Voice } from '@/components/site/Voice';
 import { Word } from '@/components/site/Word';
 import '@/components/site/site.css';
 
-const title = 'Xew : parle, et ton invitation est prête';
-const description = 'Parle en wolof ou en français, Xew crée le site d’invitation, les affiches et l’album photo de ta fête.';
+const title = 'Xew : l’invitation de ta fête, prête à partager';
+const description = 'Mariage, baptême, anniversaire : réponds à quelques questions, choisis ton modèle, et Xew crée le site, l’affiche et la vidéo de ta fête.';
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.XEW_WEB_URL ?? 'http://localhost:3000'),
   title, description, openGraph: { title, description, locale: 'fr_SN', images: '/site/musulman.webp' },

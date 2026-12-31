@@ -238,7 +238,7 @@ export interface paths {
         get: operations["get"];
         put: operations["update"];
         post?: never;
-        delete?: never;
+        delete: operations["erase"];
         options?: never;
         head?: never;
         patch?: never;
@@ -827,6 +827,7 @@ export interface components {
             names?: string[];
             /** @enum {string} */
             religion?: "MUSLIM" | "CHRISTIAN" | "OTHER";
+            religionConsent?: boolean;
             story?: components["schemas"]["StoryDate"][];
             /** @enum {string} */
             style?: "BISMILLAH_OR" | "TERANGA_VERT" | "NUIT_DOREE" | "ALLIANCE_ROSE" | "CORNICHE_BLEUE" | "STUDIO_BLANC" | "PORTES_BORDEAUX" | "ENVELOPPE_LUMIERE" | "NOEUD_EMERAUDE" | "PORTAIL_BOUGAINVILLIERS" | "COFFRET_NACRE" | "NUIT_LANTERNES" | "MOUCHARABIEH" | "MANUSCRIT_ENLUMINE" | "TROUSSEAU_BRODE" | "MAINS_FAMILLE" | "LETTRE_DENTELLE" | "GRAND_NOEUD" | "NUAGES_RELIEF" | "PORTRAIT_FLEURI" | "BRODERIE_BAZIN" | "GATEAU_BOUGIES" | "MAILLOT_NUMERO" | "ROBE_TULLE" | "UNE_JOURNAL" | "PHOTOS_VIE";
@@ -1514,6 +1515,26 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["EventResponse"];
                 };
+            };
+        };
+    };
+    erase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

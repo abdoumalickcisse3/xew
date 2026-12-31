@@ -3,7 +3,7 @@ import { type Answers, changeParty, changeReligion, couple, EMPTY, firstGap, fro
 
 const TODAY = '2027-01-10';
 const at = (name: string, date = '2027-06-12') => ({ name, date, time: '17:00', place: 'Yoff', mark: '' });
-const full: Answers = { ...EMPTY, her: 'Aminata Diop', him: 'Cheikh Fall', religion: 'MUSLIM', moments: [at('Takk'), at('Réception')], main: 1, pack: 'SITE' };
+const full: Answers = { ...EMPTY, her: 'Aminata Diop', him: 'Cheikh Fall', religion: 'MUSLIM', consent: true, moments: [at('Takk'), at('Réception')], main: 1, pack: 'SITE' };
 
 test('les prix sont ceux de la grille validée', () => {
   expect((['FILES', 'SITE', 'SOUVENIRS'] as const).map((pack) => priceOf({ pack }))).toEqual([5_000, 10_000, 15_000]);
@@ -31,12 +31,15 @@ test('la première réponse qui manque est retrouvée', () => {
   expect(firstGap({ ...full, moments: [at('Takk'), at('Réception', '2026-12-01')] }, TODAY)).toEqual({ step: 'quand', at: 1 });
   expect(firstGap({ ...full, pack: '' }, TODAY)?.step).toBe('formule');
   expect(firstGap(full, TODAY)).toBeUndefined();
+  expect(firstGap({ ...full, consent: false }, TODAY)?.step, 'garder la religion demande un accord').toBe('religion');
+  expect(firstGap({ ...full, consent: false }, TODAY, true)).toBeUndefined();
+  expect(firstGap({ ...full, consent: false, religion: 'OTHER' }, TODAY)).toBeUndefined();
   expect(whatIsMissing({ ...at('Takk'), time: '', place: ' ' }, TODAY)).toBe('Il manque l’heure et le lieu.');
 });
 
 test('la fiche fait l’aller-retour sans perdre ce que le formulaire ne montre pas', () => {
   const sheet = toSheet(full, { location: { lat: 14.7, lon: -17.4 } } as never);
-  expect(sheet).toMatchObject({ type: 'WEDDING', names: ['Aminata Diop', 'Cheikh Fall'], deliverables: ['SITE'], memories: [], location: { lat: 14.7 } });
+  expect(sheet).toMatchObject({ type: 'WEDDING', religionConsent: true, names: ['Aminata Diop', 'Cheikh Fall'], deliverables: ['SITE'], memories: [], location: { lat: 14.7 } });
   expect(fromParty({ details: sheet })).toEqual(full);
   expect(toSheet({ ...full, pack: 'FILES' }).deliverables).toEqual(['VIDEO', 'POSTER', 'GUEST_PDF']);
   expect(toSheet({ ...full, pack: 'FILES' }, { ...sheet, deliverables: ['POSTER'] }, true).deliverables, 'une formule payée ne bouge plus').toEqual(['POSTER']);

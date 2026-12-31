@@ -32,6 +32,7 @@ import studio.milk4code.xew.event.dto.response.GuestWordResponse;
 import studio.milk4code.xew.event.dto.response.MapResponse;
 import studio.milk4code.xew.event.dto.response.MemoryPhotoResponse;
 import studio.milk4code.xew.event.dto.response.PreviewResponse;
+import studio.milk4code.xew.event.service.EventEraser;
 import studio.milk4code.xew.event.service.EventService;
 import studio.milk4code.xew.event.service.GuestReplyService;
 import studio.milk4code.xew.event.service.GuestWordService;
@@ -52,8 +53,9 @@ class EventController {
     private final PreviewService previews;
     private final MemoryService memories;
     private final GuestWordService words;
+    private final EventEraser eraser;
 
-    EventController(EventService events, GuestReplyService replies, LocationService locations, PhotoService photos, PreviewService previews, MemoryService memories, GuestWordService words) {
+    EventController(EventService events, GuestReplyService replies, LocationService locations, PhotoService photos, PreviewService previews, MemoryService memories, GuestWordService words, EventEraser eraser) {
         this.events = events;
         this.replies = replies;
         this.locations = locations;
@@ -61,6 +63,7 @@ class EventController {
         this.previews = previews;
         this.memories = memories;
         this.words = words;
+        this.eraser = eraser;
     }
 
     @GetMapping
@@ -82,6 +85,13 @@ class EventController {
     @PutMapping("/{id}")
     EventResponse update(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id, @Valid @RequestBody EventDetails details) {
         return events.update(user, id, details);
+    }
+
+    /** Le client efface sa fête et tout ce qu'elle contient. Rien ne la ramène. */
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void erase(@Parameter(hidden = true) @AuthenticationPrincipal CurrentUser user, @PathVariable UUID id) {
+        eraser.erase(user, id);
     }
 
     /** La carte du lieu, en image. `picture` est absent tant que Geoapify n'est pas branché ou ne trouve pas le lieu. */

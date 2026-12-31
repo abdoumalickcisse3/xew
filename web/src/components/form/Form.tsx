@@ -9,9 +9,10 @@ import { Transfer, useConfirmation } from './Pay';
 import { Poster } from './Poster';
 import { Recorder } from './Recorder';
 import {
-  type Answers, type Baby, type Birthday, changeParty, changeReligion, couple, EMPTY, firstGap, firstName, fromParty, heroProof, heroes, type Host, isChild, isDone, isPhone, modelOf, modelsFor, MODELS, type Moment, money, type Party as Kind, packName, PRICES, priceOf, type Religion, RELIGIONS,
+  type Answers, type Baby, type Birthday, changeParty, changeReligion, couple, EMPTY, firstGap, firstName, fromParty, heroProof, heroes, type Host, isChild, isDone, isPhone, modelOf, modelsFor, MODELS, type Moment, money, needsConsent, type Party as Kind, packName, PRICES, priceOf, type Religion, RELIGIONS,
   toggleMoment, toSheet, twins, typedPhone, usualFor, whatBabyNeeds, whatHeroNeeds, whatHostNeeds, whatIsMissing, who,
 } from './sheet';
+import { EraseParty } from './EraseParty';
 import { PhotosAndPlace, ReadyToShare } from './Space';
 import { Brand, I, Phone, Row, whatsApp } from './ui';
 
@@ -141,6 +142,9 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
     }
   };
 
+  /** Rien de la fête ne reste, pas même le brouillon de ce téléphone. */
+  const erased = () => { forgetDraft(); location.assign('/creer'); };
+
   const show = (o: Opened) => {
     setParty(o.party);
     setPay(o.pay);
@@ -197,7 +201,7 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
     void run(async () => { if (await keep()) go('resume'); });
   };
   const toPayment = () => run(async () => {
-    const gap = firstGap(a, today);
+    const gap = firstGap(a, today, Boolean(note));
     if (gap) { setFixing(true); return go(gap.step, gap.at); }
     const saved = await keep();
     if (!saved) return;
@@ -210,7 +214,7 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
     go(answer.opened.pay?.page.transfer?.sent ? 'attente' : 'payer');
   });
   const sendToCustomer = () => run(async () => {
-    const gap = firstGap(a, today);
+    const gap = firstGap(a, today, Boolean(note));
     if (gap) { setFixing(true); return go(gap.step, gap.at); }
     const answer = await sendSheet(note!.id, toSheet(a));
     if (!answer.sent) return answer.error;
@@ -341,8 +345,11 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
         : <>{one('sponsors', 0, <>Le parrain <em>si tu veux</em></>, 'sponsor')}{one('sponsors', 1, <>La marraine <em>si tu veux</em></>, 'sponsor2')}</>}
       {cta('Continuer', () => next('moments'), !a.baby.parents.some((p) => p.trim()) && 'Il me faut au moins un parent.')}</>,
     religion: () => <>{title('Quelle cérémonie ?', 'Pour te montrer les bons modèles et les bonnes étapes.')}
+      {!note && <><Row box on={a.consent} title="J’accepte que Xew garde cette réponse" sub="Elle peut dire ta religion. Elle sert à préparer ton invitation, et tes invités la devineront en la lisant." onClick={() => put({ consent: !a.consent })} />
+        <p className="fine">Tu préfères ne pas le dire ? Prends « {RELIGIONS.OTHER} ». <a href="/confidentialite" target="_blank" rel="noopener">Ce que Xew garde</a></p></>}
       <div className="list">{(Object.keys(RELIGIONS) as Religion[]).map((k) => (
         <Row key={k} on={a.religion === k} title={RELIGIONS[k]} onClick={() => {
+          if (!note && !a.consent && needsConsent({ party: a.party, religion: k })) return setSaid(`Coche d’abord la case, ou prends « ${RELIGIONS.OTHER} ».`);
           const same = a.religion === k;
           if (!same) put(changeReligion(a, k));
           // D'autres étapes à choisir : le résumé attendra.
@@ -350,7 +357,7 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
           const after = a.party === 'BAPTISM' ? 'parents' : 'moments';
           if (same) next(after); else go(after);
         }} />))}</div>
-      <p className="fine">Cette réponse sert seulement à préparer ton invitation.</p></>,
+      {problem}</>,
     moments: () => { const usual = usualFor(a); return <>{title('Quels moments annonces-tu ?', 'Coche tout ce que les invités doivent savoir. Chacun aura son jour, son heure et son lieu.')}
       <div className="list">{usual.map(([name, about]) => <Row key={name} box on={a.moments.some((x) => x.name === name)} title={name} sub={about} onClick={() => put(toggleMoment(a, name))} />)}
         {a.moments.filter((x) => !usual.some(([name]) => name === x.name)).map((x) => <Row key={x.name} box on title={x.name} onClick={() => put(toggleMoment(a, x.name))} />)}</div>
@@ -386,6 +393,7 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
     numero: () => <>{title(finding.current ? 'Retrouve ta fête' : 'Ton numéro WhatsApp', finding.current ? 'Avec le numéro WhatsApp que tu nous as donné.' : a.birthday.host === 'SURPRISE' && a.party === 'BIRTHDAY' ? `Le tien, jamais celui de la personne fêtée : la surprise serait gâchée.` : 'Pour garder ton invitation et te prévenir quand elle avance.')}
       <button type="button" className="hear" onClick={() => listen('numero')}><I n="ear" />Écouter en wolof</button>
       <Phone id="phone" value={phone} onChange={(t) => { setSaid(''); setPhone(typedPhone(t)); }} />
+      <p className="fine"><a href="/confidentialite" target="_blank" rel="noopener">Ce que Xew garde, et comment l’effacer</a></p>
       {cta('Recevoir mon code', () => void sendCode(), !isPhone(phone) && 'Un numéro du Sénégal a 9 chiffres. Depuis un autre pays, commence par +.', false)}</>,
     code: () => <>{title('Le code reçu sur WhatsApp', `Envoyé au ${phone}.`)}
       <label>Code à 4 chiffres<input id="code" className="code" inputMode="numeric" autoComplete="one-time-code" maxLength={4} value={code} onChange={(e) => { setSaid(''); setCode(e.target.value.replace(/\D/g, '')); }} /></label>
@@ -393,7 +401,7 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
       {cta('Valider', () => void enter(), code.length !== 4 && 'Le code a 4 chiffres.', false)}</>,
     choix: () => <>{title('Quelle fête ?')}
       <div className="list">{choices.map((p) => <Row key={p.id} title={who(fromParty(p)) || 'Sans prénoms'} sub={p.paidXof != null ? 'Payée' : 'Pas encore payée'} onClick={() => void run(async () => { const answer = await open(p.id); if (answer.error !== undefined) return answer.error; show(answer.opened); })} />)}</div>{problem}</>,
-    resume: () => { const gone = firstGap(a, today); return <>{title(paid ? 'Ce que lisent tes invités' : note ? 'Relis la fiche' : 'Relis bien avant de payer')}
+    resume: () => { const gone = firstGap(a, today, Boolean(note)); return <>{title(paid ? 'Ce que lisent tes invités' : note ? 'Relis la fiche' : 'Relis bien avant de payer')}
       <div className="sum">
         {a.party === 'WEDDING' ? <button type="button" onClick={() => correct('noms')}><small>Les mariés</small><strong>{a.her.trim()} et {a.him.trim()}</strong><I n="edit" /></button> : a.party === 'BIRTHDAY' ? <>
           <button type="button" onClick={() => correct('heros')}><small>L’anniversaire</small><strong>{heroProof(a)}</strong>{a.birthday.hideAge && <span>L’âge reste secret</span>}<I n="edit" /></button>
@@ -408,6 +416,8 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
         {!paid && <button type="button" onClick={() => correct('formule')}><small>Formule</small><strong>{a.pack ? packName(a.pack) : 'À choisir'}</strong><I n="edit" /></button>}</div>
       {!paid && <p className="total"><span>À payer une seule fois</span><b>{money(sum)}</b></p>}
       {!paid && !note && !gone && <Row box on={agreed} title="Les prénoms et les dates sont justes" sub="Je sais que Xew ne rembourse pas après le paiement. La date, l’heure et le lieu restent modifiables gratuitement jusqu’au jour J." onClick={() => { setSaid(''); setAgreed(!agreed); }} />}
+      {!paid && !note && <p className="fine"><a href="/conditions" target="_blank" rel="noopener">Lire les conditions de vente</a></p>}
+      {party && !note && !paid && <EraseParty party={party} onExpired={askAgain} onErased={erased} />}
       {note ? cta('Envoyer la fiche au client', () => void sendToCustomer()) : paid ? cta('Garder les changements', () => void toPayment()) : cta(gone ? 'Compléter ma fiche' : 'Continuer vers le paiement', () => void toPayment(), !gone && !agreed && 'Coche la case pour confirmer.')}</>; },
     payer: () => <>{title(`Envoie ${money(pay?.page.amountXof ?? sum)} avec Wave`)}
       {pay && <Transfer pay={pay} onChange={paymentChanged} onSent={() => go('attente')} />}</>,
@@ -417,6 +427,7 @@ export function Form({ connected = false, wanted, opened, note }: Props) {
       {party && <PhotosAndPlace party={party} onChange={setParty} onExpired={askAgain} onDone={() => go('pret')} listen={listen} />}</>,
     pret: () => <>{title(who(a) && !a.baby.secret ? `${who(a)}, c’est prêt` : 'Ton invitation est prête')}
       {party && <ReadyToShare party={party} onChange={(p) => { setParty(p); setA(fromParty(p)); }} onExpired={askAgain} onPhotos={() => go('photos')} onEdit={() => go('resume')} />}
+      {party && <EraseParty party={party} onExpired={askAgain} onErased={erased} />}
       <p className="fine"><button type="button" className="quiet" onClick={() => void logout().finally(() => location.assign('/creer'))}>Me déconnecter</button></p></>,
     vocal: () => <>{title('Raconte ta fête', 'En wolof ou en français. Une personne de Xew écoute, remplit ta fiche et te l’envoie sur WhatsApp pour que tu la relises.')}
       <Recorder phone={phone} onPhone={setPhone} onSent={() => go('vocal-envoye')} /></>,
