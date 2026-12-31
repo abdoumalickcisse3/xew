@@ -11,6 +11,8 @@ import static studio.milk4code.xew.TestApi.read;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeEach;
@@ -116,6 +118,25 @@ class PhotoFlowTest {
         assertThat(api.call(DELETE, album + "/" + before, awa, "")).hasStatus(204);
         assertThat(api.call(GET, "/api/v1/public/photos/" + before + "?small=true", null, "")).hasStatus(404);
         assertThat(read(api.call(GET, page, null, ""), "$.memories[*].id")).isEqualTo("[\"" + after + "\"]");
+    }
+
+    @Test
+    void anErasedPartyTakesItsPhotosWithIt() throws Exception {
+        paid();
+        String cover = read(send(awa, picture(40, 30, "jpeg")), "$.photos[0]"), after = read(send(awa, "/memories?moment=AFTER", picture(40, 30, "jpeg")), "$.id");
+        String slug = read(api.call(POST, EventFlowTest.EVENTS + "/" + event + "/publish", awa, ""), "$.slug");
+        String party = EventFlowTest.EVENTS + "/" + event;
+        assertThat(api.call(DELETE, party, api.newCustomer(), "")).as("la fête d'un autre").hasStatus(404);
+        assertThat(Path.of("target/photos", cover + ".jpg")).exists();
+
+        assertThat(api.call(DELETE, party, awa, "")).hasStatus(204);
+        assertThat(api.call(GET, party, awa, "")).hasStatus(404);
+        assertThat(api.call(GET, "/api/v1/public/events/" + slug, null, "")).hasStatus(404);
+        for (String photo : List.of(cover, after)) {
+            assertThat(api.call(GET, "/api/v1/public/photos/" + photo, null, "")).hasStatus(404);
+            assertThat(Path.of("target/photos", photo + ".jpg")).doesNotExist();
+            assertThat(Path.of("target/photos", photo + "-petite.jpg")).doesNotExist();
+        }
     }
 
     @Test

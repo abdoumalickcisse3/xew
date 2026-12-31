@@ -1,0 +1,7 @@
+/* Confidentialité, conditions de vente, contact. */
+.legal>*{max-width:680px;margin:auto;padding:20px 20px 0}
+.legal main{display:grid;gap:14px;padding-bottom:40px}
+.legal h1{margin:10px 0 4px}.legal h2{margin-top:22px}
+.legal main ul{display:grid;gap:8px;padding-left:20px;list-style:disc}
+.legal main a{display:inline;padding:0}
+.legal nav{display:flex;flex-wrap:wrap;gap:4px 22px;border-top:1.5px solid var(--line);padding-bottom:36px}

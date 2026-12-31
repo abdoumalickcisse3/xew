@@ -8,11 +8,13 @@ import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import studio.milk4code.xew.audit.api.AuditLog;
 import studio.milk4code.xew.common.error.BusinessException;
+import studio.milk4code.xew.event.api.EventErasing;
 import studio.milk4code.xew.event.api.EventSheet;
 import studio.milk4code.xew.event.api.EventSheets;
 import studio.milk4code.xew.identity.api.CurrentUser;
@@ -109,9 +111,10 @@ class PaymentLedger {
     private void succeed(PaymentAttempt attempt, PaymentProvider.Outcome outcome) {
         var payment = payments.findById(attempt.getPaymentId()).orElseThrow();
         boolean exact = outcome.amountXof() == attempt.getAmountXof() && "XOF".equals(outcome.currency());
-        if (payment.isPaid() || !exact) {
+        // De l'argent arrivé après l'effacement de la fête se rend à la main.
+        if (payment.isPaid() || !exact || payment.getEventId() == null) {
             attempt.close(Status.REVIEW, outcome.transactionId());
-            audit.record("xew", payment.isPaid() ? "PAYMENT_TWICE" : "PAYMENT_WRONG_AMOUNT", attempt.getId());
+            audit.record("xew", payment.isPaid() ? "PAYMENT_TWICE" : exact ? "PAYMENT_WITHOUT_EVENT" : "PAYMENT_WRONG_AMOUNT", attempt.getId());
             LOG.error("Argent reçu à vérifier : passage {}, {} {} reçus pour {} XOF attendus, déjà payé : {}",
                     attempt.getId(), outcome.amountXof(), outcome.currency(), attempt.getAmountXof(), payment.isPaid());
             return;
@@ -152,6 +155,17 @@ class PaymentLedger {
         return payment;
     }
 
+    /** Une fête ne s'efface pas pendant que son argent est en route. Ensuite, le paiement reste sans la fête, pour les comptes. */
+    @EventListener
+    void beforeErasing(EventErasing erasing) {
+        var id = payments.idOfEvent(erasing.eventId()).orElse(null);
+        if (id == null) return;
+        var payment = payments.lock(id);
+        if (payment.isPaid()) return;
+        boolean onItsWay = payment.getSentAt() != null && !payment.isNotFound() || attempts.findByPaymentIdAndStatus(id, Status.OPEN).isPresent();
+        if (onItsWay) throw new BusinessException(HttpStatus.CONFLICT, "Ton paiement est en cours de vérification. Tu pourras effacer la fête juste après.");
+    }
+
     private Payment lockUnpaid(UUID eventId) {
         var payment = payments.lock(payments.idOfEvent(eventId).orElseThrow(PaymentLedger::unknown));
         if (payment.isPaid()) throw new BusinessException(HttpStatus.CONFLICT, "Cette fête est déjà payée");
@@ -181,7 +195,7 @@ class PaymentLedger {
     }
 
     private Payment find(String token) {
-        return payments.findByToken(token).orElseThrow(PaymentLedger::unknown);
+        return payments.findByToken(token).filter(p -> p.getEventId() != null).orElseThrow(PaymentLedger::unknown);
     }
 
     private static BusinessException unknown() {

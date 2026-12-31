@@ -1,6 +1,7 @@
 package studio.milk4code.xew.payment;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.http.HttpMethod.DELETE;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.http.HttpMethod.PUT;
@@ -10,6 +11,7 @@ import java.io.IOException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
@@ -24,6 +26,7 @@ import studio.milk4code.xew.TestApi;
 class OrderFlowTest {
     static FakeKonekt whatsApp;
     @Autowired TestApi api;
+    @Autowired JdbcTemplate db;
 
     @DynamicPropertySource
     static void konekt(DynamicPropertyRegistry properties) throws IOException {
@@ -141,6 +144,31 @@ class OrderFlowTest {
         String token = api.newCustomer();
         String event = read(api.call(POST, "/api/v1/events", token, "{\"type\":\"WEDDING\",\"deliverables\":[\"SITE\"]}"), "$.id");
         assertThat(api.call(POST, "/api/v1/events/" + event + "/price", token, "{\"priceXof\":10000}")).hasStatus(422);
+    }
+
+    @Test
+    void theReligionOfTheCeremonyIsKeptOnlyWithAWrittenYes() {
+        String token = api.newCustomer(), silent = Customers.wedding("[\"SITE\"]").replace("\"religionConsent\":true,", "");
+        String event = read(api.call(POST, "/api/v1/events", token, silent), "$.id"), price = "/api/v1/events/" + event + "/price";
+        assertThat(api.call(POST, price, token, "{\"priceXof\":10000}")).hasStatus(422);
+        assertThat(api.call(PUT, "/api/v1/events/" + event, token, silent.replace("MUSLIM", "OTHER"))).hasStatusOk();
+        assertThat(api.call(POST, price, token, "{\"priceXof\":10000}")).as("une cérémonie civile ne dit rien de la religion").hasStatusOk();
+    }
+
+    @Test
+    void anErasedPartyLeavesOnlyItsPayment() {
+        var c = new Customer();
+        c.announce();
+        assertThat(erase(c)).as("l'argent est en route").hasStatus(409);
+        assertThat(received(c, 10_000)).hasStatusOk();
+        assertThat(erase(c)).hasStatus(204);
+        assertThat(stateOf(c)).isEqualTo("[]");
+        assertThat(c.see()).hasStatus(404);
+        assertThat(db.queryForObject("SELECT count(*) FROM payments WHERE event_id IS NULL AND paid_xof = 10000 AND token = ?", Integer.class, c.page.substring(c.page.lastIndexOf('/') + 1))).isEqualTo(1);
+    }
+
+    private MvcTestResult erase(Customer c) {
+        return api.call(DELETE, "/api/v1/events/" + c.event, c.token, "");
     }
 
     @Test

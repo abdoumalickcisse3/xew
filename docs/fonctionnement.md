@@ -60,7 +60,9 @@ Après le paiement, le client donne la position du lieu (son téléphone, ou un 
 - `GEOAPIFY_API_KEY` montre la vraie carte (OpenStreetMap) dans l'application. La clé reste sur le serveur, qui demande l'image à Geoapify. Les mentions écrites sur l'image sont obligatoires : ne pas les couper. Sans elle, le cadre garde un plan dessiné.
 - L'application réduit chaque photo avant de l'envoyer. Le serveur la redessine : ce qui est caché dedans, comme l'endroit où elle a été prise, disparaît.
 - Les fichiers sont dans `XEW_PHOTO_DIR`, sur le disque du serveur. Une photo s'ouvre avec son adresse, impossible à deviner, comme l'invitation.
-- `backup.sh` les copie hors du serveur seulement si `XEW_BACKUP_REMOTE` est rempli. Une photo enlevée par le client reste dans cette copie.
+- `backup.sh` les copie hors du serveur seulement si `XEW_BACKUP_REMOTE` est rempli. Une photo effacée y reste 30 jours à part, dans `photos-effacees`, puis disparaît, comme les sauvegardes de la base.
+- Le client efface sa fête lui-même (`DELETE /api/v1/events/{id}`) : fiche, photos, réponses et messages vocaux partent. Le paiement reste pour les comptes, sans nom ni numéro. Un paiement en cours de vérification bloque l'effacement. Après une restauration, effacer à nouveau les fêtes que le journal d'audit marque `EVENT_ERASED`.
+- Sur le site, la cérémonie musulmane ou chrétienne demande un accord (`religionConsent`), car elle peut dire la religion. L'équipe peut remplir la fiche sans lui : le client le donne en relisant, avant de payer.
 
 ## Espace de la fête
 

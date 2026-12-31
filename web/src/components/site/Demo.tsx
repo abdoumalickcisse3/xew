@@ -14,13 +14,13 @@ const STEPS = ['Type', 'Date', 'Lieu', 'Style', 'Photos'];
 const TALKING = 1000;
 
 const view = (step: Step, last: boolean, picked: boolean): ReactNode => {
-  if ('who' in step) return <div className={`msg ${step.who}`}><Wave bars={step.who === 'me' ? 26 : 22} moving={last} /><p lang="wo">{step.line[0]}</p><small>{step.line[1]}</small></div>;
+  if ('who' in step) return <div className={`msg ${step.who}`}>{step.who === 'me' && <Wave bars={26} moving={last} />}<p lang="wo">{step.line[0]}</p><small>{step.line[1]}</small></div>;
   if ('fact' in step) return <div className="fact"><svg><use href={`#i-${step.fact}`} /></svg><span>{step.text}</span><em><svg><use href="#i-check" /></svg></em></div>;
   if ('styles' in step) return <div className="sty">{step.styles.map((s, i) => <div key={s} className={picked && i === 0 ? 'pick' : undefined} style={{ backgroundImage: `url(/site/t-${s}.webp)` }} />)}</div>;
   return <div className="done" style={{ backgroundImage: `url(/site/${step.photo}.webp)` }}><Invitation kind={step.card} date={step.date} /></div>;
 };
 
-/** Un téléphone qui rejoue une conversation avec Xew. */
+/** Un téléphone qui rejoue un message vocal, puis la fiche que l'équipe Xew prépare. */
 export function Demo() {
   const root = useRef<HTMLDivElement>(null);
   const chat = useRef<HTMLDivElement>(null);
@@ -91,12 +91,12 @@ export function Demo() {
       </div>
       <div className="phone"><div className="screen">
         <div className="bar"><span>9:41</span><i /><span className="batt" /></div>
-        <div className="who"><span className="ava"><svg><use href="#cal-only" /></svg></span><div><b>Xew IA</b><small>Parle wolof et français</small></div></div>
+        <div className="who"><span className="ava"><svg><use href="#cal-only" /></svg></span><div><b>Xew</b><small>Une personne t’écoute</small></div></div>
         <div className="chat" ref={chat} aria-live="off">
           {beats.slice(0, seen).map(({ step }, i) => <div key={`${take}-${i}`} className="turn" data-mine={'who' in step && step.who === 'me'}>{view(step, i === seen - 1, picked)}</div>)}
         </div>
         <div className="steps">{STEPS.map((s, i) => <span key={s} className={i < done ? 'ok' : undefined}>{s}</span>)}</div>
-        <div className="dock"><button type="button" className={`mic${talking ? ' on' : ''}`} aria-label="Rejouer la démo" onClick={() => play(key)}><svg><use href="#i-mic" /></svg></button><small>{talking ? 'J’écoute…' : seen === beats.length ? 'Rejouer' : 'Appuie et parle'}</small></div>
+        <div className="dock"><button type="button" className={`mic${talking ? ' on' : ''}`} aria-label="Rejouer la démo" onClick={() => play(key)}><svg><use href="#i-mic" /></svg></button><small>{talking ? 'On t’écoute…' : seen === beats.length ? 'Rejouer' : 'Appuie et parle'}</small></div>
       </div></div>
     </div>
   );

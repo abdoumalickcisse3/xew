@@ -31,7 +31,9 @@ public record EventDetails(
         @Size(max = 5) List<@NotNull @Valid StoryDate> story,
         @Size(max = 2) List<@NotNull @Valid Outfit> dress,
         @Valid Baby baby,
-        @Valid Birthday birthday) {
+        @Valid Birthday birthday,
+        /** Le client accepte que Xew garde la religion de la cérémonie : la loi 2008-12 demande un accord écrit. */
+        Boolean religionConsent) {
 
     public enum Type { WEDDING, BAPTISM, BIRTHDAY, OTHER }
 
@@ -132,20 +134,25 @@ public record EventDetails(
     }
 
     public EventDetails at(Location location) {
-        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, baby, birthday);
+        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, baby, birthday, religionConsent);
     }
 
     public EventDetails in(Style style) {
-        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, baby, birthday);
+        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, baby, birthday, religionConsent);
     }
 
     public EventDetails telling(List<StoryDate> story, List<Outfit> dress) {
-        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, baby, birthday);
+        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, baby, birthday, religionConsent);
     }
 
     /** La cérémonie a eu lieu : le prénom n'est plus un secret. */
     public EventDetails naming(List<String> names) {
-        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, new Baby(baby.gender(), baby.parents(), baby.sponsors(), false), birthday);
+        return new EventDetails(type, religion, names, customerRole, moments, deliverables, memories, wishes, location, style, story, dress, new Baby(baby.gender(), baby.parents(), baby.sponsors(), false), birthday, religionConsent);
+    }
+
+    /** Une cérémonie civile ne dit rien de la religion : elle ne demande pas d'accord. */
+    public boolean lacksReligionConsent() {
+        return (religion == Religion.MUSLIM || religion == Religion.CHRISTIAN) && !Boolean.TRUE.equals(religionConsent);
     }
 
     public boolean hidesName() {

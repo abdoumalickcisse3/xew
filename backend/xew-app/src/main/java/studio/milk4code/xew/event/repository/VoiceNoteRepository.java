@@ -17,6 +17,8 @@ public interface VoiceNoteRepository extends JpaRepository<VoiceNote, UUID> {
 
     List<VoiceNote> findTop100ByHandledAtIsNullOrderByCreatedAtDesc();
 
+    List<VoiceNote> findByEventId(UUID eventId);
+
     List<VoiceNote> findByHandledAtBefore(Instant before);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

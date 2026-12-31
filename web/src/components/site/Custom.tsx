@@ -16,7 +16,7 @@ export function Custom() {
   return (
     <section className="mesure" id="mesure" ref={root}>
       <img src="/site/terrasse.webp" alt="Une longue table dressée sur une terrasse de Dakar, à la tombée de la nuit" />
-      <div><h2>Ta fête ne rentre dans aucune case ?</h2><p>Gala, diplôme, retour de La Mecque, soirée d’entreprise : envoie un vocal qui raconte ton idée. On te rappelle sur WhatsApp et on la dessine à la main.</p></div>
+      <div><h2>Ta fête ne rentre dans aucune case ?</h2><p>Gala, diplôme, retour de La Mecque, soirée d’entreprise : <a href="/creer">envoie un vocal</a> qui raconte ton idée. On te rappelle sur WhatsApp et on la dessine à la main.</p></div>
     </section>
   );
 }

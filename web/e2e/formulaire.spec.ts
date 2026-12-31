@@ -14,6 +14,8 @@ const button = (page: Page, name: string | RegExp) => page.getByRole('button', {
 const title = (page: Page) => page.getByRole('heading', { level: 1 });
 const next = (page: Page) => page.locator('.foot .cta').click();
 
+const agree = (page: Page) => button(page, /^J’accepte que Xew garde/).click();
+
 async function when(page: Page, day: string, hour: string, place: string) {
   await page.getByLabel('Le jour').fill(`${YEAR}-06-${day}`);
   await page.getByLabel('L’heure').fill(hour);
@@ -58,6 +60,9 @@ test('un client crée sa fête, paie par Wave et reçoit son invitation', async 
   await expect(page.getByLabel('Le marié')).toHaveValue('Cheikh Fall');
   await next(page);
 
+  await button(page, 'Musulmane').click();
+  await expect(page.getByText('Coche d’abord la case')).toBeVisible();
+  await agree(page);
   await button(page, 'Musulmane').click();
   await button(page, /^Takk/).click();
   await button(page, /^Réception/).click();
@@ -135,6 +140,7 @@ test('un baptême se prépare avec un prénom secret, que la famille dévoile le
   await expect(page.locator('.foot')).toContainText('prénom');
   await button(page, /^Garder le prénom secret/).click();
   await next(page);
+  await agree(page);
   await button(page, 'Musulmane').click();
   await page.getByLabel('La maman').fill('Awa Diop');
   await page.getByLabel('Le papa').fill('Modou Fall');
@@ -257,6 +263,22 @@ test('un message vocal devient une fiche que le client retrouve', async ({ brows
   await giveNumber(client, phone);
   await expect(title(client)).toHaveText('Relis bien avant de payer');
   await expect(client.locator('.total')).toContainText(/^\D*5\s000/);
+
+  // L'équipe a noté une messe : c'est au client d'accepter que Xew le garde.
+  await button(client, 'Compléter ma fiche').click();
+  await expect(title(client)).toHaveText('Quelle cérémonie ?');
+  await agree(client);
+  await button(client, 'Chrétienne').click();
+  await expect(title(client)).toHaveText('Relis bien avant de payer');
+
+  // Le client change d'avis et efface tout.
+  await button(client, 'Effacer cette fête').click();
+  await button(client, 'Garder ma fête').click();
+  await button(client, 'Effacer cette fête').click();
+  await button(client, 'Oui, effacer').click();
+  await expect(button(client, 'Créer mon invitation')).toBeVisible();
+  await button(client, 'J’ai déjà une fête').click();
+  await expect(client.locator('.err')).toBeVisible();
 });
 
 test('les commandes restent fermées sans la bonne clé', async ({ page }) => {

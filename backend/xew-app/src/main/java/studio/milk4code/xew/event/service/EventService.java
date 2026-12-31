@@ -136,7 +136,9 @@ public class EventService {
 
     /** Le client dit oui sur le site. La fiche doit être complète : c'est elle qu'il vient de relire. */
     public EventResponse agree(CurrentUser user, UUID id, int priceXof) {
-        checkComplete(find(user, id).getDetails());
+        var details = find(user, id).getDetails();
+        checkComplete(details);
+        if (details.lacksReligionConsent()) throw BusinessException.invalid("Il manque ton accord pour garder la religion de la cérémonie");
         return acceptPrice(user, id, priceXof);
     }
 

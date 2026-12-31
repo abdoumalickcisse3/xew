@@ -26,6 +26,7 @@ export function GuestReplyForm({ slug, event }: { slug: string; event?: Pick<Pub
       ) : <label>Nombre de personnes<select name="partySize">{upTo(1, 5)}</select></label>}
       {allergies && <label className="coming">Une allergie ?<input name="allergies" maxLength={200} placeholder="Arachide, lait, œufs… ou laissez vide" /></label>}
       <label>Un mot pour {hostsOf(event)}<textarea name="message" rows={3} maxLength={500} placeholder="Facultatif" /></label>
+      <small className="kept">Votre réponse{allergies ? ', allergie comprise,' : ''} est gardée pour la famille. <a href="/confidentialite" target="_blank" rel="noopener" style={{ color: 'inherit' }}>En savoir plus</a></small>
       <button className="send" disabled={pending}>{pending ? 'Envoi…' : 'Envoyer ma réponse'}</button>
       <p className="msg erreur" role="alert">{result?.message}</p>
     </form>
